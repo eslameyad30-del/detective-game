@@ -386,7 +386,7 @@ box.insertAdjacentHTML("beforeend","<h2>ملاحظاتي</h2>");box.appendChild(
 const baseDraw=draw;draw=function(){baseDraw();const m=$("main");if(st.tab==="home"||st.tab==="menu")m.prepend(rankBox());else if(st.tab==="book"&&st.cs)m.appendChild(suspectBook())};
 // قسم الختّام بالصفحة الرئيسية
 const sealDraw=draw;draw=function(){sealDraw();if(st.tab!=="home")return;const dn=LS.get("dg_done_v2"),list=CASES.filter(c=>c.id.startsWith("seal"));
-const d=document.createElement("div");d.innerHTML=`<h2>سلسلة الختّام</h2>`+list.map(c=>`<button class="item" data-s="${c.id}"><b>${c.t}${dn[c.id]?` <span class="lv ok">✓ مكتملة</span>`:""}</b><span class="meta">${c.sum}</span></button>`).join("")+`<p class="meta">يتبع... باقي القضايا قريباً.</p>`;
+const d=document.createElement("div");d.innerHTML=`<h2>سلسلة الختّام</h2>`+list.map(c=>`<button class="item" data-s="${c.id}"><b>${c.t}${dn[c.id]?` <span class="lv ok">✓ مكتملة</span>`:""}</b><span class="meta">${c.sum}</span></button>`).join("")+``;
 $("main").appendChild(d);d.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>openCase(list.find(c=>c.id===b.dataset.s)))};
 draw();
 </script>
@@ -480,6 +480,30 @@ const nextDraw=result;result=function(){nextDraw();const b=$("again");if(b)b.onc
 draw();
 </script>
 <script>
+(()=>{const one=CASES.find(x=>x.id==="seal1"),two=CASES.find(x=>x.id==="seal2");
+CASES.push({id:"seal3",k:"تزوير",t:"الختّام 3: آخر ختم",lv:"صعب",lim:20,need:6,art:one.art,
+hints:["ارجع للختّام 1: مين كان موجود بين الوفاة ووصول سليم؟","حرف «خ» ممكن يكون أول حرف من اسم حقيقي.","قارن دفتر الحارس بورقة الختم، وواجهه بالصورة القديمة."],
+sum:"نهاية السلسلة: مين هو الختّام؟ 20 إجراء.",
+intro:"بعد القبض على سليم، انحرقت آخر اللوحات المقلدة بمخزن دار الشامي، وعلى الباب ختم شمع أحمر. هالمرة ما في قتيل، بس <b>الختّام</b> نفسه كان هون. مين هو؟ وليش؟",
+EV:{wax:["شمع الختم","نفس الشمع الغالي تبع الختم الأول، من النوع اللي بيستعمله الرسامين لختم لوحاتهم."],
+photo:["صورة قديمة","افتتاح معرض قبل 25 سنة. تحت الرسّام مكتوب «خليل»، ووجهه بيشبه حدا بتعرفه."],
+book:["دفتر الحارس","خط الدفتر فيه حرف «خ» بذيل طويل، نفس الحرف المطبوع على الختم."],
+pay:["كشف رواتب","الحارس متسجل باسم «خ. فارس»، واشتغل بالدار بعد سنة من اختفاء الرسّام خليل."],
+key:["سجل مفاتيح المخزن","المفتاح مع دانا، ونسخة بكابينة الحراسة."],
+bank:["إيصال كاتب العدل","دانا كانت عند كاتب العدل وقت الحريق، ووقّعت قدام موظفين."],
+cam:["كاميرا الشارع","سيارة خلود وقفت قدام الدار 5 دقايق قبل الحريق ومشيت فوراً."],
+list:["قائمة اللوحات","اللوحات المقلدة كلها منسوخة عن أعمال رسّام واحد: خليل."]},
+SC:[["wax","باب المخزن"],["photo","ألبوم قديم"],["book","كابينة الحارس"],["pay","ملفات المحاسبة"],["key","مكتب الإدارة"],["bank","حقيبة دانا"],["cam","الشارع"],["list","أرشيف اللوحات"]],
+S:{faris:{n:"أبو فارس",r:"الحارس، 60 سنة",av:one.S.faris.av,q:[["وين كنت وقت الحريق؟","بالكابينة، بشوف الباب الأمامي بس."],["بتعرف رسّام اسمه خليل؟","زمان ما سمعت هالاسم."]],c:{photo:"...هاي صورة من عمر تاني.",book:"الخطوط بتتشابه يا ابني.",pay:"أيوه، خليل فارس. وشو يعني؟",list:"سرقوا شغل عمري وباعوه باسم غيري!"}},
+dana:{n:"دانا",r:"وريثة الدار",av:one.S.dana.av,q:[["وين كنتي؟","عند كاتب العدل."],["مين معه مفتاح المخزن؟","أنا، وفي نسخة عند الحراسة."]],c:{key:"أنا ما فتحت المخزن اليوم.",bank:"هاد الإيصال، تأكدوا منه."}},
+khulood:{n:"خلود",r:"صاحبة المعرض",av:two.S.khulood.av,q:[["ليش كنتي عند الدار؟","جيت آخد لوحة، لقيت الباب مسكّر ومشيت."],["شفتي حدا؟","ضو الكابينة كان مطفي."]],c:{cam:"خمس دقايق بس، ما نزلت من السيارة."}},
+rami:{n:"أبو رامي",r:"الجار",av:two.S.rami.av,q:[["شو شفت؟","دخان من ورا الدار."],["مين بيدخل من ورا؟","اللي معه مفتاح، وبيعرف المكان منيح."]],c:{}}},
+MOT:["الطمع بالورثة","انتقام من المزورين اللي سرقوا فنه","خلاف على دين","إخفاء تزويره هو"],kill:"faris",mot:1,
+truth:"الختّام هو <b>أبو فارس</b>، واسمه الحقيقي خليل فارس. رسّام انسرق فنه وانباع مقلّد، فاشتغل حارس بالدار ليكشفهم. بعت الرسالة لمازن، وترك الختم بعد موت نبيل، وحرق آخر النسخ. ما قتل حدا، بس سكوته كلّف وائل حياته. <b>انتهت السلسلة.</b>"});
+ALL=null;draw();
+})();
+</script>
+<script>
 // اسم اللاعب، البروفايل، زر الرئيسية، الطب الشرعي
 (()=>{
 const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -507,25 +531,39 @@ function askName(){
 }
 
 // الطب الشرعي
+const TESTS=[["f","🖐️ بصمات"],["d","🧬 DNA"],["p","📱 هاتف واتصالات"]];
 const FOR={
-theft:["ما في أي أثر خلع على الخزنة: انفتحت بالكود.","على مقبض قاطع الكاميرات آثار سائل تنظيف زجاج.","لوحة أزرار الخزنة عليها بصمات متداخلة لأكتر من استعمال."],
-villa:["سبب الوفاة: ضربة وحدة قوية على الرأس بجسم معدني ثقيل.","وقت الوفاة حوالي 10:15، وبيتوافق مع الساعة المكسورة.","خيوط قماش أزرق غامق على ياقة الضحية.","ما في جروح دفاع، يعني على الأغلب كان بيعرف اللي ضربه."],
-coffee:["سبب الوفاة: تسمم.","المادة السامة موجودة بفنجان الضحية الخاص بس.","ما في على الفنجان بصمات غريبة، والفاعل على الأغلب لبس قفازات."],
-seal1:["وقت الوفاة حوالي 9:20 ليلاً.","ما في آثار خلع على الأبواب.","آثار مي مطر على أرضية المكتب: اللي دخل كان جاي من برا بعد ما بلّش المطر."],
-seal2:["وقت الوفاة حوالي 11:00 ليلاً.","شمع الختم وطبعته فيهم اختلاف عن الختم الأول: ممكن يكون تقليد."]};
-const KIND={"سرقة":"المختبر رفع العينات من مكان السرقة وفحصها.","قتل":"الطبيب الشرعي أكّد إن الوفاة مش طبيعية، وضمن الوقت المذكور بملف القضية.","اختفاء":"فريق الأدلة فحص آخر مكان انشاف فيه المفقود ورفع العينات.","اختلاس":"خبير الأدلة الرقمية فحص الأجهزة اللي إلها علاقة بالحسابات.","تزوير":"خبير الخطوط والمختبر فحصوا الورق والحبر."};
-function report(c){
- if(FOR[c.id])return FOR[c.id];
- const k=[].concat(c.kill),free=Object.keys(c.S).filter(x=>!k.includes(x));
- const x=free[(c._n||+c.id.slice(1)||0)%free.length];
- return [KIND[c.k]||KIND["سرقة"],`نتيجة المطابقة: العينات ما بتربط <b>${c.S[x].n}</b> بالحادثة، وبتقدر تستبعده من الشك.`];
+theft:{f:"لوحة أزرار الخزنة عليها بصمات متداخلة، ومقبض القاطع ممسوح بسائل تنظيف زجاج.",d:"ألياف قماش تنظيف على غطاء القاطع.",p:"ما في اتصالات من المحل بين 8:55 و9:10."},
+villa:{f:"التمثال ممسوح من البصمات، يعني اللي استعمله انتبه.",d:"خيوط قماش أزرق غامق على ياقة الضحية.",p:"مكالمة كريم من الحديقة انتهت 10:08."},
+coffee:{f:"ما في على الفنجان بصمات غريبة: على الأغلب قفازات.",d:"المادة السامة بفنجان الضحية الخاص بس، مش بالدلة.",p:"ما في بسجل الاتصالات إشي بيبرّئ حدا."},
+seal1:{f:"مقبض الباب الخلفي ممسوح.",d:"قطرة مي مطر وخيط صوف على كرسي المكتب.",p:"رسالة «خ» انبعتت 8:30 من رقم بدون اسم."},
+seal2:{f:"الختم ما عليه بصمات.",d:"أثر دهان أزرق على مقبض باب المرسم من برا.",p:"هاتف وائل: آخر محاولة اتصال كانت بخبير التقييم 9:50."},
+seal3:{f:"على ظهر الختم بصمة إبهام بتطابق البصمات على دفتر الحارس.",d:"رماد اللوحات فيه ألياف من قماش زي الحراسة.",p:"الرقم اللي بعت رسالة «خ» لمازن اشتغل الليلة من جنب كابينة الحارس."}};
+function test(c,t){
+ if(FOR[c.id])return FOR[c.id][t];
+ const keys=Object.keys(c.S),k=[].concat(c.kill),free=keys.filter(x=>!k.includes(x)),n=c._n||0;
+ const out1=free[n%free.length],other=free[(n+1)%free.length];
+ if(t==="f")return `البصمات ما بتربط <b>${c.S[out1].n}</b> بالحادثة.`;
+ if(t==="d")return `العينة ناقصة، بتتطابق مع <b>${keys.filter(x=>x===k[0]||x===other).map(x=>c.S[x].n).join("</b> أو <b>")}</b>.`;
+ return "سجل الاتصالات ما فيه إشي حاسم. مش كل فحص بيفيد!";
 }
-const opened=c=>LS.get("dg_for_v1")[c.id];
-const reportHTML=c=>report(c).map(l=>`<div class="found">${l}</div>`).join("");
-function forensic(){const c=C(),m=$("main");
- m.innerHTML=`<h2>🔬 الطب الشرعي</h2>`+(opened(c)?reportHTML(c):`<p>ابعت العينات عالمختبر واستلم التقرير. ما بينحسب من إجراءاتك.</p><button class="go" id="lab">اطلب التقرير</button>`);
- if($("lab"))$("lab").onclick=()=>{const a=LS.get("dg_for_v1");a[c.id]=1;LS.set("dg_for_v1",a);forensic()};
+const done_=c=>{const a=LS.get("dg_for_v1")[c.id];return Array.isArray(a)?a:[]};
+const opened=c=>done_(c).length;
+const reportHTML=c=>TESTS.filter(([t])=>done_(c).includes(t)).map(([t,l])=>`<div class="found"><b>${l}</b><br>${test(c,t)}</div>`).join("");
+function forensic(){const c=C(),m=$("main"),cost=c.lim?2:0,no=c.lim&&c.lim-st.acts<cost;
+ m.innerHTML=`<h2>🔬 الطب الشرعي</h2>`+bar()+`<p class="meta">${cost?"كل فحص بيكلّفك إجراءين، فاختار بذكاء.":"اختار شو تفحص."}</p><div class="row">`+TESTS.filter(([t])=>!done_(c).includes(t)).map(([t,l])=>`<button class="chip" data-x="${t}" ${no?"disabled":""}>${l}</button>`).join("")+`</div>`+reportHTML(c);
+ m.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{const a=LS.get("dg_for_v1");a[c.id]=[...done_(c),b.dataset.x];LS.set("dg_for_v1",a);st.acts+=cost;saveProg();forensic()});
 }
+
+// صورة اللاعب
+const stars=()=>Object.values(LS.get("dg_done_v2")).reduce((a,d)=>a+(d.r||0),0);
+const NEEDS=[0,0,0,0,15,15,45,100];
+const avatar=()=>{const p=LS.get("dg_av");return p.img?`<img src="${p.img}" alt="" width="46" height="46" style="border-radius:8px;object-fit:cover">`:AV(500+(p.i||0))};
+function avatarBox(){const d=document.createElement("div"),p=LS.get("dg_av");
+ d.innerHTML=`<h2 style="margin-top:18px">صورتك</h2><div class="row">`+NEEDS.map((n,i)=>`<button class="chip" data-av="${i}" aria-pressed="${!p.img&&(p.i||0)===i}" ${stars()<n?"disabled":""} style="border-radius:10px;padding:4px">${AV(500+i)}${stars()<n?`<br>🔒 ${n}★`:""}</button>`).join("")+`</div><p><label class="meta">أو ارفع صورتك: <input type="file" accept="image/*"></label></p>`;
+ d.querySelectorAll("[data-av]").forEach(b=>b.onclick=()=>{LS.set("dg_av",{i:+b.dataset.av});draw()});
+ d.querySelector("input").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const cv=document.createElement("canvas");cv.width=cv.height=96;const z=Math.min(im.width,im.height);cv.getContext("2d").drawImage(im,(im.width-z)/2,(im.height-z)/2,z,z,0,0,96,96);URL.revokeObjectURL(im.src);LS.set("dg_av",{img:cv.toDataURL("image/jpeg",.8)});draw()};im.src=URL.createObjectURL(f)};
+ return d}
 
 // البروفايل
 function profile(){
@@ -533,27 +571,39 @@ function profile(){
  const done=A.filter(c=>dn[c.id]),open=A.filter(c=>pg[c.id]).sort((a,b)=>pg[b.id].t-pg[a.id].t);
  const n=lv=>done.filter(c=>c.lv===lv).length,tot=lv=>A.filter(c=>c.lv===lv).length;
  const stage=n("متوسط")>=10?"صعب":n("سهل")>=5?"متوسط":"سهل";
- const ach=[["أول قضية",done.length>=1],["فتحت المتوسط",n("سهل")>=5],["فتحت الصعب",n("متوسط")>=10],["ثلاث نجوم كاملة",done.some(c=>dn[c.id].r===3)],["25 قضية",done.length>=25],["100 قضية",done.length>=100],["كشفت قضيتين من الختّام",done.filter(c=>c.id.startsWith("seal")).length>=2],["3 أيام متتالية",streak()>=3]];
+ const ach=[["أول قضية",done.length>=1],["فتحت المتوسط",n("سهل")>=5],["فتحت الصعب",n("متوسط")>=10],["ثلاث نجوم كاملة",done.some(c=>dn[c.id].r===3)],["25 قضية",done.length>=25],["100 قضية",done.length>=100],["كشفت قضيتين من الختّام",done.filter(c=>c.id.startsWith("seal")).length>=2],["3 أيام متتالية",streak()>=3],["⏱️ محقق سريع",Object.keys(LS.get("dg_speed")).length>0],["كشفت الختّام",!!dn.seal3]];
  const list=(t,a)=>a.length?`<h2 style="margin-top:18px">${t}</h2>`+a.map(c=>`<button class="item" data-id="${c.id}"><b>${c.t}<span class="lv">${c.lv}</span></b>${dn[c.id]?`<span class="stars" style="font-size:18px">${"★".repeat(dn[c.id].r)}${"☆".repeat(3-dn[c.id].r)}</span>`:`<span class="meta">${pg[c.id].found.length} دليل و${pg[c.id].acts} إجراء</span>`}</button>`).join(""):"";
- m.innerHTML=`<h2>👤 ${esc(pname())}</h2><button class="chip" id="ren">غيّر الاسم</button>
+ m.innerHTML=`<h2>${avatar()} ${esc(pname())}</h2><button class="chip" id="ren">غيّر الاسم</button>
  <div class="found"><b>مستواك الحالي: ${stage}</b>أنجزت ${done.length} من ${A.length} قضية<br>${["سهل","متوسط","صعب"].map(l=>`${l}: ${n(l)} من ${tot(l)}`).join(" • ")}<br>قضايا لسا ما خلصتها: ${open.length}<br>أيام متتالية: ${streak()} 🔥</div>
  <div id="rk"></div><h2 style="margin-top:18px">الإنجازات</h2>`+ach.map(([t,ok])=>`<div class="found" style="opacity:${ok?1:.5}">${ok?"🏅":"🔒"} ${t}</div>`).join("")+list("وين وقفت",open)+list("القضايا المنجزة (آخر 20 بالترتيب)",done.slice(-20).reverse());
- $("rk").appendChild(rankBox());$("ren").onclick=askName;
+ $("rk").appendChild(rankBox());$("rk").appendChild(avatarBox());$("ren").onclick=askName;
  m.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>openCase(A.find(c=>c.id===b.dataset.id)));
 }
 
+// وضع التحدي
+const T=()=>LS.get("dg_timer");
+const pill=document.createElement("div");pill.id="timer";pill.className="stamp";pill.style.cssText="position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;transform:none;padding:4px 14px";pill.hidden=true;document.body.appendChild(pill);
+function tick(){const e=st.cs&&T()[st.cs.id];pill.hidden=!e||e==="end";if(pill.hidden)return;const left=Math.ceil((e-Date.now())/1000);
+ pill.textContent=left>0?`⏱️ ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`:"⏱️ خلص الوقت، كمّل على مهلك"}
+setInterval(tick,500);
 const prevDraw=draw;
 draw=function(){
- $("profb").textContent="👤 "+(pname()||"بروفايلي");
+ $("profb").innerHTML=`<span style="display:inline-block;width:24px;height:24px;vertical-align:middle;overflow:hidden">${avatar().replace(/width="46" height="46"/,'width="24" height="24"')}</span> ${esc(pname()||"بروفايلي")}`;
  $("homeb").style.visibility=st.tab==="home"?"hidden":"visible";
  if(st.tab==="profile"){$("nav").innerHTML="";$("ttl").textContent="بروفايل اللاعب";profile();return}
  if(st.tab==="forensic"&&st.cs){saveProg();nav();$("ttl").textContent=C().t;forensic();return}
  prevDraw();
+ if(st.tab==="case"&&st.cs&&!st.acts&&!st.found.size&&!T()[C().id]&&!LS.get("dg_done_v2")[C().id]){
+  $("main").insertAdjacentHTML("beforeend",`<p><button class="chip" id="chal">⏱️ وضع التحدي: حلّها بـ5 دقايق</button></p>`);
+  $("chal").onclick=()=>{const t=T();t[C().id]=Date.now()+300000;LS.set("dg_timer",t);$("chal").remove();tick()}}
+ tick();
  if(st.tab==="book"&&st.cs&&opened(C()))$("main").insertAdjacentHTML("beforeend",`<h2 style="margin-top:18px">تقرير الطب الشرعي</h2>`+reportHTML(C()));
 };
 // بعد النتيجة ما ترجع القضية تنحفظ كأنها غير مكتملة
 const prevResult=result;
-result=function(){prevResult();st.done=true};
+result=function(){const c=C(),k=[].concat(c.kill),ok=st.sel.length===k.length&&k.every(x=>st.sel.includes(x)),t=T(),e=t[c.id];
+ prevResult();st.done=true;
+ if(e&&e!=="end"){const win=ok&&Date.now()<=e;if(win){const a=LS.get("dg_speed");a[c.id]=1;LS.set("dg_speed",a)}t[c.id]="end";LS.set("dg_timer",t);$("main").insertAdjacentHTML("afterbegin",`<div class="found">${win?"⏱️ كسبت التحدي! وسام «محقق سريع» صار ببروفايلك.":"⏱️ ما كسبت التحدي هالمرة."}</div>`);tick()}};
 draw();
 if(!pname())askName();
 })();
