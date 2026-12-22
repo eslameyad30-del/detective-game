@@ -391,5 +391,93 @@ $("main").appendChild(d);d.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=
 draw();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
+<script>
+CASES.push({id:"seal2",k:"قتل",t:"الختّام 2: المرسم",lv:"صعب",lim:18,need:5,
+hints:["مين بيخسر لو الرسّام حكى؟","قارن فاتورة المطعم بأقوال صاحبها.","الدهان الطازج بيعلّق على اللي كان هناك."],
+sum:"الرسّام اللي زوّر لوحات الفصل الأول انقتل، وجنبه ختم «خ».",
+intro:"<b>وائل</b>، الرسّام اللي كان يقلّد اللوحات لمازن، وُجد مقتولاً بمرسمه. الوفاة حوالي 11:00 ليلاً، وعلى الطاولة ختم شمع أحمر.",
+EV:{note:["ورقة بخط وائل","«بكرا بحكي للشرطة مين كان يصدّق على اللوحات»."],
+cert:["شهادات أصالة","ثلاث لوحات مقلدة ومعها شهادات أصالة بتوقيع سليم."],
+bill:["فاتورة المطعم","فاتورة سليم مدفوعة 10:20. المطعم على بعد 15 دقيقة من المرسم."],
+paint:["دهان على مقبض سيارة","أثر دهان أزرق طازج، نفس لون اللوحة اللي كان وائل يرسمها الليلة، على باب سيارة سليم."],
+debt:["مطالبة مالية","وائل بيطالب معرض خلود بـ3,000 دينار."],
+ticket:["تذكرة دانا","دانا كانت بحفلة من 9:30 لـ 12:00 ومعها صور بالتوقيت."],
+neighbor:["شهادة الجار","سيارة رمادية وقفت قدام المرسم 10:45 ومشيت 11:10."],
+seal:["ختم الشمع","ختم «خ»، لكن شمعه من نوع رخيص غير ختم الفصل الأول."]},
+SC:[["note","دفتر الرسم"],["cert","خزانة اللوحات"],["bill","جيب معطف منسي"],["paint","موقف السيارات"],["debt","درج المرسم"],["ticket","حقيبة دانا"],["neighbor","بيت الجيران"],["seal","الطاولة"]],
+S:{salim:{n:"الأستاذ سليم",r:"خبير تقييم",q:[["وين كنت 11:00؟","بالمطعم لحد 11:30."],["بتعرف وائل؟","سمعت باسمه بس."]],c:{bill:"يمكن دفعت بدري وضليت قاعد.",cert:"...التوقيع توقيعي، بس انخدعت.",paint:"طيب! مريت عليه، بس تركته عايش!",neighbor:"آلاف السيارات رمادية."}},
+khulood:{n:"خلود",r:"صاحبة المعرض",q:[["وين كنتي؟","بالمعرض أعمل جرد لحالي."],["عليكي إله مصاري؟","خلاف بسيط."]],c:{debt:"كنت رح أدفعله آخر الشهر."}},
+dana:{n:"دانا",r:"بنت أخت نبيل",q:[["وين كنتي؟","بحفلة."],["ليش بتدوري ورا وائل؟","بدي أعرف مين ورا موت خالي."]],c:{ticket:"شفت؟ ما كنت قريبة."}},
+rami:{n:"أبو رامي",r:"الجار",q:[["شو شفت؟","سيارة رمادية، وصاحبها لابس أنيق."],["سمعت إشي؟","صوت واحد بيقول: ما رح تحكي."]],c:{neighbor:"أيوه، متأكد من الوقت."}}},
+MOT:["خلاف على دين","إسكات شاهد على التزوير","انتقام لمقتل نبيل","غيرة فنية"],kill:"salim",mot:1,
+truth:"القاتل <b>سليم</b>. هو اللي كان يصدّق اللوحات المقلدة، ولما هدده وائل أسكته وقلّد ختم «خ» ليبعد الشبهة. يعني الختّام الحقيقي لسا حر... يتبع."});
+ALL=null;
+
+let AC,rain;const SND={on:LS.get("dg_snd").on!==false};
+function noise(dur,freq,vol,loop){if(!SND.on)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();
+const b=AC.createBuffer(1,AC.sampleRate*dur,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(loop?1:1-i/d.length);
+const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;s.loop=!!loop;f.type="lowpass";f.frequency.value=freq;g.gain.value=vol;s.connect(f);f.connect(g);g.connect(AC.destination);s.start();return s}catch(e){}}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.snd)return;
+if(b.id==="acc"){noise(.25,250,.9);buzz([80,40,120])}else if(b.dataset.e){noise(.12,900,.5);buzz(40)}else noise(.09,3500,.12)},true);
+const bar2=document.createElement("div");bar2.style.cssText="display:flex;gap:8px;justify-content:center;padding:8px";
+const tog=(t,fn)=>{const b=document.createElement("button");b.className="chip";b.dataset.snd=1;b.textContent=t();b.onclick=()=>{fn();b.textContent=t()};bar2.appendChild(b)};
+tog(()=>SND.on?"🔊 الصوت":"🔇 صامت",()=>{SND.on=!SND.on;LS.set("dg_snd",{on:SND.on});if(!SND.on&&rain){rain.stop();rain=null}});
+tog(()=>rain?"🌧️ وقف المطر":"🌧️ مطر",()=>{if(rain){rain.stop();rain=null}else rain=noise(2,1400,.07,true)});
+document.querySelector(".wrap").appendChild(bar2);
+
+const day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const dailyId=()=>"g"+(1+(day()*7919)%GN);
+const streak=()=>{const d=LS.get("dg_daily");return d.d>=day()-1?d.s:0};
+function share(t){const u=t+"\n"+location.origin+location.pathname;if(navigator.share)navigator.share({text:u}).catch(()=>{});else window.open("https://wa.me/?text="+encodeURIComponent(u),"_blank")}
+
+const oldResult=result;
+result=function(){const c=C(),k=[].concat(c.kill),ok=st.sel.length===k.length&&k.every(x=>st.sel.includes(x));
+if(ok&&c.id===dailyId()&&LS.get("dg_daily").d!==day())LS.set("dg_daily",{d:day(),s:streak()+1});
+oldResult();const m=$("main");
+if(!ok){m.innerHTML=`<h2>اتهمت الشخص الغلط</h2><p>الفاعل لسا حر. راجع أدلتك وحاول من جديد.</p><button class="go" id="retry">أعد المحاولة</button>`;
+$("retry").onclick=()=>openCase(c);return}
+const stars=m.querySelector(".stars").textContent,sh=document.createElement("button");sh.className="go";sh.textContent="شارك نتيجتك";
+sh.onclick=()=>share(`حليت «${c.t}» بتحقيقات إسلام ${stars} بـ${st.acts} إجراء. بتقدر تغلبني؟`);m.appendChild(sh);
+$("again").onclick=()=>{const A=getAll(),i=A.findIndex(x=>x.id===c.id),dn=LS.get("dg_done_v2"),nx=A.slice(i+1).concat(A).find(x=>!dn[x.id]);if(nx)openCase(nx);else{st=fresh();draw()}}};
+
+function live(m){const c=C(),s=c.S[st.who],cf=st.conf[st.who]||[],good=cf.filter(k=>s.c[k]).length,bad=cf.length-good;
+const d=document.createElement("div");d.className="found";
+d.innerHTML=`<b>${bad>=3?"سكت ورافض يتجاوب مع المواجهات":good>=2?"منهار وبيغير أقواله 😰":good?"متوتر وبلّش يتلخبط 😟":bad?"متضايق من اتهاماتك 😠":"هادي 😐"}</b><progress max="3" value="${Math.min(3,good)}" style="width:100%"></progress>`;
+m.querySelector("h2").parentElement.parentElement.after(d);
+if(bad>=3)m.querySelectorAll("[data-e]").forEach(b=>b.disabled=true)}
+
+function board(m){const c=C(),id=c.id,all=LS.get("dg_board_v1"),links=new Set(all[id]||[]);let pick=null;
+const box=document.createElement("div");box.innerHTML=`<h2>لوحة الأدلة</h2><p class="meta">اضغط على دليل ثم على مشتبه لتربطهم أو تفكهم.</p><div style="position:relative;display:flex;justify-content:space-between;gap:56px"><div style="flex:1"></div><div style="flex:1"></div><svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg></div>`;
+const wrap=box.lastChild,[L,R,svg]=wrap.children,el={};
+const lines=()=>{svg.innerHTML=[...links].map(x=>{const[a,b]=x.split("|"),p=el["e"+a],q=el["s"+b];if(!p||!q)return"";const w=wrap.getBoundingClientRect(),P=p.getBoundingClientRect(),Q=q.getBoundingClientRect(),mid=r=>r.top+r.height/2-w.top,rtl=P.left>Q.left;return`<line x1="${(rtl?P.left:P.right)-w.left}" y1="${mid(P)}" x2="${(rtl?Q.right:Q.left)-w.left}" y2="${mid(Q)}" stroke="#c0271d" stroke-width="2"/>`}).join("")};
+const btn=(col,key,text,fn)=>{const b=document.createElement("button");b.className="chip";b.style.cssText="display:block;width:100%;margin-bottom:8px";b.textContent=text;b.onclick=()=>fn(b);col.appendChild(b);el[key]=b};
+st.found.forEach(k=>btn(L,"e"+k,c.EV[k][0],b=>{Object.keys(el).filter(x=>x[0]==="e").forEach(x=>el[x].setAttribute("aria-pressed","false"));pick=k;b.setAttribute("aria-pressed","true")}));
+Object.entries(c.S).forEach(([k,s])=>btn(R,"s"+k,s.n,()=>{if(!pick)return;const x=pick+"|"+k;links.has(x)?links.delete(x):links.add(x);all[id]=[...links];LS.set("dg_board_v1",all);lines()}));
+m.appendChild(box);requestAnimationFrame(lines)}
+
+const proDraw=draw;draw=function(){proDraw();const m=$("main");
+if(st.tab==="talk"&&st.cs&&st.who)live(m);
+if(st.tab==="book"&&st.cs&&st.found.size)board(m);
+if(st.tab==="home"){const d=document.createElement("div");d.className="found";const done=LS.get("dg_daily").d===day();
+d.innerHTML=`<b>قضية اليوم ${done?"✓":""}</b>أيام متتالية: ${streak()} 🔥<br><button class="go">${done?"شارك سلسلتك":"حل قضية اليوم"}</button>`;
+d.querySelector("button").onclick=()=>done?share(`حليت قضايا تحقيقات إسلام ${streak()} يوم ورا بعض 🔥`):openCase(getAll().find(c=>c.id===dailyId()));m.prepend(d)}};
+draw();
+</script>
+<script>
+const solved=lv=>{const d=LS.get("dg_done_v2");return getAll().filter(c=>c.lv===lv&&d[c.id]).length};
+const NEED={"متوسط":["سهل",5],"صعب":["متوسط",10]};
+const locked=c=>{const n=NEED[c.lv];if(!n||c.id.startsWith("seal")||c.id===dailyId()||LS.get("dg_prog_v2")[c.id]||LS.get("dg_done_v2")[c.id])return false;return solved(n[0])<n[1]};
+const left=lv=>Math.max(0,NEED[lv][1]-solved(NEED[lv][0]));
+const freeOpen=openCase;
+openCase=function(c){if(!locked(c))return freeOpen(c);
+let t=$("lockmsg");if(!t){t=document.createElement("div");t.id="lockmsg";t.setAttribute("role","status");t.style.cssText="position:fixed;left:14px;right:14px;bottom:0;margin-bottom:calc(20px + env(safe-area-inset-bottom,0px));padding:12px;background:var(--stamp);color:#fff;border-radius:8px;text-align:center;z-index:20";document.body.appendChild(t)}
+t.textContent=`🔒 مستوى ${c.lv} مقفول. ضايل ${left(c.lv)} قضايا بمستوى ${NEED[c.lv][0]} لتفتحه.`;t.hidden=false;clearTimeout(t.h);t.h=setTimeout(()=>t.hidden=true,3000)};
+const lockDraw=draw;draw=function(){lockDraw();if(st.tab!=="menu")return;const m=$("main"),A=getAll();
+m.querySelectorAll(".item[data-id]").forEach(b=>{const c=A.find(x=>x.id===b.dataset.id);if(c&&locked(c)){b.style.opacity=".55";b.querySelector("b").prepend("🔒 ")}});
+const d=document.createElement("div");d.className="found";d.innerHTML="<b>المراحل</b>متدرب (سهل): مفتوح ✓<br>"+[["محقق","متوسط"],["مفتش","صعب"]].map(([n,l])=>`${n} (${l}): ${left(l)?`🔒 ضايل ${left(l)} قضايا ${NEED[l][0]}`:"مفتوح ✓"}`).join("<br>");m.prepend(d)};
+const nextDraw=result;result=function(){nextDraw();const b=$("again");if(b)b.onclick=()=>{const A=getAll(),i=A.findIndex(x=>x.id===C().id),dn=LS.get("dg_done_v2"),nx=A.slice(i+1).concat(A).find(x=>!dn[x.id]&&!locked(x));if(nx)openCase(nx);else{st=fresh();draw()}}};
+draw();
+</script>
 </body>
 </html>
