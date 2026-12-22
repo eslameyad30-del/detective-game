@@ -727,10 +727,12 @@ const r0=result;result=function(){
  if(first){const m=M(),three=ok&&$("main").querySelector(".stars").textContent==="★★★";if(!old)m.run=three?(m.run||0)+1:0;LS.set("dg_medals",m)}
  check()};
 const d0=draw;draw=function(){
- d0();if(st.tab!=="profile")return;
+ d0();
+ if(st.tab==="help"){$("main").insertAdjacentHTML("beforeend",`<h2 style="margin-top:18px">الرتب</h2><p>رتبتك بتترقّى كل ما تجمع نجوم:</p><ul style="padding-inline-start:20px">`+RANKS.filter(x=>x[0]<Infinity).map(([n,t])=>`<li><b>${t}</b>: ${n} نجمة</li>`).join("")+`</ul><p><b>صائد الملك</b>: بتحل كل حلقات سلسلة «الملك الأسود» العشرة.</p><h2 style="margin-top:18px">الأوسمة</h2><ul style="padding-inline-start:20px"><li><b>🦅 عين الصقر</b>: 10 قضايا جديدة ورا بعض بثلاث نجوم</li><li><b>⚡ البرق</b>: تكسب تحدي الخمس دقايق 10 مرات</li><li><b>📅 المداوم</b>: قضية اليوم 30 يوم ورا بعض</li></ul>`);$("main").appendChild($("hb2"));return}
+ if(st.tab!=="profile")return;
  const m=check(),n=Object.values(LS.get("dg_done_v2")).reduce((a,d)=>a+(d.r||0),0),king=!!LS.get("dg_done_v2").sr9,d=document.createElement("div");
- const row=(t,how,got)=>`<div class="found" style="opacity:${got?1:.45}"><b>${got?"✓ ":""}${t}</b>${how}</div>`;
- d.innerHTML=`<h2 style="margin-top:18px">كل الرتب</h2>`+RANKS.filter(x=>x[0]<Infinity||king).map(([s,t])=>s<Infinity?row(t,`${s} نجمة`,n>=s):row(t,"خلصت سلسلة الملك الأسود",true)).join("")+
+ const row=(t,how,got)=>`<div class="found" style="opacity:${got?1:.45}"><b>${got?"✓ ":"🔒 "}${t}</b></div>`;
+ d.innerHTML=`<h2 style="margin-top:18px">كل الرتب</h2>`+RANKS.map(([s,t])=>s<Infinity?row(t,`${s} نجمة`,n>=s):row(t,"",king)).join("")+
  `<h2 style="margin-top:18px">الأوسمة</h2>`+row("🦅 عين الصقر","10 قضايا جديدة ورا بعض بثلاث نجوم",m.hawk)+row("⚡ البرق","تكسب تحدي الخمس دقايق 10 مرات",m.bolt)+row("📅 المداوم","قضية اليوم 30 يوم ورا بعض",m.daily);
  $("main").appendChild(d)};
 })();
