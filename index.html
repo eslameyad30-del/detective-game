@@ -604,6 +604,75 @@ const prevResult=result;
 result=function(){const c=C(),k=[].concat(c.kill),ok=st.sel.length===k.length&&k.every(x=>st.sel.includes(x)),t=T(),e=t[c.id];
  prevResult();st.done=true;
  if(e&&e!=="end"){const win=ok&&Date.now()<=e;if(win){const a=LS.get("dg_speed");a[c.id]=1;LS.set("dg_speed",a)}t[c.id]="end";LS.set("dg_timer",t);$("main").insertAdjacentHTML("afterbegin",`<div class="found">${win?"⏱️ كسبت التحدي! وسام «محقق سريع» صار ببروفايلك.":"⏱️ ما كسبت التحدي هالمرة."}</div>`);tick()}};
+// تحدي صاحبك، التلميحات، المحقق المساعد، شرح الحل، شهادة المحقق
+(()=>{
+const tot=()=>Object.values(LS.get("dg_done_v2")).reduce((a,d)=>a+(d.r||0),0);
+const rankI=()=>RANKS.filter(x=>tot()>=x[0]).length-1;
+const clock=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+const box=(h,cls="found")=>{const d=document.createElement("div");d.className=cls;d.innerHTML=h;return d};
+const W=()=>LS.get("dg_wallet"),setW=w=>LS.set("dg_wallet",w);
+if(W().c===undefined)setW({c:tot()*5,paid:Object.keys(LS.get("dg_done_v2")),h:{}});
+if(LS.get("dg_cert").i===undefined)LS.set("dg_cert",{i:rankI()});
+// وقت الحل
+setInterval(()=>{if(!st.cs||st.done||document.hidden||["home","menu","help","profile"].includes(st.tab))return;const t=LS.get("dg_time");t[st.cs.id]=(t[st.cs.id]||0)+1;LS.set("dg_time",t)},1000);
+// رابط التحدي
+const q=new URLSearchParams(location.search);
+let ch=q.get("c")?{id:q.get("c"),s:+q.get("s")||0,t:+q.get("t")||0,n:(q.get("n")||"صاحبك").slice(0,20)}:null;
+function send(c,r,secs){
+ const u=new URL(location.pathname,location.origin);
+ u.search=new URLSearchParams({c:c.id,s:r,t:secs,n:pname()||"صاحبك"});
+ const text=`حليت «${c.t}» بـ${clock(secs)} وأخذت ${"★".repeat(r)}. بتقدر تغلبني؟\n${u}`;
+ if(navigator.share)navigator.share({text}).catch(()=>{});else window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank")}
+// المحقق المساعد: بيعلق على شغلك بدون ما يكشف الحل
+function helper(c){
+ if(st.tab==="scene")return !st.found.size?"ابدأ بفحص الأماكن، كل دليل بيفتحلك سؤال جديد.":st.found.size<c.need?"شغل منيح، بس لسا في أماكن ما فحصناها.":"صار معنا أدلة منيحة. شو رأيك نستجوب؟";
+ if(st.tab==="talk")return !st.found.size?"بدون أدلة ما بنقدر نواجه حدا. مرّ على المسرح أول.":st.who&&!(st.conf[st.who]||[]).length?"جرّب تواجهه بدليل، وراقب رد فعله.":"قارن كلامهم ببعض. مين روايته ما بتركب؟";
+ if(st.tab==="accuse"){if(st.found.size<c.need)return "متأكد؟ الأدلة اللي معنا لسا قليلة.";
+  const w=st.sel.find(k=>!(st.conf[k]||[]).length&&!(st.asked[k]||[]).length);
+  if(w)return `متأكد؟ لسا ما حكينا مع ${c.S[w].n}.`;return st.sel.length?"متأكد من هالدليل؟ راجع دفترك مرة أخيرة.":"فكّر: مين إله فرصة ودافع مع بعض؟"}}
+const d0=draw;draw=function(){
+ d0();const m=$("main"),c=st.cs;
+ if(st.tab==="profile"){const i=rankI(),b=document.createElement("button");b.className="chip";b.textContent="🎓 شهادة رتبتي";b.onclick=()=>cert(i);m.appendChild(box(`<p>رصيد التلميحات: ${W().c} 🪙</p>`,""));m.appendChild(b);return}
+ if(!c||st.done)return;
+ const say=helper(c);if(say)m.prepend(box(`<b>🕵️ مساعدك رامي</b>${say}`));
+ if(st.tab==="case"&&!c.hints){
+  const w=W(),n=w.h[c.id]||0,key=Object.keys(c.EV).slice(0,c.need-1).map(k=>c.EV[k][0]);
+  const H=[...(HTS[c._ar]||["قارن كل رواية بالأدلة، ودوّر على اللي ما بيركب.","احسب الأوقات والأرقام بنفسك، وما تاخد كلام حدا كحقيقة."]).slice(0,2),`ركّز على: ${key.join("، ")}.`];
+  const d=box(`<p class="meta">رصيدك: ${w.c} 🪙 (كل نجمة = 5)</p>`+H.slice(0,n).map(h=>`<div class="hint">${h}</div>`).join("")+(n<H.length?`<button class="chip" ${w.c<10?"disabled":""}>اشترِ تلميح بـ10 🪙</button>`:""),"");
+  const b=d.querySelector("button");if(b)b.onclick=()=>{w.c-=10;w.h[c.id]=n+1;setW(w);draw()};
+  m.insertBefore(d,$("start"))}
+ if(st.tab==="case"&&ch&&ch.id===c.id)m.prepend(box(`<b>⚔️ تحدي من ${esc(ch.n)}</b>حلّها بـ${clock(ch.t)} وأخذ ${ch.s} من 3 نجوم. اغلبه!`))};
+// شهادة المحقق
+function cert(i){
+ const v=document.createElement("canvas");v.width=1080;v.height=1080;const x=v.getContext("2d");
+ x.fillStyle="#f3e9d2";x.fillRect(0,0,1080,1080);x.strokeStyle="#9b1c1c";x.lineWidth=14;x.strokeRect(40,40,1000,1000);x.lineWidth=3;x.strokeRect(66,66,948,948);
+ x.textAlign="center";x.direction="rtl";
+ const line=(t,y,s,col="#222")=>{x.fillStyle=col;x.font=`bold ${s}px serif`;x.fillText(t,540,y,900)};
+ line("تحقيقات إسلام",210,56);line("شهادة محقق",350,100,"#9b1c1c");line("تُمنح إلى",470,44);line(pname()||"المحقق",580,90);line("لوصوله رتبة",690,44);line(RANKS[i][1],800,80,"#9b1c1c");line(`${tot()} ★`,920,50);
+ v.toBlob(b=>{const f=new File([b],"shahada.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});
+  else{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click()}})}
+const r0=result;result=function(){
+ const c=C(),k=[].concat(c.kill),ok=st.sel.length===k.length&&k.every(x=>st.sel.includes(x));
+ if(st.secs===undefined)st.secs=(LS.get("dg_time")[c.id]||0);
+ r0();if(!ok)return;
+ const m=$("main"),r=(m.querySelector(".stars").textContent.match(/★/g)||[]).length,w=W();
+ const t=LS.get("dg_time");delete t[c.id];LS.set("dg_time",t);
+ if(!w.paid.includes(c.id)){w.paid.push(c.id);w.c+=r*5;setW(w);st.earned=r*5}
+ // الزر القديم للمشاركة بيصير زر التحدي
+ const sh=[...m.querySelectorAll("button")].find(b=>b.textContent==="شارك نتيجتك");
+ if(sh){sh.textContent="⚔️ تحدّى صاحبك";sh.onclick=()=>send(c,r,st.secs)}
+ m.appendChild(box(`وقتك: ${clock(st.secs)}${st.earned?`. كسبت ${st.earned} 🪙`:""}`));
+ if(ch&&ch.id===c.id){const win=r>ch.s||(r===ch.s&&st.secs<ch.t);m.appendChild(box(`<b>${win?"🏆 غلبت":"😅 ما غلبت"} ${esc(ch.n)}</b>هو: ${ch.s}★ بـ${clock(ch.t)}. إنت: ${r}★ بـ${clock(st.secs)}.`))}
+ const keys=Object.keys(c.EV),killer=[].concat(c.kill);
+ const isKey=(e,i)=>c._ar?i<c.need-1||killer.some(s=>s.replace("s","m")===e):killer.some(s=>c.S[s].c[e]);
+ const list=a=>a.map(e=>`• ${c.EV[e][0]}`).join("<br>")||"ما في";
+ m.appendChild(box(`<b>🔑 الأدلة المفتاح</b>${list(keys.filter(isKey))}<b style="margin-top:8px">🎭 أدلة جانبية أو للتضليل</b>${list(keys.filter((e,i)=>!isKey(e,i)))}`));
+ const i=rankI();
+ if(i>LS.get("dg_cert").i){LS.set("dg_cert",{i});st.newRank=i}
+ if(st.newRank!==undefined){const b=document.createElement("button");b.className="go";b.textContent=`🎓 رتبة جديدة: ${RANKS[st.newRank][1]}، شارك شهادتك`;b.onclick=()=>cert(st.newRank);m.appendChild(b)}};
+if(ch)setTimeout(()=>{const c=getAll().find(x=>x.id===ch.id);if(c)openCase(c)},0);
+})();
 draw();
 if(!pname())askName();
 })();

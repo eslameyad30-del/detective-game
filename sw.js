@@ -1,4 +1,4 @@
-const CACHE = 'detective-v5';
+const CACHE = 'detective-v6';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -15,6 +15,6 @@ self.addEventListener('fetch', e => {
         e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy)));
       }
       return res;
-    }).catch(() => caches.match(e.request))
+    }).catch(() => caches.match(e.request,{ignoreSearch:true}))
   );
 });
