@@ -113,6 +113,42 @@ mazen:{n:"مازن",r:"ابن الضحية، 36 سنة",q:[["وين كنت؟","�
 MOT:["الميراث","الانتقام بعد التهديد بالفصل","إخفاء تزوير توقيعات على عقود","سداد ديون القمار"],kill:"omar",mot:2,
 truth:"القاتل <b>عمر</b>. كان يزوّر توقيعات توفيق على العقود، وعرف إن توفيق كشفه وسيبلغ النقابة. استغل ترك الصينية بغرفته 9:12 إلى 9:19 ووضع المادة السامة بفنجان توفيق الخاص مرتدياً القفازات. أما الميراث والديون والمهدئ فكانت أدلة مضللة."}
 ];
+CASES.push({id:"seal1",k:"قتل",t:"الختّام 1: الشمع الأحمر",lv:"متوسط",lim:18,need:5,
+hints:["متى بلّش المطر؟ قارنه بأقوال كل واحد.","مين معه مفتاح الباب الخلفي؟","واجه المشتبه بالمعطف وبسجل المبيعات."],
+sum:"أول قضية بسلسلة الختّام. جريمة قتل، 4 أشخاص، و18 إجراء.",
+intro:"الضحية: <b>نبيل الشامي</b>، صاحب دار مزادات. وُجد مقتولاً بمكتبه، والوفاة حوالي 9:20 ليلاً. على المكتب ختم شمع أحمر غريب. عندك 18 إجراء.",
+EV:{coat:["معطف مبلول","معطف مازن معلّق خلف باب غرفته ولسا مبلول. المطر بلّش 9:10."],
+door:["الباب الخلفي","مفتوح بمفتاح بدون كسر. المفتاح مع نبيل ومازن فقط."],
+ledger:["سجل المبيعات","لوحتان انباعتا بتوقيع مازن، ونبيل كاتب جنبهم: «مزورتان! بواجهه الليلة»."],
+seal:["ختم الشمع","ختم أحمر عليه حرف «خ»، محطوط على ورقة فاضية بعد الوفاة."],
+msg:["رسالة على هاتف مازن","من رقم مجهول 8:30: «نبيل عرف. الليلة أو بتنفضح. خ»."],
+will:["خلاف عائلي","رسالة من دانا لخالها تطلب فيها حصتها من الدار بنبرة غاضبة."],
+cam:["دفتر الحارس","دانا طلعت 8:45. مازن طلع من الباب الأمامي 9:00. سليم وصل 9:35 واكتشف الجثة."]},
+SC:[["coat","غرفة المساعد"],["door","الممر الخلفي"],["ledger","خزانة الملفات"],["seal","مكتب نبيل"],["msg","هاتف على الطاولة"],["will","درج المكتب"],["cam","كابينة الحارس"]],
+S:{mazen:{n:"مازن",r:"مساعد نبيل، 34 سنة",q:[["وين كنت 9:20؟","طلعت 9:00 على البيت وما رجعت."],["كيف كانت علاقتك فيه؟","ممتازة، كان يثق فيي."],["معك مفتاح خلفي؟","إيه، بس ما استعملته اليوم."]],
+c:{coat:"... رجعت آخد أوراق. دقيقة بس.",ledger:"أنا بوقّع على اللي بيطلبه مني.",msg:"ما بعرف مين بعتها! والله ما بعرف!",door:"يمكن حدا نسخ المفتاح."}},
+dana:{n:"دانا",r:"بنت أخت الضحية، 29 سنة",q:[["وين كنتي؟","طلعت 8:45 وأنا معصبة."],["ليش معصبة؟","على حصتي بالدار."],["لاحظتي إشي؟","مازن كان متوتر وعم يطّلع على تلفونه."]],c:{will:"طالبت بحقي، مش أكتر.",cam:"شفت؟ طلعت قبلهم."}},
+faris:{n:"أبو فارس",r:"الحارس، 60 سنة",q:[["مين طلع ومين دخل؟","كله مكتوب بالدفتر، بس أنا بشوف الباب الأمامي بس."],["سمعت إشي؟","صوت المطر غطّى على كل إشي."],["مين معه مفتاح ورا؟","المرحوم ومازن."]],c:{door:"من مكاني ما بشوف الممر الخلفي."}},
+salim:{n:"الأستاذ سليم",r:"خبير تقييم، 55 سنة",q:[["ليش إجيت؟","المرحوم طلب رأيي بلوحتين."],["شو شفت لما وصلت؟","نبيل على المكتب. منظر مؤلم."],["بتقدر تساعدنا؟","أكيد. بنصحك تفتّش بالسجلات، الورق ما بيكذب."]],c:{seal:"شمع أحمر... ناس قليلة بتستعمله هالأيام. صاحبه بيحب المسرح.",ledger:"من الوصف، غالباً انباعت نسخ مقلدة."}}},
+MOT:["خلاف على الميراث","إخفاء تزوير اللوحات","سرقة نقود","انتقام شخصي"],kill:"mazen",mot:1,
+truth:"القاتل <b>مازن</b>. باع لوحات مزورة، ولما وصلته رسالة «خ» رجع بعد المطر من الباب الخلفي وقتل نبيل. بس مين «الختّام» اللي بعت الرسالة وترك الختم؟ يتبع..."});
+// رسومات قضية الختّام
+(()=>{const c=CASES.find(x=>x.id==="seal1");
+const face=(skin,hair,coat,extra)=>`<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" style="flex:none;border-radius:8px;border:2px solid #a3281f"><rect width="64" height="64" fill="#2b2430"/><path d="M8 64q2-20 24-20t24 20z" fill="${coat}"/><circle cx="32" cy="28" r="15" fill="${skin}"/>${hair}<circle cx="26" cy="29" r="2" fill="#222"/><circle cx="38" cy="29" r="2" fill="#222"/>${extra}</svg>`;
+c.S.mazen.av=face("#d9a47c",'<path d="M17 27q0-17 15-17t15 17q-6-9-15-9t-15 9z" fill="#2a1a12"/>',"#34536b",'<path d="M27 37q5 2 10 0" stroke="#222" fill="none"/>');
+c.S.dana.av=face("#e8b894",'<path d="M15 45V26q2-17 17-17t17 17v19l-6-3V24q-10-2-18-7-2 6-5 8v17z" fill="#5a2e1c"/>',"#7a2f45",'<path d="M28 37q4 2 8 0" stroke="#a3281f" fill="none"/>');
+c.S.faris.av=face("#c48f68",'<path d="M17 22q1-13 15-13t15 13z" fill="#41503a"/>',"#41503a",'<path d="M23 36q9 7 18 0-4 9-9 9t-9-9z" fill="#ddd"/>');
+c.S.salim.av=face("#dcae8a",'<path d="M17 28q-1-16 15-17 16 1 15 17l-4-9q-12-4-22 0z" fill="#aaa"/>',"#222",'<g stroke="#222" fill="none"><circle cx="26" cy="29" r="5"/><circle cx="38" cy="29" r="5"/><path d="M31 29h2M27 38q5 2 10-1"/></g>');
+const pic=b=>`<svg viewBox="0 0 120 60" aria-hidden="true" style="display:block;width:100%;max-width:240px;margin:8px 0;border-radius:6px"><rect width="120" height="60" fill="#2b2430"/>${b}</svg>`;
+const P={coat:'<path d="M50 10h20l12 40H38z" fill="#34536b"/><path d="M60 12v38" stroke="#111"/><path d="M30 25l-3 8M90 22l-3 8M95 40l-3 8" stroke="#8cc4e8" stroke-width="2"/>',
+door:'<rect x="42" y="6" width="36" height="54" fill="#6b4426"/><circle cx="70" cy="34" r="3" fill="#e8c252"/><path d="M78 6l14 5v49H78z" fill="#111"/>',
+ledger:'<rect x="30" y="8" width="60" height="44" fill="#efe0bd"/><path d="M60 8v44M36 18h18M36 26h18M36 34h18M66 18h18M66 26h18" stroke="#5b5a4c"/><path d="M66 36l18 10M84 36l-18 10" stroke="#a3281f" stroke-width="3"/>',
+seal:'<rect x="28" y="6" width="64" height="48" fill="#efe0bd"/><circle cx="60" cy="30" r="17" fill="#a3281f"/><text x="60" y="37" text-anchor="middle" font-size="20" fill="#f1e7cc">خ</text>',
+msg:'<rect x="42" y="4" width="36" height="52" rx="6" fill="#111"/><rect x="46" y="10" width="28" height="38" fill="#cfe0e8"/><path d="M50 18h20M50 24h16M50 30h18" stroke="#1f2a38" stroke-width="2"/>',
+will:'<rect x="35" y="8" width="50" height="44" fill="#efe0bd"/><path d="M35 8l25 22 25-22" fill="none" stroke="#a3281f" stroke-width="2"/>',
+cam:'<rect x="34" y="20" width="52" height="40" fill="#6b4426"/><path d="M28 22l32-16 32 16z" fill="#a3281f"/><rect x="48" y="30" width="24" height="16" fill="#f4d77a"/>'};
+for(const k in P)c.EV[k][1]+=pic(P[k]);
+c.art=pic('<circle cx="98" cy="14" r="7" fill="#efe0bd"/><path d="M20 60V26l40-18 40 18v34z" fill="#4a3f52"/><rect x="34" y="32" width="12" height="12" fill="#f4d77a"/><rect x="54" y="40" width="12" height="20" fill="#111"/><circle cx="80" cy="38" r="7" fill="#a3281f"/>').replace("240px","100%")})();
 const GN=1000;let FL="الكل",FK="الكل",FS="الكل",PG=0;
 CASES[0].k="سرقة";CASES[1].k="قتل";CASES[2].k="قتل";
 const KINDS=["الكل","سرقة","قتل","اختفاء","اختلاس","تزوير"];
@@ -333,6 +369,21 @@ $("main").innerHTML=`<h2>${ok?"أحسنت يا محقق! ✓":"اتهمت الش
 <div class="res"><p><b>الحقيقة:</b> ${c.truth}</p><p class="meta">الدافع الصحيح: ${c.MOT[c.mot]}. اختيارك: ${c.MOT[st.motive]}.<br>النجوم: صح الفاعل، صح الدافع، وجمعت ${c.need} أدلة أو أكثر. أدلتك: ${st.found.size} من ${c.SC.length}. إجراءاتك: ${st.acts}.</p></div>
 <p style="margin-top:14px"><button class="go" id="again">القضية التالية</button></p>`;
 $("again").onclick=()=>{st=fresh();draw()}}
+// رتب المحقق + دفتر المشتبهين
+const RANKS=[[0,"محقق مبتدئ"],[15,"محقق"],[45,"مفتش"],[100,"كبير المحققين"]];
+function rankBox(){const n=Object.values(LS.get("dg_done_v2")).reduce((a,d)=>a+(d.r||0),0);let i=0;while(RANKS[i+1]&&n>=RANKS[i+1][0])i++;const nx=RANKS[i+1];
+const d=document.createElement("div");d.className="found";d.innerHTML=`<b>رتبتك: ${RANKS[i][1]}</b>مجموع نجومك: ${n} ★<br>`+(nx?`<progress max="${nx[0]-RANKS[i][0]}" value="${n-RANKS[i][0]}" style="width:100%"></progress><span class="meta">باقي ${nx[0]-n} ★ لرتبة ${nx[1]}</span>`:`<span class="meta">وصلت لأعلى رتبة</span>`);return d}
+function suspectBook(){const id=st.cs.id,all=LS.get("dg_note_v1"),nt=all[id]||{m:{},t:""},save=()=>{all[id]=nt;LS.set("dg_note_v1",all)};
+const box=document.createElement("div");box.innerHTML=`<h2>المشتبهون</h2>`;
+Object.entries(st.cs.S).forEach(([k,s])=>{const row=document.createElement("div");row.className="found";row.innerHTML=`<b>${s.n}</b>`;
+["مشكوك فيه","بريء"].forEach(v=>{const b=document.createElement("button");b.className="chip";b.style.marginInlineEnd="8px";const paint=()=>{const on=nt.m[k]===v;b.textContent=(on?"✓ ":"")+v;b.setAttribute("aria-pressed",on)};b.onclick=()=>{nt.m[k]=nt.m[k]===v?"":v;save();row.querySelectorAll("button").forEach(x=>x.paint())};b.paint=paint;paint();row.appendChild(b)});box.appendChild(row)});
+const ta=document.createElement("textarea");ta.rows=5;ta.placeholder="اكتب ملاحظاتك هون...";ta.setAttribute("aria-label","ملاحظاتي");ta.style.cssText="width:100%;font:inherit;padding:10px;background:var(--paper2);color:var(--ink);border:1px solid var(--line)";ta.value=nt.t;ta.oninput=()=>{nt.t=ta.value;save()};
+box.insertAdjacentHTML("beforeend","<h2>ملاحظاتي</h2>");box.appendChild(ta);return box}
+const baseDraw=draw;draw=function(){baseDraw();const m=$("main");if(st.tab==="home"||st.tab==="menu")m.prepend(rankBox());else if(st.tab==="book"&&st.cs)m.appendChild(suspectBook())};
+// قسم الختّام بالصفحة الرئيسية
+const sealDraw=draw;draw=function(){sealDraw();if(st.tab!=="home")return;const dn=LS.get("dg_done_v2"),list=CASES.filter(c=>c.id.startsWith("seal"));
+const d=document.createElement("div");d.innerHTML=`<h2>سلسلة الختّام</h2>`+list.map(c=>`<button class="item" data-s="${c.id}"><b>${c.t}${dn[c.id]?` <span class="lv ok">✓ مكتملة</span>`:""}</b><span class="meta">${c.sum}</span></button>`).join("")+`<p class="meta">يتبع... باقي القضايا قريباً.</p>`;
+$("main").appendChild(d);d.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>openCase(list.find(c=>c.id===b.dataset.s)))};
 draw();
 </script>
 </body>
