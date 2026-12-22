@@ -479,5 +479,84 @@ const d=document.createElement("div");d.className="found";d.innerHTML="<b>الم
 const nextDraw=result;result=function(){nextDraw();const b=$("again");if(b)b.onclick=()=>{const A=getAll(),i=A.findIndex(x=>x.id===C().id),dn=LS.get("dg_done_v2"),nx=A.slice(i+1).concat(A).find(x=>!dn[x.id]&&!locked(x));if(nx)openCase(nx);else{st=fresh();draw()}}};
 draw();
 </script>
+<script>
+// اسم اللاعب، البروفايل، زر الرئيسية، الطب الشرعي
+(()=>{
+const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const pname=()=>LS.get("dg_name").n||"";
+TABS.splice(3,0,["forensic","الطب الشرعي"]);
+
+const css=document.createElement("style");
+css.textContent=`#topbar{display:flex;gap:8px;justify-content:space-between;margin-bottom:10px}
+#topbar button{background:var(--paper2);color:var(--ink);max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#namebox{position:fixed;inset:0;background:var(--desk);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+#namebox form{background:var(--paper);border-radius:10px;padding:24px;width:100%;max-width:360px;text-align:center}
+#namebox input{width:100%;font:500 18px Tajawal,sans-serif;padding:10px;margin:12px 0;border:1px solid var(--line);border-radius:8px;background:var(--paper2);color:var(--ink);text-align:center}`;
+document.head.appendChild(css);
+const top=document.createElement("div");top.id="topbar";
+top.innerHTML=`<button class="chip" id="homeb">🏠 الرئيسية</button><button class="chip" id="profb"></button>`;
+document.querySelector(".wrap").prepend(top);
+const go=tab=>{saveProg();st=fresh(tab);draw();scrollTo(0,0)};
+$("homeb").onclick=()=>go("home");$("profb").onclick=()=>go("profile");
+
+function askName(){
+ const d=document.createElement("div");d.id="namebox";
+ d.innerHTML=`<form><h2>أهلاً يا محقق 🕵️</h2><p>شو اسمك؟</p><input maxlength="20" autocomplete="off" aria-label="اسمك"><button class="go" type="submit">يلا نبدأ</button></form>`;
+ document.body.appendChild(d);const i=d.querySelector("input");i.value=pname();i.focus();
+ d.querySelector("form").onsubmit=e=>{e.preventDefault();const n=i.value.trim();if(!n){i.focus();return}LS.set("dg_name",{n});d.remove();draw()};
+}
+
+// الطب الشرعي
+const FOR={
+theft:["ما في أي أثر خلع على الخزنة: انفتحت بالكود.","على مقبض قاطع الكاميرات آثار سائل تنظيف زجاج.","لوحة أزرار الخزنة عليها بصمات متداخلة لأكتر من استعمال."],
+villa:["سبب الوفاة: ضربة وحدة قوية على الرأس بجسم معدني ثقيل.","وقت الوفاة حوالي 10:15، وبيتوافق مع الساعة المكسورة.","خيوط قماش أزرق غامق على ياقة الضحية.","ما في جروح دفاع، يعني على الأغلب كان بيعرف اللي ضربه."],
+coffee:["سبب الوفاة: تسمم.","المادة السامة موجودة بفنجان الضحية الخاص بس.","ما في على الفنجان بصمات غريبة، والفاعل على الأغلب لبس قفازات."],
+seal1:["وقت الوفاة حوالي 9:20 ليلاً.","ما في آثار خلع على الأبواب.","آثار مي مطر على أرضية المكتب: اللي دخل كان جاي من برا بعد ما بلّش المطر."],
+seal2:["وقت الوفاة حوالي 11:00 ليلاً.","شمع الختم وطبعته فيهم اختلاف عن الختم الأول: ممكن يكون تقليد."]};
+const KIND={"سرقة":"المختبر رفع العينات من مكان السرقة وفحصها.","قتل":"الطبيب الشرعي أكّد إن الوفاة مش طبيعية، وضمن الوقت المذكور بملف القضية.","اختفاء":"فريق الأدلة فحص آخر مكان انشاف فيه المفقود ورفع العينات.","اختلاس":"خبير الأدلة الرقمية فحص الأجهزة اللي إلها علاقة بالحسابات.","تزوير":"خبير الخطوط والمختبر فحصوا الورق والحبر."};
+function report(c){
+ if(FOR[c.id])return FOR[c.id];
+ const k=[].concat(c.kill),free=Object.keys(c.S).filter(x=>!k.includes(x));
+ const x=free[(c._n||+c.id.slice(1)||0)%free.length];
+ return [KIND[c.k]||KIND["سرقة"],`نتيجة المطابقة: العينات ما بتربط <b>${c.S[x].n}</b> بالحادثة، وبتقدر تستبعده من الشك.`];
+}
+const opened=c=>LS.get("dg_for_v1")[c.id];
+const reportHTML=c=>report(c).map(l=>`<div class="found">${l}</div>`).join("");
+function forensic(){const c=C(),m=$("main");
+ m.innerHTML=`<h2>🔬 الطب الشرعي</h2>`+(opened(c)?reportHTML(c):`<p>ابعت العينات عالمختبر واستلم التقرير. ما بينحسب من إجراءاتك.</p><button class="go" id="lab">اطلب التقرير</button>`);
+ if($("lab"))$("lab").onclick=()=>{const a=LS.get("dg_for_v1");a[c.id]=1;LS.set("dg_for_v1",a);forensic()};
+}
+
+// البروفايل
+function profile(){
+ const m=$("main"),A=getAll(),dn=LS.get("dg_done_v2"),pg=LS.get("dg_prog_v2");
+ const done=A.filter(c=>dn[c.id]),open=A.filter(c=>pg[c.id]).sort((a,b)=>pg[b.id].t-pg[a.id].t);
+ const n=lv=>done.filter(c=>c.lv===lv).length,tot=lv=>A.filter(c=>c.lv===lv).length;
+ const stage=n("متوسط")>=10?"صعب":n("سهل")>=5?"متوسط":"سهل";
+ const ach=[["أول قضية",done.length>=1],["فتحت المتوسط",n("سهل")>=5],["فتحت الصعب",n("متوسط")>=10],["ثلاث نجوم كاملة",done.some(c=>dn[c.id].r===3)],["25 قضية",done.length>=25],["100 قضية",done.length>=100],["كشفت قضيتين من الختّام",done.filter(c=>c.id.startsWith("seal")).length>=2],["3 أيام متتالية",streak()>=3]];
+ const list=(t,a)=>a.length?`<h2 style="margin-top:18px">${t}</h2>`+a.map(c=>`<button class="item" data-id="${c.id}"><b>${c.t}<span class="lv">${c.lv}</span></b>${dn[c.id]?`<span class="stars" style="font-size:18px">${"★".repeat(dn[c.id].r)}${"☆".repeat(3-dn[c.id].r)}</span>`:`<span class="meta">${pg[c.id].found.length} دليل و${pg[c.id].acts} إجراء</span>`}</button>`).join(""):"";
+ m.innerHTML=`<h2>👤 ${esc(pname())}</h2><button class="chip" id="ren">غيّر الاسم</button>
+ <div class="found"><b>مستواك الحالي: ${stage}</b>أنجزت ${done.length} من ${A.length} قضية<br>${["سهل","متوسط","صعب"].map(l=>`${l}: ${n(l)} من ${tot(l)}`).join(" • ")}<br>قضايا لسا ما خلصتها: ${open.length}<br>أيام متتالية: ${streak()} 🔥</div>
+ <div id="rk"></div><h2 style="margin-top:18px">الإنجازات</h2>`+ach.map(([t,ok])=>`<div class="found" style="opacity:${ok?1:.5}">${ok?"🏅":"🔒"} ${t}</div>`).join("")+list("وين وقفت",open)+list("القضايا المنجزة (آخر 20 بالترتيب)",done.slice(-20).reverse());
+ $("rk").appendChild(rankBox());$("ren").onclick=askName;
+ m.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>openCase(A.find(c=>c.id===b.dataset.id)));
+}
+
+const prevDraw=draw;
+draw=function(){
+ $("profb").textContent="👤 "+(pname()||"بروفايلي");
+ $("homeb").style.visibility=st.tab==="home"?"hidden":"visible";
+ if(st.tab==="profile"){$("nav").innerHTML="";$("ttl").textContent="بروفايل اللاعب";profile();return}
+ if(st.tab==="forensic"&&st.cs){saveProg();nav();$("ttl").textContent=C().t;forensic();return}
+ prevDraw();
+ if(st.tab==="book"&&st.cs&&opened(C()))$("main").insertAdjacentHTML("beforeend",`<h2 style="margin-top:18px">تقرير الطب الشرعي</h2>`+reportHTML(C()));
+};
+// بعد النتيجة ما ترجع القضية تنحفظ كأنها غير مكتملة
+const prevResult=result;
+result=function(){prevResult();st.done=true};
+draw();
+if(!pname())askName();
+})();
+</script>
 </body>
 </html>
