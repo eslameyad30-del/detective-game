@@ -374,8 +374,8 @@ $("main").innerHTML=`<h2>${ok?"أحسنت يا محقق! ✓":"اتهمت الش
 <p style="margin-top:14px"><button class="go" id="again">القضية التالية</button></p>`;
 $("again").onclick=()=>{st=fresh();draw()}}
 // رتب المحقق + دفتر المشتبهين
-const RANKS=[[0,"محقق مبتدئ"],[15,"محقق"],[45,"مفتش"],[100,"كبير المحققين"]];
-function rankBox(){const n=Object.values(LS.get("dg_done_v2")).reduce((a,d)=>a+(d.r||0),0);let i=0;while(RANKS[i+1]&&n>=RANKS[i+1][0])i++;const nx=RANKS[i+1];
+const RANKS=[[0,"متدرب"],[10,"محقق مبتدئ"],[25,"محقق"],[50,"محقق أول"],[90,"مفتش"],[150,"كبير المحققين"],[300,"أسطورة التحقيق"],[Infinity,"صائد الملك"]];const king=()=>!!LS.get("dg_done_v2").sr9;
+function rankBox(){const n=Object.values(LS.get("dg_done_v2")).reduce((a,d)=>a+(d.r||0),0);let i=0;while(RANKS[i+1]&&n>=RANKS[i+1][0])i++;if(king())i=RANKS.length-1;const nx=RANKS[i+1]&&RANKS[i+1][0]<Infinity?RANKS[i+1]:null;
 const d=document.createElement("div");d.className="found";d.innerHTML=`<b>رتبتك: ${RANKS[i][1]}</b>مجموع نجومك: ${n} ★<br>`+(nx?`<progress max="${nx[0]-RANKS[i][0]}" value="${n-RANKS[i][0]}" style="width:100%"></progress><span class="meta">باقي ${nx[0]-n} ★ لرتبة ${nx[1]}</span>`:`<span class="meta">وصلت لأعلى رتبة</span>`);return d}
 function suspectBook(){const id=st.cs.id,all=LS.get("dg_note_v1"),nt=all[id]||{m:{},t:""},save=()=>{all[id]=nt;LS.set("dg_note_v1",all)};
 const box=document.createElement("div");box.innerHTML=`<h2>المشتبهون</h2>`;
@@ -651,7 +651,7 @@ const d0=draw;draw=function(){
 // تحدي صاحبك، التلميحات، المحقق المساعد، شرح الحل، شهادة المحقق
 (()=>{
 const tot=()=>Object.values(LS.get("dg_done_v2")).reduce((a,d)=>a+(d.r||0),0);
-const rankI=()=>RANKS.filter(x=>tot()>=x[0]).length-1;
+const rankI=()=>king()?RANKS.length-1:RANKS.filter(x=>tot()>=x[0]).length-1;
 const clock=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
 const box=(h,cls="found")=>{const d=document.createElement("div");d.className=cls;d.innerHTML=h;return d};
 const W=()=>LS.get("dg_wallet"),setW=w=>LS.set("dg_wallet",w);
@@ -716,6 +716,23 @@ const r0=result;result=function(){
  if(i>LS.get("dg_cert").i){LS.set("dg_cert",{i});st.newRank=i}
  if(st.newRank!==undefined){const b=document.createElement("button");b.className="go";b.textContent=`🎓 رتبة جديدة: ${RANKS[st.newRank][1]}، شارك شهادتك`;b.onclick=()=>cert(st.newRank);m.appendChild(b)}};
 if(ch)setTimeout(()=>{const c=getAll().find(x=>x.id===ch.id);if(c)openCase(c)},0);
+})();
+// الرتب والأوسمة مع بعض
+(()=>{
+const M=()=>LS.get("dg_medals");
+function check(){const m=M();if((m.run||0)>=10)m.hawk=1;if(Object.keys(LS.get("dg_speed")).length>=10)m.bolt=1;if(streak()>=30)m.daily=1;LS.set("dg_medals",m);return m}
+const r0=result;result=function(){
+ const c=C(),k=[].concat(c.kill),ok=st.sel.length===k.length&&k.every(x=>st.sel.includes(x)),old=!!LS.get("dg_done_v2")[c.id],first=!st.counted;st.counted=true;
+ r0();
+ if(first){const m=M(),three=ok&&$("main").querySelector(".stars").textContent==="★★★";if(!old)m.run=three?(m.run||0)+1:0;LS.set("dg_medals",m)}
+ check()};
+const d0=draw;draw=function(){
+ d0();if(st.tab!=="profile")return;
+ const m=check(),n=Object.values(LS.get("dg_done_v2")).reduce((a,d)=>a+(d.r||0),0),king=!!LS.get("dg_done_v2").sr9,d=document.createElement("div");
+ const row=(t,how,got)=>`<div class="found" style="opacity:${got?1:.45}"><b>${got?"✓ ":""}${t}</b>${how}</div>`;
+ d.innerHTML=`<h2 style="margin-top:18px">كل الرتب</h2>`+RANKS.filter(x=>x[0]<Infinity||king).map(([s,t])=>s<Infinity?row(t,`${s} نجمة`,n>=s):row(t,"خلصت سلسلة الملك الأسود",true)).join("")+
+ `<h2 style="margin-top:18px">الأوسمة</h2>`+row("🦅 عين الصقر","10 قضايا جديدة ورا بعض بثلاث نجوم",m.hawk)+row("⚡ البرق","تكسب تحدي الخمس دقايق 10 مرات",m.bolt)+row("📅 المداوم","قضية اليوم 30 يوم ورا بعض",m.daily);
+ $("main").appendChild(d)};
 })();
 draw();
 if(!pname())askName();
