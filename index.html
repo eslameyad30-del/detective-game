@@ -65,6 +65,48 @@ p{margin:0 0 12px}
 <main id="main"></main>
 </div>
 <script>
+// ردود المواجهة وفهم الدردشة
+const nz=s=>String(s).replace(/<svg[\s\S]*?<\/svg>/g," ").replace(/<[^>]+>/g," ").replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/(.)\1{2,}/g,"$1").replace(/[^\u0621-\u064A0-9a-z]+/gi," ").trim();
+const TOPIC=[
+[/دين|ديون|قرض|اقترض|استلف|سلف|مصاري|فلوس|مال|مادي|كمبيال|رهن|حجز|راتب/,"أيوه، وضعي المادي مش منيح، ما بنكر. بس مش كل واحد عليه دين بيعمل جريمة."],
+[/عمليه|مريض|مرض|مستشفي|علاج/,"هاد ظرف عيلتي وبوجعني أحكي فيه. بس ما بيثبت إني عملت إشي."],
+[/مشتري|يبيع|بيع|غالي/,"سألت عن السوق، صح. السؤال مش جريمة."],
+[/خلاف|خناق|تهديد|هدد|انتقام|طرد|غاضب|زعل/,"كان بينا خلاف، بس الخلاف بيصير بين كل الناس."],
+[/دخل|طلع|ساعه|كاميرا|بطاقه|سجل/,"أوقاتي زي ما هي. قارنها بأوقات الباقيين قبل ما تحكم."]];
+function evReply(c,w,k){const s=c.S[w];if(s.c[k])return s.c[k];const t=nz(c.EV[k][0]+" "+c.EV[k][1]),me=t.includes(nz(s.n));
+if(me){const h=TOPIC.find(x=>x[0].test(t));return h?h[1]:"أيوه، هاد إلو علاقة فيي، بس إلو تفسير. ما بيكفي لحاله تتهمني."}
+const o=Object.values(c.S).filter(x=>x!==s&&t.includes(nz(x.n))).map(x=>x.n);
+if(o.length&&o.length<3)return "هاد بخص "+o.join(" و")+"، مش إلي. الأحسن تسأل صاحب الشأن.";
+return "ما عندي معلومة أكيدة عنه. شوف مين إله مصلحة فيه أو مين كان قريب من المكان."}
+const IN=[
+["where",/وين|فين|مكانك|ساعه|اي وقت|ايمت|امتي|متي|كنت|كنتي|طلعت|رجعت/,"كنت بشغلي المعتاد. إذا شاكك بوقتي، قارنه بالسجلات والشهود."],
+["money",/مصاري|فلوس|دين|ديون|قرض|اقترض|سلف|مادي|مالي|وضعك|راتب|محتاج/,"وضعي المادي إشي خاص. إذا معك ورقة بتخصني واجهني فيها."],
+["saw",/شفت|شفتي|سمعت|لاحظت|شو صار|احكيلي|خبرني|شو بتعرف/,"ما لاحظت إشي واضح أقدر أحلف عليه."],
+["rel",/علاقت|بتعرف|تعرفيه|الضحيه|المرحوم|المغدور|صاحب|كيف كان/,"علاقتي فيه عادية، زي أي حدا بيعرفه من الشغل."],
+["who",/مين|بمين|بتشك|شاك|رايك|مشتبه/,"ما بدي أظلم حدا. دوّر على اللي كلامه ما بيركب مع الأدلة."],
+["why",/ليش|ليه|دافع|سبب|مصلحه/,"ما إلي مصلحة. إذا إنت شايف غير هيك فرجيني الدليل."],
+["key",/مفتاح|مفاتيح|باب|خزنه|دخول/,"مش أنا الوحيد اللي بقدر يوصل. تأكد من سجل الدخول."]];
+function reply(c,w,text){const s=c.S[w],m=nz(text),a=(st.asked[w]=st.asked[w]||[]);
+if(/قاتل|قتلت|سرقت|زورت|اعترف|كذاب|كذب|مجرم|انت اللي|انتي اللي/.test(m))return "أنا؟! هاد اتهام كبير. إذا معك دليل فرجيني ياه.";
+const names=Object.values(c.S).map(x=>nz(x.n)),stop=["تخص","دفتر","ورقه","سجل","تقرير","غرض","علي","الي","هاي","هاد"];
+const words=x=>nz(x).split(" ").map(y=>y.replace(/^ال/,"")).filter(y=>y.length>2&&!stop.includes(y)&&!names.some(n=>n.includes(y)));
+let best,score=0;for(const k of st.found){const n=words(c.EV[k][0]).filter(x=>m.includes(x)).length*3+(nz(c.EV[k][0]).length>3&&m.includes(nz(c.EV[k][0]))?5:0);if(n>score){best=k;score=n}}
+if(!best){const h=TOPIC.slice(0,4).find(x=>x[0].test(m));if(h)best=[...st.found].find(k=>{const t=nz(c.EV[k][1]);return t.includes(nz(s.n))&&h[0].test(t)})}
+if(!best&&/ورقه/.test(m))best=[...st.found].find(k=>{const t=nz(c.EV[k][0]);return t.includes("ورقه")&&t.includes(nz(s.n))});
+if(!best&&/ورقه|دليل/.test(m))best=[...st.found].find(k=>nz(c.EV[k][0]+" "+c.EV[k][1]).includes(nz(s.n)));
+if(best){const cf=(st.conf[w]=st.conf[w]||[]);if(!cf.includes(best))cf.push(best);return evReply(c,w,best)}
+const other=Object.values(c.S).find(x=>x!==s&&m.includes(nz(x.n)));
+if(other)return other.n+"؟ بعرفه من بعيد. ما بقدر أشهد عليه بإشي مش متأكد منه. اسأله وقارن كلامه بالأدلة.";
+const it=IN.find(x=>x[1].test(m));
+let i=it?s.q.findIndex(q=>it[1].test(nz(q[0]))):-1;
+if(i<0)i=s.q.findIndex(q=>words(q[0]).some(x=>x.length>3&&m.includes(x)));
+if(i>=0){if(!a.includes(i))a.push(i);return s.q[i][1]}
+if(it)return it[2];
+if(/مرحب|سلام|كيفك|كيف حالك|هلا|اهلين|صباح|مساء/.test(m))return "أهلين. تفضل اسأل.";
+if(/شكرا|يسلمو|يعطيك/.test(m))return "العفو. إن شاء الله تلاقوا الفاعل.";
+if(/متاكد|صحيح|عنجد|احلف|والله/.test(m))return "أيوه، اللي حكيته هو اللي عندي.";
+return "ما فهمت قصدك تماماً. اسألني وين كنت، شو شفت، علاقتك بالضحية، وضعك المادي، أو اذكر اسم دليل لقيته."}
+
 const CASES=[
 {id:"theft",t:"سرقة عقد الألماس",lv:"سهل",lim:null,need:5,hints:["ابدأ بالخزنة: مين بيعرف الكود؟","الكاميرات انفصلت من مكان ما بيدخله الزبائن.","واجه المشتبه فيه بإشعار الدين وورقة الموعد."],
 sum:"سرقة من محل مجوهرات. 3 مشتبهين، بلا حد للإجراءات، ومعك تلميحات.",
@@ -355,14 +397,14 @@ m.querySelectorAll(".item").forEach(b=>b.onclick=()=>{st.who=b.dataset.w;draw()}
 const s=c.S[st.who],a=st.asked[st.who]||[],cf=st.conf[st.who]||[],o=out()?"disabled":"";
 m.innerHTML=`<button class="chip" id="back">رجوع</button><div style="display:flex;gap:12px;align-items:center;margin:12px 0 8px">${s.av||""}<div><h2 style="margin:0">${s.n}</h2><span class="meta">${s.r}</span></div></div>`+bar()+
 a.map(i=>`<div class="say"><q>${s.q[i][0]}</q>${s.q[i][1]}</div>`).join("")+
-cf.map(k=>`<div class="say"><q>واجهته بـ: ${c.EV[k][0]}</q>${s.c[k]||"ما إلو علاقة بهالموضوع."}</div>`).join("")+
+cf.map(k=>`<div class="say"><q>واجهته بـ: ${c.EV[k][0]}</q>${evReply(c,st.who,k)}</div>`).join("")+
 `<p class="meta">اسأل:</p><div class="row">`+s.q.map((q,i)=>a.includes(i)?"":`<button class="chip" data-q="${i}" ${o}>${q[0]}</button>`).join("")+`</div><p class="meta">واجهه بدليل:</p>`+
 ([...st.found].filter(k=>!cf.includes(k)).map(k=>`<button class="ev" data-e="${k}" ${o}>${c.EV[k][0]}</button>`).join("")||`<p class="meta">ما عندك أدلة بعد. افحص المسرح أولاً.</p>`);
 $("back").onclick=()=>{st.who=null;draw()};
 m.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{(st.asked[st.who]=st.asked[st.who]||[]).push(+b.dataset.q);st.acts++;draw()});
 m.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{(st.conf[st.who]=st.conf[st.who]||[]).push(b.dataset.e);st.acts++;draw()})}
 else if(st.tab==="book"){const c=C();m.innerHTML=`<h2>دفتر الملاحظات</h2>`+(st.found.size?[...st.found].map(k=>`<div class="found"><b>${c.EV[k][0]}</b>${c.EV[k][1]}</div>`).join(""):`<p class="meta">فاضي. افحص المسرح لتسجل أدلتك هنا.</p>`)+
-Object.entries(st.asked).map(([w,a])=>a.length?`<h2 style="margin-top:18px">${c.S[w].n}</h2>`+a.map(i=>`<div class="say">${c.S[w].q[i][1]}</div>`).join("")+(st.conf[w]||[]).map(k=>`<div class="say">${c.S[w].c[k]||""}</div>`).join(""):"").join("")}
+Object.entries(st.asked).map(([w,a])=>a.length?`<h2 style="margin-top:18px">${c.S[w].n}</h2>`+a.map(i=>`<div class="say">${c.S[w].q[i][1]}</div>`).join("")+(st.conf[w]||[]).map(k=>`<div class="say">${evReply(c,w,k)}</div>`).join(""):"").join("")}
 else{if(st.done)return result();const c=C();
 m.innerHTML=`<h2>الاتهام</h2><p class="meta">فكر قبل ما تضغط. الاتهام الغلط بيفشل القضية.</p><p><b>${[].concat(c.kill).length>1?"مين الفاعلان؟ اختر اثنين":"مين الفاعل؟"}</b></p><div class="row">`+
 Object.entries(c.S).map(([k,s])=>`<button class="chip" aria-pressed="${st.sel.includes(k)}" data-s="${k}">${s.n}</button>`).join("")+`</div><p><b>شو الدافع؟</b></p><div class="row">`+
@@ -396,7 +438,7 @@ draw();
 <script>
 CASES.push({id:"seal2",k:"قتل",t:"الختّام 2: المرسم",lv:"صعب",lim:18,need:5,
 hints:["مين بيخسر لو الرسّام حكى؟","قارن فاتورة المطعم بأقوال صاحبها.","الدهان الطازج بيعلّق على اللي كان هناك."],
-sum:"الرسّام اللي زوّر لوحات الفصل الأول انقتل، وجنبه ختم «خ».",
+sum:"الرسّام اللي زوّر لوحات القضية الأولى انقتل، وجنبه ختم «خ».",
 intro:"<b>وائل</b>، الرسّام اللي كان يقلّد اللوحات لمازن، وُجد مقتولاً بمرسمه. الوفاة حوالي 11:00 ليلاً، وعلى الطاولة ختم شمع أحمر.",
 EV:{note:["ورقة بخط وائل","«بكرا بحكي للشرطة مين كان يصدّق على اللوحات»."],
 cert:["شهادات أصالة","ثلاث لوحات مقلدة ومعها شهادات أصالة بتوقيع سليم."],
@@ -405,7 +447,7 @@ paint:["دهان على مقبض سيارة","أثر دهان أزرق طازج�
 debt:["مطالبة مالية","وائل بيطالب معرض خلود بـ3,000 دينار."],
 ticket:["تذكرة دانا","دانا كانت بحفلة من 9:30 لـ 12:00 ومعها صور بالتوقيت."],
 neighbor:["شهادة الجار","سيارة رمادية وقفت قدام المرسم 10:45 ومشيت 11:10."],
-seal:["ختم الشمع","ختم «خ»، لكن شمعه من نوع رخيص غير ختم الفصل الأول."]},
+seal:["ختم الشمع","ختم «خ»، لكن شمعه من نوع رخيص غير الختم اللي بالقضية الأولى."]},
 SC:[["note","دفتر الرسم"],["cert","خزانة اللوحات"],["bill","جيب معطف منسي"],["paint","موقف السيارات"],["debt","درج المرسم"],["ticket","حقيبة دانا"],["neighbor","بيت الجيران"],["seal","الطاولة"]],
 S:{salim:{n:"الأستاذ سليم",r:"خبير تقييم",q:[["وين كنت 11:00؟","بالمطعم لحد 11:30."],["بتعرف وائل؟","سمعت باسمه بس."]],c:{bill:"يمكن دفعت بدري وضليت قاعد.",cert:"...التوقيع توقيعي، بس انخدعت.",paint:"طيب! مريت عليه، بس تركته عايش!",neighbor:"آلاف السيارات رمادية."}},
 khulood:{n:"خلود",r:"صاحبة المعرض",q:[["وين كنتي؟","بالمعرض أعمل جرد لحالي."],["عليكي إله مصاري؟","خلاف بسيط."]],c:{debt:"كنت رح أدفعله آخر الشهر."}},
@@ -501,7 +543,7 @@ dana:{n:"دانا",r:"وريثة الدار",av:one.S.dana.av,q:[["وين كنت
 khulood:{n:"خلود",r:"صاحبة المعرض",av:two.S.khulood.av,q:[["ليش كنتي عند الدار؟","جيت آخد لوحة، لقيت الباب مسكّر ومشيت."],["شفتي حدا؟","ضو الكابينة كان مطفي."]],c:{cam:"خمس دقايق بس، ما نزلت من السيارة."}},
 rami:{n:"أبو رامي",r:"الجار",av:two.S.rami.av,q:[["شو شفت؟","دخان من ورا الدار."],["مين بيدخل من ورا؟","اللي معه مفتاح، وبيعرف المكان منيح."]],c:{}}},
 MOT:["الطمع بالورثة","انتقام من المزورين اللي سرقوا فنه","خلاف على دين","إخفاء تزويره هو"],kill:"faris",mot:1,
-truth:"الختّام هو <b>أبو فارس</b>، واسمه الحقيقي خليل فارس. رسّام انسرق فنه وانباع مقلّد، فاشتغل حارس بالدار ليكشفهم. بعت الرسالة لمازن، وترك الختم بعد موت نبيل، وحرق آخر النسخ. ما قتل حدا، بس سكوته كلّف وائل حياته. <b>انتهت السلسلة.</b>"});
+truth:"الختّام هو <b>أبو فارس</b>، واسمه الحقيقي خليل فارس. رسّام سرقوا شغله وباعوا نسخ مقلدة عنه، فاشتغل حارس بالدار ليكشفهم. بعت الرسالة لمازن، وترك الختم بعد موت نبيل، وحرق آخر النسخ. ما قتل حدا، بس سكوته كلّف وائل حياته. <b>انتهت السلسلة.</b>"});
 ALL=null;draw();
 })();
 </script>
@@ -622,11 +664,11 @@ const PL=["المطار|ضابط الجوازات،مضيفة،عامل الحق
 "الملعب|مدرب،طبيب الفريق،مسؤول المعدات،معلّق،حارس النفق،مصور رياضي|مفتاح غرفة اللاعبين|عشب مقصوص حديثاً|كأس البطولة|الجمهور كان يهتف بعد هدف|الكشافات طفت لحظة",
 "محطة القطار|قاطع التذاكر،سائق القطار،عامل الإشارة،صاحبة الكشك،مفتش،عتّال|مفتاح عربة البريد|شحم أسود|طرد مسجّل|القطار تأخر ربع ساعة|شنتة منسية عملت فوضى",
 "الشارع التجاري|صاحب المكتبة،بياع القهوة،شرطي المرور،عامل النظافة،مندوب توصيل،صاحبة صالون|ريموت باب المحل|دهان رصيف أبيض|حصيلة اليوم|زامور سيارة علق دقيقتين|المطر بلّش فجأة"].map(x=>x.split("|"));
-const KN=[["سرقة","انسرق {o}"],["قتل","انقتل {v} وهو بيحرس {o}"],["اختفاء","اختفى {v} ومعه {o}"],["اختلاس","طلع إنه {o} متلاعب فيه ومال العهدة ناقص"],["تزوير","انبدل {o} بنسخة مزورة"]];
+const KN=[["سرقة","انسرق {o}"],["قتل","انقتل {v} أثناء حراسة {o}"],["اختفاء","اختفى {v} ومعه {o}"],["اختلاس","طلع إنه في تلاعب بـ{o} ونقص بمال العهدة"],["تزوير","انبدل {o} بنسخة مزورة"]];
 const VC=sp("أبو رائد،السيد نعيم،الست وداد،الأستاذ بهاء،الحاج مصلح،المهندسة لين،العم فارس");
 const MV=[["الطمع","كان بدور على مشتري لإشي غالي"],["سداد دين","عليه دين وآخر مهلة هالأسبوع"],["الانتقام","حلف يرد الصاع بعد ما انخصم راتبه"],["إخفاء سر","كان خايف تنكشف أوراق قديمة إله"],["إنقاذ قريب","أخوه محتاج عملية مستعجلة"]];
-const SEC=sp("بصراحة كنت عم دخّن بالسر،كنت بحكي تلفون خاص،كنت نايم ربع ساعة،كنت عم بدور على شغل تاني،كنت متخانق مع أهلي،كنت باكل لحالي بعيد عن العين،كنت عم بستلف مصاري من زميل");
-const OPEN=sp("ليلة ما حدا بينساها،الساعة كانت ماشية عادي لحد ما علي الصوت،قبل التسكير بشوي،بيوم مزدحم على غير العادة،مع أول ساعات الصبح،وسط حر ما بينطاق،بعد صلاة العشا،بنهاية أسبوع طويل،والكل ملهي بشغله،بليلة برد قارس");
+const SEC=sp("بصراحة كنت عم دخّن بالسر،كنت بحكي تلفون خاص،كنت نايم ربع ساعة،كنت عم دوّر على شغل تاني،كنت متخانق مع أهلي،كنت باكل لحالي بعيد عن العين،كنت عم استلف مصاري من زميل");
+const OPEN=sp("ليلة ما حدا بينساها،الساعة كانت ماشية عادي لحد ما صار صوت عالي،قبل التسكير بشوي،بيوم مزدحم على غير العادة،مع أول ساعات الصبح،وسط حر ما بينطاق،بعد صلاة العشا،بنهاية أسبوع طويل،والكل ملهي بشغله،بليلة برد قارس");
 const info=n=>{const p=(n*5+Math.floor(n/12))%12,kd=(n+Math.floor(n/60))%5,lv=n<=200?"سهل":n<=500?"متوسط":"صعب",r=rng(n*7919+13),pk=a=>a[Math.floor(r()*a.length)];return{p,kd,lv,r,pk,P:PL[p],K:{k:KN[kd][0]},ob:PL[p][4],AR:"X",lim:lv==="سهل"?null:lv==="متوسط"?32:26}};
 function build(n){
  const h=info(n),{r,pk,P,lv}=h,[place,roles,acc,trace,obj,f1,f2]=P,sh=a=>{const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x};
@@ -642,22 +684,21 @@ function build(n){
  add("cam","كاميرا الاستراحة",`الكاميرا سجلت كل واحد وهو قاعد بالاستراحة البعيدة: ${sh(cam).join("، ")}.`,"غرفة المراقبة");
  add("clk","ورقة الصيانة",d?`ساعة الكاميرا ${d>0?"مقدّمة":"مأخّرة"} ${Math.abs(d)} دقيقة عن الوقت الحقيقي.`:"ساعة الكاميرا مضبوطة، تم فحصها الصبح.","خزانة الصيانة");
  const mot=Math.floor(r()*5),om=sh([0,1,2,3,4].filter(x=>x!==mot));
- [k,others[0],others[1]].forEach((s,i)=>{add("m"+s,pk(["رسالة","ورقة","محادثة","إيصال"])+" تخص "+nm[s],`بتبين إنه ${nm[s]} ${MV[i?om[i]:mot][1]}.`,pk(["الجارور","سلة المهملات","الخزانة","تحت الطاولة","جيبة جاكيت"])+" "+(i+1))});
- add("env","ملاحظة ميدانية",`${f1}، و${f2}.`,"المدخل");
+ [k,others[0],others[1]].forEach((s,i)=>{pk(["رسالة","ورقة","محادثة","إيصال"]);const mv=i?om[i]:mot,N=nm[s],TX=[`في محاولة من طرف ${N} للبحث عن مشتري لغرض غالي.`,`في دين على ${N}، وآخر مهلة للسداد هالأسبوع.`,`بعد خصم من الراتب، انسمع من ${N} تهديد برد الصاع.`,`في أوراق قديمة بخص ${N}، وواضح الخوف من إنها تنكشف.`,`في قريب من طرف ${N} محتاج عملية مستعجلة، والتكلفة عالية.`];add("m"+s,"تحريات عن "+N,TX[mv]||`في معلومة عن ${N}: ${MV[mv][0]}.`,pk(["الجارور","سلة المهملات","الخزانة","تحت الطاولة","جيبة جاكيت"])+" "+(i+1))});  add("env","ملاحظة ميدانية",`${f1}، و${f2}.`,"المدخل");
  const fr=others[2];let kill="s"+k,twist="";
- if(tw===1){add("plant","غرض مرمي",`غرض شخصي لـ${nm[fr]} مرمي بشكل واضح زيادة عن اللزوم.`,"جنب الباب");add("proof","بلاغ قديم",`${nm[fr]} بلّغ عن ضياع هالغرض قبل الحادثة بيومين. حدا زرعه.`,"دفتر البلاغات");twist="الغرض المرمي كان مزروع للتضليل."}
+ if(tw===1){add("plant","غرض مرمي",`غرض شخصي بخص ${nm[fr]}، لقيناه مرمي جنب الباب.`,"جنب الباب");add("proof","بلاغ قديم",`في بلاغ من قبل الحادثة بيومين عن ضياع غرض شخصي بخص ${nm[fr]}.`,"دفتر البلاغات");twist="الغرض المرمي كان مزروع للتضليل."}
  const ac=others[3];
  if(tw===2){add("msg","رسالة ممسوحة",`«اعمل اللي اتفقنا عليه وأنا بلهّي الناس»، انبعتت للفاعل من هاتف ${rl[ac]}.`,"هاتف مكسور");kill=["s"+k,"s"+ac];twist=`وكان معه شريك: <b>${nm[ac]}</b>.`}
  const w=others[1],S={};
- I.forEach(i=>{const c={};if(has(0).includes(i))c.acc=i===k?"آه معي... بس مش أنا لحالي اللي معي.":"معي بحكم شغلي، وما استعملته.";
-  if(has(1).includes(i))c.trace=i===k?"...أكيد علق فيي لما مريت من هناك الصبح. أو... لا تسألني.":"هالأثر بكل مكان بشغلنا.";
-  c.cam=i===k?"شايف؟ الكاميرا بتقول إني كنت بعيد!":"هاد أنا، احسب الوقت صح.";
+ I.forEach(i=>{const c={};if(has(0).includes(i))c.acc=i===k?"آه معي، بس مش أنا الوحيد اللي معه.":"معي بحكم شغلي، وما استعملته.";
+  if(has(1).includes(i))c.trace=i===k?"...أكيد علق فيي لما مريت من هناك الصبح. أو... لا تسألني.":"هالأثر منتشر بكل مكان بشغلنا.";
+  c.cam=i===k?"شايف؟ الكاميرا بتقول إني كنت بعيد!":"أيوه هاد أنا، بس احسب الوقت صح.";
   if(tw===2&&i===ac)c.msg="...ما كنت متوقع توصل لهون.";
-  S["s"+i]={n:nm[i],r:rl[i]+"، "+(24+Math.floor(r()*34))+" سنة",c,av:AV(n*10+i+7),q:[["وين كنت وقت الحادثة؟",i===k?"كنت بالاستراحة، اسألوا الكاميرا.":pk(SEC)+"، بالاستراحة."],["شو علاقتك بالموضوع؟",pk([`أنا ${rl[i]} وبعمل شغلي وبس.`,`إلي سنين بـ${place} وما صار هيك.`,`${obj}؟ أول مرة بقرب منه من أسبوع.`])],["شو شفت أو سمعت؟",pk([f1+"، ما انتبهت لإشي تاني.",f2+"، كنت ملهي.","ولا إشي، صدقني."])]]}});
+  S["s"+i]={n:nm[i],r:rl[i]+"، "+(24+Math.floor(r()*34))+" سنة",c,av:AV(n*10+i+7),q:[["وين كنت وقت الحادثة؟",i===k?"كنت بالاستراحة، اسألوا الكاميرا.":pk(SEC)+"، وكنت بالاستراحة."],["شو علاقتك بالموضوع؟",pk([`أنا ${rl[i]} وبعمل شغلي وبس.`,`أنا من سنين بشتغل هون، وعمره ما صار هيك.`,`${obj}؟ أول مرة بقرب منه من أسبوع.`])],["شو شفت أو سمعت؟",pk([f1+"، ما انتبهت لإشي تاني.",f2+"، كنت ملهي.","ولا إشي، صدقني."])]]}});
  if(tw===0){S["s"+w].c.trace="طيب بغيّر كلامي: شفت "+rl[k]+" طالع من المكان مستعجل. خفت أحكي."+(S["s"+w].c.trace?" وأنا الأثر من شغلي.":"");twist="وشاهد غيّر أقواله لما انواجه."}
  const [kk,line]=KN[h.kd],v=pk(VC);
  return{id:"g"+n,k:kk,t:`قضية ${n}. ${kk} في ${place}`,lv,lim:h.lim,need:4,hints:null,sum:`${kk}. ${place}. 5 مشتبهين. ${h.lim?h.lim+" إجراء":"بلا حد للإجراءات"}.`,
- intro:`${pk(OPEN)}، وفي ${place}: ${line.replace("{o}",obj).replace("{v}",v)} حوالي الساعة ${f(t0)}، وخلال عشر دقايق كان كل إشي خالص. ${f1}. قدامك 5 مشتبهين، وكل واحد بيحكي إنه كان بالاستراحة.`,
+ intro:`${pk(OPEN)}، وفي ${place}: ${line.replace("{o}",obj).replace("{v}",v)} حوالي الساعة ${f(t0)}، وكل إشي صار خلال عشر دقايق. ${f1}. قدامك 5 مشتبهين، وكل واحد بيحكي إنه كان بالاستراحة.`,
  rule:"الفاعل لازم يكون معه وسيلة الدخول، وعليه الأثر، وما إله وجود حقيقي بالاستراحة وقت الحادثة. ما تصدق الساعة قبل ما تتأكد منها.",
  art:scene(n,obj,t0,Object.values(S)),EV,SC:sh(SC),S,MOT:MV.map(x=>x[0]),kill,mot,
  truth:`الفاعل <b>${nm[k]}</b> (${rl[k]}). الوحيد اللي معه ${acc}، وعليه ${trace}، ومش موجود بالاستراحة بالوقت الحقيقي. الدافع: ${MV[mot][0]}. ${twist}`}}
@@ -687,10 +728,10 @@ function mod(c,n){
   S[k].q[2]=["شو شفت أو سمعت؟",`ولا إشي. بس اللي بيحكوا عن ${h[1]} أكيد بيبالغوا.`];why="حكى تفصيلة ما انعلنت لحدا."}
  if(m===2){const role=S[k].r.split("،")[0];add("c1","إيصال ممزق","إيصال أمانات برقم خزانة 17.","مكان الحادثة");add("c2","خزانة 17","فيها مفتاح صغير عليه اسم المخزن الخلفي.","خزائن الأمانات");add("c3","المخزن الخلفي","كيس فيه قفازات ودفتر دوام مطوي.","المخزن الخلفي");add("c4","دفتر الدوام",`الصفحة المطوية عليها توقيع اللي استلم الخزانة: «${role}».`,"كيس القفازات","التوقيع... مش معناه إني أنا.");why="سلسلة الأدلة انتهت بتوقيعه."}
  if(m===3){const liar=inn[0];add("cam","كاميرا الاستراحة",`كل المشتبهين ظهروا بالاستراحة وقت الحادثة (${f(t0)}) إلا ${S[k].n} و${S[liar].n}.`,"غرفة المراقبة","الكاميرا ما بتغطي كل الزوايا!");
-  add("alb","فاتورة بتوقيت",`فاتورة من محل بعيد الساعة ${f(t0+3)} باسم ${S[liar].n}. كذب عشان سر تاني، مش لأنه الفاعل.`,"سلة الفواتير");S[liar].c.alb="صح، كذبت. طلعت أشتري وأنا بالدوام وخفت ينخصم علي.";why="كذب عن مكانه وما إله أي إثبات تاني، بعكس الكذاب البريء."}
+  add("alb","فاتورة بتوقيت",`فاتورة من محل بعيد الساعة ${f(t0+3)} باسم ${S[liar].n}. كذب عشان سر تاني، مش لأنه الفاعل.`,"سلة الفواتير");S[liar].c.alb="صح، كذبت. طلعت أشتري وأنا بالدوام وخفت ينخصم علي.";why="كذب عن مكانه وما إله أي إثبات تاني، أما الكذاب التاني فطلع بريء."}
  if(m===4){const log=ids.map(i=>{const a=i===k?t0-7:i===inn[0]?t0-40:i===inn[1]?t0+14:i===inn[2]?t0-55:t0+25;return[a,`${S[i].n}: دخل ${f(a)} وطلع ${f(a+(i===k?19:11))}`]}).sort(()=>r()-.5).map(x=>x[1]);
   add("log","سجل الباب",log.join("، ")+".","بوابة المكان","ممكن السجل غلطان.");add("when","ساعة الحادثة",`الشي صار بالضبط الساعة ${f(t0)} حسب جرس الإنذار.`,"لوحة الإنذار");
-  c.intro=c.intro.replace(/حوالي الساعة \d+:\d+،/,"بوقت لازم تحدده،");why="الوحيد اللي كان جوّا لحظة الإنذار."}
+  c.intro=c.intro.replace(/ حوالي الساعة \d+:\d+، وكل إشي صار خلال عشر دقايق\./,". وقت الحادثة مش معروف، ولازم إنت تحدده.");why="الوحيد اللي كان جوّا لحظة الإنذار."}
  c.EV={...Object.fromEntries(KEY.map(x=>[x[0],x[1]])),...c.EV};
  c.SC=[...keep,...KEY.map(x=>[x[0],x[2]])];if(m===2)c.chain=["c1","c2","c3","c4"];
  c.need=m===2?5:3;const ac=kill[1];
@@ -739,17 +780,7 @@ window.SR_ALL.push(...SR);getAll().push(...SR);
 const open0=openCase,isOpen=n=>!n||LS.get("dg_done_v2")["sr"+(n-1)];
 openCase=c=>{if(/^sr/.test(c.id)&&!isOpen(+c.id.slice(2))){alert("لازم تحل الحلقة اللي قبلها أول.");return}open0(c)};
 // الدردشة
-const MAX=6,norm=s=>s.replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/[؟?!.،]/g," ");
-const I=[/وين|ساع|وقت|مكان/,/مصاري|فلوس|دين|مادي|مالي|وضعك|راتب/,/شفت|سمعت|لاحظت|مين/];
-function reply(c,w,text){
- const s=c.S[w],m=norm(text),a=(st.asked[w]=st.asked[w]||[]);
- const k=[...st.found].find(k=>norm(c.EV[k][0]).split(" ").some(x=>x.length>2&&m.includes(x.replace(/^ال/,""))));
- if(k){const cf=(st.conf[w]=st.conf[w]||[]);if(!cf.includes(k))cf.push(k);return s.c[k]||"ما إلي علاقة بهالشي."}
- const r=I.find(r=>r.test(m)),i=r?s.q.findIndex(q=>r.test(norm(q[0]))):s.q.findIndex(q=>norm(q[0]).split(" ").some(x=>x.length>3&&m.includes(x)));
- if(i>=0){if(!a.includes(i))a.push(i);return s.q[i][1]}
- if(/قاتل|قتلت|سرقت|اعترف|كذاب/.test(m))return"أنا؟! إذا معك دليل احكيلي شو هو.";
- if(/مرحبا|سلام|كيفك/.test(m))return"أهلين. تفضل اسأل، بس بسرعة.";
- return"ما فهمت عليك. اسألني وين كنت، أو عن وضعي، أو شو شفت، أو جيب اسم دليل."}
+const MAX=6;
 const d0=draw;draw=function(){
  d0();const m=$("main"),c=st.cs;
  if(st.tab==="menu"){const d=document.createElement("div");d.innerHTML=`<h2>سلسلة الملك الأسود</h2><div class="row">`+SR.map((x,n)=>`<button class="chip" data-sr="${n}">${isOpen(n)?n+1:"🔒 "+(n+1)}</button>`).join("")+`</div>`;m.prepend(d);d.querySelectorAll("[data-sr]").forEach(b=>b.onclick=()=>openCase(SR[b.dataset.sr]));return}
@@ -856,7 +887,7 @@ q:[["فراس",[["مين استلم بطاقة طلال؟","...ما بتذكر. 
 const CT=[["المحامي: «موكلي ما كان إله سبب يأذي غسان!»","book"],["المحامي: «طلال هو اللي دخل المكتب، بطاقته بتشهد!»","card"],["المحامي: «طلال أكيد كان موجود 10:15!»","taxi"],["المحامي: «ما في إشي مادي بيربط موكلي بالضحية!»","glove"]];
 // قضايا كبرى إضافية
 const q=(n,...a)=>[n,a];
-const BIG=[{t:"ليلة المزاد",P1,P2,CT,names:["طلال","رنا","فراس"],first:0,last:2,def:"فراس",i1:"تاجر التحف غسان انلقى مقتول بمكتبه ليلة المزاد الكبير.",i2:"محامي طلال قدّم دليل جديد: طلال ما كان هناك. القاتل لسا حر.",mid:"كل إشي بيأشر عليه... بس في إشي مش راكب: ساعة الضحية وقفت 10:15، ومين شافه بعد 9:50؟",win:"فراس قتل غسان لأنه غسان اكتشف إنه فراس بيبدّل التماثيل، واستعمل بطاقة طلال ليورطه. رنا كانت شريكته بالتزوير."},
+const BIG=[{t:"ليلة المزاد",P1,P2,CT,names:["طلال","رنا","فراس"],first:0,last:2,def:"فراس",i1:"تاجر التحف غسان انلقى مقتول بمكتبه ليلة المزاد الكبير.",i2:"محامي طلال قدّم دليل جديد: طلال ما كان هناك. القاتل لسا حر.",mid:"كل إشي بيأشر عليه... بس في إشي مش راكب: ساعة الضحية وقفت 10:15، ومين شافه بعد 9:50؟",win:"فراس قتل غسان لأن غسان اكتشف إنه فراس بيبدّل التماثيل، واستعمل بطاقة طلال ليورطه. رنا كانت شريكته بالتزوير."},
 {t:"حريق المصنع",names:["سعيد","منال","وائل"],first:0,last:1,def:"منال",i1:"احترق مصنع النسيج بالليل، ومات الحارس حمدان جوّاه.",i2:"ظهر إنه سعيد كان بالمستشفى وقت الحريق. حدا رتّب الأدلة ضده.",mid:"الأدلة واضحة زيادة عن اللزوم... ومين المستفيد من احتراق المصنع؟",win:"منال، شريكة صاحب المصنع، حرقته عشان تقبض التأمين، وحمدان شافها. ورمت أغراض سعيد المفصول لتورطه.",
 P1:{ev:{can:["غالون بنزين","عليه اسم سعيد، العامل المفصول."],msg:["منشور غاضب","سعيد كتب: «المصنع رح يندم»."],gate:["دفتر البوابة","سعيد وقّع دخول 8 المسا ليستلم أغراضه."]},q:[q("سعيد، عامل مفصول",["وين كنت 11 بالليل؟","تعبان ورحت، ما بدي أحكي وين."],["ليش هددت؟","فصلوني بدون حقوقي."]),q("منال، الشريكة",["وين كنتِ؟","ببيتي من المغرب."],["كيف وضع المصنع؟","ممتاز، ما في أي مشكلة."]),q("وائل، المحاسب",["وين كنت؟","عند أهلي بإربد."],["في إشي غريب؟","سعيد كان حاقد."])]},
 P2:{ev:{hosp:["تقرير طوارئ","سعيد دخل المستشفى 10:30 وطلع الفجر."],ins:["عقد تأمين","منال رفعت تأمين الحريق للضعف قبل شهر."],fuel:["إيصال بنزين","بطاقة منال دفعت ثمن غالون 9 المسا."],phone:["موقع الهاتف","هاتف منال كان جنب المصنع 11:05."],loss:["دفاتر الخسارة","المصنع خسران من سنتين."]},q:[q("منال",["شو قصة التأمين؟","إجراء روتيني."],["مين اشترى البنزين؟","سيارتي بتحتاج بنزين، عادي."]),q("وائل",["المصنع كان ربحان؟","لأ... هي طلبت مني أسكت."],["شفت سعيد بالليل؟","لأ، أغراضه ضلت بالخزانة من بعد ما راح."])]},
@@ -872,7 +903,7 @@ function view(){
  const btn=(a,t)=>`<button class="item" data-a="${a}"><b>${t}</b></button>`,found=(k)=>`<div class="found"><b>${all[k][0]}</b>${all[k][1]}</div>`;
  let h="";
  if(s.p===1||s.p===3){const ks=Object.keys(P.ev),qs=P.q.flatMap(([n,l],i)=>l.map((x,j)=>[`${s.p}-${i}-${j}`,n,...x]));
-  h=(s.p===1?`<h2>بارت 1: التحقيق</h2><p>${b.i1}</p>`:`<h2>بارت 2: القصة انقلبت</h2><p>${b.i2}</p>`)+
+  h=(s.p===1?`<h2>الجزء 1: التحقيق</h2><p>${b.i1}</p>`:`<h2>الجزء 2: القصة انقلبت</h2><p>${b.i2}</p>`)+
   `<h2>الأدلة</h2>`+ks.map(k=>s.f.includes(k)?found(k):btn("f:"+k,"افحص: "+P.ev[k][0])).join("")+`<h2>الاستجواب</h2>`+qs.map(([id,n,q,a])=>s.a.includes(id)?`<div class="say"><q>${n}: ${q}</q>${a}</div>`:btn("q:"+id,`${n}: ${q}`)).join("");
   if(ks.every(k=>s.f.includes(k))&&qs.every(x=>s.a.includes(x[0])))h+=`<h2>${s.p===1?"مين بتقبض عليه؟":"مين القاتل الحقيقي؟"}</h2>`+b.names.map((n,i)=>btn("c:"+i,n)).join("")}
  else if(s.p===2)h=`<h2>تم القبض على ${b.names[b.first]}</h2><p>${b.mid}</p>`+btn("n","كمّل للبارت 2");
@@ -980,7 +1011,7 @@ body::after{background:repeating-linear-gradient(105deg,transparent 0 38px,rgba(
 .pol b{display:block}
 .pol::before{content:"";position:absolute;top:-5px;left:50%;width:10px;height:10px;border-radius:50%;background:#b3211f}
 [data-w]{border-width:2px!important;border-color:#8a6f45!important}
-.nervous{animation:shake .5s 3;border-color:#b3211f!important;background:#f6d5cc!important}
+.nervous{animation:shake .5s 3;border-color:#b3211f!important;background-color:rgba(179,33,31,.22)!important}
 .nervous img,.nervous svg{filter:saturate(2) hue-rotate(-18deg)}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .map{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
@@ -1046,6 +1077,49 @@ new MutationObserver(()=>swap(document.body)).observe(document.body,{childList:t
 window._qa.all=()=>getAll();window._qa.open=c=>openCase(c);
 draw();
 if(!pname())askName();
+})();
+</script>
+<style>
+#lab{position:fixed;inset:0;z-index:9999;background:#171c1b;color:#f0e4c8;overflow:auto;padding:14px;padding-top:calc(14px + env(safe-area-inset-top));direction:rtl;text-align:center}
+#lab>div{max-width:420px;margin:auto}#lab button{font:inherit;cursor:pointer;border:1px solid #d9b45f;background:#2b332f;color:#f0e4c8;border-radius:10px;padding:10px 14px;margin:4px}
+#lab .box{background:#242b28;border-radius:12px;padding:12px;margin:10px 0;text-align:right;line-height:1.8}
+#lroom{position:relative;height:340px;border-radius:12px;overflow:hidden;background:#6b5b45;touch-action:none;--x:50%;--y:50%}
+#lroom button{position:absolute;font-size:30px;background:none;border:0}#ldark{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle 65px at var(--x) var(--y),transparent 60%,#000f 100%)}
+#lcam{position:relative;height:200px;background:#1d2b25;overflow:hidden;border:3px solid #555;filter:saturate(.8)}
+#lman{position:absolute;bottom:10px;width:50px;height:130px}#lman i{position:absolute;display:block}
+</style>
+<script>
+(function(){
+let S;try{S=JSON.parse(localStorage.getItem('dg_lab'))}catch(e){}S=S||{step:0};
+const save=()=>{try{localStorage.setItem('dg_lab',JSON.stringify(S))}catch(e){}};
+let el,timer;const $=id=>document.getElementById(id);
+const stop=()=>{clearInterval(timer);timer=null};
+function page(title,html){stop();el.innerHTML=`<div><button id="lx">✕ رجوع للعبة</button><h2>${title}</h2>${html}</div>`;el.scrollTop=0;$('lx').onclick=()=>{stop();el.remove();el=null}}
+const next=()=>{S.step++;save();show()};
+const go=(msg)=>{const d=document.createElement('div');d.className='box';d.innerHTML=msg+'<br><button id="ln">تابع ←</button>';el.firstChild.appendChild(d);$('ln').onclick=next;d.scrollIntoView({block:'end'})};
+const steps=[
+()=>{page('آخر ليلة','<div class="box">مروان، صاحب محل ساعات، انلقى فاقد الوعي بمحله الساعة 10 بالليل، والخزنة فاضية.<br>المشتبهين: <b>هاني</b> (شريكه)، <b>دانا</b> (الموظفة)، <b>سليم</b> (جاره).<br>ما تصدق حدا. دوّر بإيدك.</div><button id="s">ابدأ</button>');$('s').onclick=next},
+()=>{page('🔦 المحل معتم','<p>حرّك إصبعك لتضوّي، واضغط على اللي بتلاقيه. المطلوب 3 أشياء.</p><div id="lroom"><button data-i="📱 تلفون مروان، مقفول برمز." style="left:12%;top:70%">📱</button><button data-i="🎂 كرت مكتوب عليه: «كل عام وإنتِ بخير يا سلمى، 14/7». ووراه بخط مروان: رمزي يوم ميلادك وبعده الشهر." style="left:72%;top:18%">🎂</button><button data-i="📄 قطع ورقة ممزقة تحت الطاولة." style="left:55%;top:80%">📄</button><span style="position:absolute;left:30%;top:25%;font-size:60px">🕰️</span><span style="position:absolute;left:65%;top:55%;font-size:60px">🪑</span><div id="ldark"></div></div><div id="lf"></div>');
+const r=$('lroom'),m=e=>{const b=r.getBoundingClientRect();r.style.setProperty('--x',e.clientX-b.left+'px');r.style.setProperty('--y',e.clientY-b.top+'px')};r.onpointermove=r.onpointerdown=m;let n=0;
+r.querySelectorAll('button').forEach(b=>b.onclick=()=>{$('lf').insertAdjacentHTML('beforeend',`<div class="box">${b.dataset.i}</div>`);b.remove();if(++n===3)go('جمعت كل الأشياء.')})},
+()=>{let c='';page('📱 موبايل الضحية',`<div class="box">التلفون طالب رمز من 4 أرقام. تذكّر الكرت.</div><h2 id="lc">○○○○</h2><div style="direction:ltr;max-width:240px;margin:auto">${[1,2,3,4,5,6,7,8,9,0].map(x=>`<button style="width:60px" data-k="${x}">${x}</button>`).join('')}</div><p id="lm"></p>`);
+el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(c.length>=4)return;c+=b.dataset.k;$('lc').textContent='●'.repeat(c.length)+'○'.repeat(4-c.length);if(c.length<4)return;
+if(c!=='1407'){$('lm').textContent='رمز غلط. ارجع للكرت: اليوم وبعده الشهر (14/7).';c='';$('lc').textContent='○○○○';return}
+page('📱 انفتح التلفون','<div class="box"><b>دانا، 7:58:</b> تركت المفتاح على الطاولة وروّحت.</div><div class="box"><b>سليم، 8:30:</b> وطّوا صوت الراديو لو سمحت.</div><div class="box"><b>هاني، 9:05:</b> لازم نحكي الليلة بموضوع الحسابات.</div><div class="box">🖼️ <b>الصور:</b> هاني لابس شاله الأحمر 🧣، دانا بجاكيت أزرق، وسليم بطاقية سودا.</div>');go('احفظ مين بيلبس شو.')})},
+()=>{const T=['إذا ما رجّعت','المصاري يا هاني','قبل بكرا الصبح','بسلّم الدفاتر للشرطة'];let o=[2,0,3,1],p=null;page('🧩 الورقة الممزقة','<p>اضغط على قطعتين لتبدّلهم، لحد ما تصير الجملة صح.</p><div id="lp"></div>');
+const d=()=>{$('lp').innerHTML=o.map((v,i)=>`<button data-j="${i}" style="display:block;width:100%;background:${p===i?'#8a6d2f':'#e9dcb8'};color:#222">${T[v]}</button>`).join('');$('lp').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.j;if(p===null)p=i;else{[o[p],o[i]]=[o[i],o[p]];p=null}d();if(o.every((v,k)=>v===k)){$('lp').querySelectorAll('button').forEach(x=>x.disabled=true);go('تهديد بخط مروان، موجّه لهاني.')}})};d()},
+()=>{page('📹 كاميرا المراقبة','<p>حدا دخل المحل بالليل. وقّف التسجيل لما يبين بنص الشاشة.</p><div id="lcam"><b id="lt" style="position:absolute;left:8px;top:6px;color:#8f8;direction:ltr"></b><div style="position:absolute;left:50%;transform:translateX(-50%);top:0;bottom:0;width:110px;border-inline:1px dashed #8f86"></div><div id="lman"><i style="left:12px;width:26px;height:26px;border-radius:50%;background:#111"></i><i style="left:5px;top:30px;width:40px;height:60px;background:#111;border-radius:10px"></i><i style="left:8px;top:27px;width:34px;height:11px;background:#d8342c"></i><i style="left:30px;top:34px;width:10px;height:36px;background:#d8342c"></i><i style="left:12px;top:90px;width:9px;height:40px;background:#111"></i><i style="left:29px;top:90px;width:9px;height:40px;background:#111"></i></div></div><button id="lz">⏸ وقّف</button><p id="lm"></p>');
+let t=0;const man=$('lman'),cam=$('lcam');timer=setInterval(()=>{t=(t+1)%100;man.style.left=(t*1.4-20)+'%';$('lt').textContent='21:40:'+String(Math.floor(t/4)).padStart(2,'0')},60);
+$('lz').onclick=()=>{const a=man.getBoundingClientRect(),b=cam.getBoundingClientRect();if(Math.abs(a.left+a.width/2-b.left-b.width/2)>55){$('lm').textContent='ما مسكته بنص الشاشة. استنى يرجع يمر.';return}stop();$('lz').remove();$('lm').textContent='';go('الساعة 21:40، شخص لابس شال أحمر.')}},
+()=>{page('📞 مكالمة واردة','<div class="box" style="text-align:center">هاني عم يتصل...</div><button id="a">✅ رد</button>');$('a').onclick=()=>{page('📞 هاني','<div class="box">«سمعت عن مروان! أنا بالبيت من وقت أذان المغرب وما طلعت. لقيتوا إشي؟»</div><p>شو بتحكيله؟</p><button data-r="0">إنت اللي ضربته!</button><button data-r="1">الكاميرا صوّرت شخص دخل 9:40</button><button data-r="2">لا، ما لقينا إشي</button><div id="lm"></div>');
+el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(b.dataset.r!=='1'){$('lm').innerHTML='<div class="box">سكّر الخط بدون ما يحكي إشي مفيد. جرّب جواب ثاني.</div>';return}el.querySelectorAll('[data-r]').forEach(x=>x.disabled=true);go('«شخص؟ كثير ناس عندهم شال أحمر، مش بس أنا!»<br><small>لاحظ: إنت ما جبت سيرة الشال.</small>')})}},
+()=>{page('⚖️ مين الفاعل؟','<button data-w="h">هاني</button><button data-w="d">دانا</button><button data-w="s">سليم</button><p id="lm"></p>');el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{if(b.dataset.w!=='h'){$('lm').textContent='مش هو. مين إله دافع، ولبسه طلع بالكاميرا، وزلّ لسانه؟';return}next()})},
+()=>{page('✅ انحلت القضية','<div class="box">هاني كان ساحب من حسابات المحل. مروان هدده يسلّم الدفاتر، فإجاه 9:40. الشال بالكاميرا، وزلّة لسانه بالمكالمة كشفوه.</div><button id="r">العب من جديد</button>');$('r').onclick=()=>{S.step=0;save();show()}}
+];
+function show(){(steps[S.step]||steps[0])()}
+function open(){el=document.createElement('div');el.id='lab';document.body.appendChild(el);show()}
+const old=draw;draw=function(){old.apply(this,arguments);if(st.tab==='home'||st.tab==='menu'){const b=document.createElement('button');b.id='labbtn';b.className='go';b.style.cssText='display:block;margin:12px auto';b.textContent='🔦 قضية تفاعلية: آخر ليلة';b.onclick=open;document.getElementById('main')?.prepend(b)||document.querySelector('main').prepend(b)}};
+draw();
 })();
 </script>
 </body>
