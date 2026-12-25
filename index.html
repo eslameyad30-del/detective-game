@@ -54,7 +54,7 @@ p{margin:0 0 12px}
 .found>b:first-child+br{display:none}
 </style>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#33403c">
+<meta name="theme-color" content="#0b0e18">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -1352,12 +1352,22 @@ const where=pk2?`${was} قلقان${f?'ة':''} من إشي إله علاقة ب�
 const thing=ek?`مرة جاب${f?'ت':''} سيرة «${c.EV[ek][0]}»، وما فهمت ليش. يمكن إلها معنى.`:'في تفاصيل صغيرة ما بتركب، قارن الأوقات منيح.';
 const m=c.MOT?c.MOT[c.mot]:'';
 const why=/دين|ديون|مال|ماد|طمع|اختلاس|سرق|ورث|ميراث|فلوس|دينار|ربح|بيع|الجوع/.test(m)?'ما بتهم حدا، بس المصاري أحياناً بتغيّر الناس.':/انتقام|غيرة|حقد|خلاف|ثأر|كره|إهان/.test(m)?'في زعل قديم ما بينتسى... بس ما بقدر أحكي أكتر.':/سر|فضيحة|كشف|يفضح|قديم/.test(m)?`${was} عارف${f?'ة':''} إشي، وفي ناس ما بدها ياه يطلع.`:'بحس إنه في حدا إله مصلحة، بس مش واضحة إلي.';
-const Q=[[`عن شو ${was} قلقان${f?'ة':''} آخر فترة؟`,where],[`حكى${f?'ت':''} قدامك عن إشي غريب؟`,thing],['ليش ممكن حدا يعمل هيك؟',why]];
+// قوة التلميح حسب المستوى: سهل مباشر، متوسط أحياناً (قضية من كل 3)، صعب ولا مرة
+const direct=c.lv==='سهل'||(c.lv!=='صعب'&&(c._n||c.id.length)%3===0);
+const vagueW=`${was} قلقان${f?'ة':''} وباله مشغول، بس ما حكى${f?'ت':''} من إيش.`;
+const vagueT='لاحظت إنه في إشي مش مزبوط، بس ما بقدر أحدد. لا تصدق كل رواية من أول مرة.';
+const Q=[[`عن شو ${was} قلقان${f?'ة':''} آخر فترة؟`,direct?where:vagueW.replace('باله',f?'بالها':'باله').replace('مشغول',f?'مشغول':'مشغول')],[`حكى${f?'ت':''} قدامك عن إشي غريب؟`,c.lv==='سهل'?thing:vagueT],['ليش ممكن حدا يعمل هيك؟',why]];
+// المتوسط والصعب: خيط بينربط مع الأدلة، بدون مكان ولا اسم دليل
+if(c.lv!=='سهل'){const has=k=>keys.includes(k),hard=c.lv==='صعب',h=f?'ة':'';
+ const habit=has('sec')?'كان يقول: اللي بيعرف أكتر من اللازم، اسأل حالك من وين عرف.':has('c1')?'كان يدقق بكل ورقة، ويقول إنه الشغلة الصغيرة بتجر وراها غيرها.':has('alb')?'كان يقول: مش كل واحد بيكذب بيكون عامل المصيبة.':has('log')?'كان دقيق بالمواعيد، ويقول إنه دقايق قليلة بتفرق كتير.':has('cam')?'ما كان يصدق إشي من أول نظرة، حتى الساعة كان يتأكد منها.':'كان يقول: لا تحكم على حدا من دليل واحد.';
+ Q[0]=[`كيف ${was} يفكر آخر فترة؟`,f?habit.replace(/كان /g,'كانت ').replace('يقول','تقول').replace('يدقق','تدقق').replace('يصدق','تصدق').replace('يتأكد','تتأكد').replace('ويقول','وتقول'):habit];
+ Q[1]=[`تغيّر عليه${f?'ا':''} إشي؟`.replace('عليها','عليها').replace('عليه؟','عليه؟'),hard?`صار${f?'ت':''} ساكت${h} أكتر من العادة، وما بعرف ليش.`:`صار${f?'ت':''} يقارن كلام الناس ببعضه، كأنه في إشي مش راكب معه.`];
+ if(hard)Q[2][1]='في ناس بتبين قريبة، ومصلحتها بإشي تاني.';}
 return Q.map(([q,a],i)=>box(`🗣️ اسأل ${who[i]}: ${q}`,`<div class="card">«${a}»</div>`)).join('')}
 const prev=draw;draw=function(){
 prev.apply(this,arguments);
 const m=document.querySelector('main');
-if(st.tab==='help'&&!document.getElementById('idhelp')){const d=document.createElement('div');d.id='idhelp';d.innerHTML='<h2 style="margin-top:18px">الهويات وسؤال الأهل</h2><ul style="padding-inline-start:20px"><li>بالاستجواب، تحت اسم كل مشتبه «بطاقة الهوية».</li><li>بملف القضية هوية الضحية (أو المفقود أو صاحب البلاغ)، وأسئلة لأهله وصحابه.</li><li>كل جواب من أهل الضحية فيه خيط: عن الدافع، أو مكان تدوّر فيه، أو دليل. بس ما حدا بيحكيلك مين الفاعل.</li></ul>';m.insertBefore(d,m.querySelector('button'))}
+if(st.tab==='help'&&!document.getElementById('idhelp')){const d=document.createElement('div');d.id='idhelp';d.innerHTML='<h2 style="margin-top:18px">الهويات وسؤال الأهل</h2><ul style="padding-inline-start:20px"><li>بالاستجواب، تحت اسم كل مشتبه «بطاقة الهوية».</li><li>بملف القضية هوية الضحية (أو المفقود أو صاحب البلاغ)، وأسئلة لأهله وصحابه.</li><li>أهل الضحية وصحابه بيعطوك خيوط، وكل ما صعبت القضية صار كلامهم أعمّ. وما حدا بيحكيلك مين الفاعل.</li></ul>';m.insertBefore(d,m.querySelector('button'))}
 const c=st.cs;if(!c||m.querySelector('.idc'))return;
 const sus=k=>{const s=c.S[k],h=H(c.id+k+s.n);return box('🪪 هوية '+s.n,card(s.n,s.r.split('،')[0],age(s.r,h),h,'بطاقة هوية'))};
 if(st.tab==='talk'){
