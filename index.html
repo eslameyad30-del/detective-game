@@ -1291,5 +1291,77 @@ body:not(.hm) .chip,body:not(.hm) #homeb,body:not(.hm) #profb{background:#171d31
 body:not(.hm) .chip[aria-pressed="true"],body:not(.hm) .chip.on,body:not(.hm) .chip.sel,body:not(.hm) .chip.active,body:not(.hm) main [aria-pressed="true"],body:not(.hm) main .item.sel{background:linear-gradient(135deg,#fbeab0,#d4a94f)!important;color:#14100a!important}
 main input,main select{background:#0f1322!important;color:#f4ead2!important;border:1px solid #d9b45f66!important;border-radius:12px}
 </style>
+<script>
+// اسم خاص لكل ضحية أو مفقود أو صاحب بلاغ
+(()=>{
+const M='سامر قصي ليث معتز هيثم وائل رامز أنس بشار تيسير ثائر جميل حمزة خلدون رائد زياد سيف شادي صهيب ضرار طلال عبادة عدي غسان فراس قتيبة كنان لؤي مهند نضال هاشم وسيم يزن أمجد باسل داود رشاد'.split(' ');
+const F='هبة رنا سوسن ديما رهف شذى لارا ميساء نسرين أسيل بيان تمارا جمانة حنين دعاء رزان زينة سجى شيرين صفاء عبير غدير فرح لانا مرام نجلاء هديل وفاء يارا آلاء إسراء تسنيم جنى روان سماح ليان ملك'.split(' ');
+const L='الكيلاني الروسان المجالي الطراونة البطاينة الشوابكة الدباس الفاعوري العجارمة الحياري النسور الخصاونة التل الرفاعي الصمادي المومني الغرايبة العبادي الحنيطي السرحان البدور الضمور الكساسبة الشريدة العتوم الزيود القضاة المعايطة الدعجة الهنداوي السعودي'.split(' ');
+const full=(n,A)=>A[n%A.length]+' '+L[(Math.floor(n/A.length)+(n%A.length)*7)%L.length];
+const sw=(v,a,b)=>typeof v==='string'?v.split(a).join(b):Array.isArray(v)?v.map(x=>sw(x,a,b)):v&&v.constructor===Object?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,sw(x,a,b)])):v;
+const old=gen;
+gen=function(n){
+const c=old.apply(this,arguments),t=(c.intro||'').replace(/<[^>]+>/g,'');
+const m=t.match(/انقتل (.+?) (?:أثناء|وهو)/)||t.match(/(?:اختفى|اختفت) ((?:الأستاذ|الست|أبو|أم|السيد|المهندسة?|العم|الدكتورة?|الحاج) .+?) ومع/);
+if(!m)return c;
+const f=/^(الست|المهندسة|الدكتورة|أم )/.test(m[1]);
+return sw(c,m[1],(f?'الست ':'السيد ')+full(+n,f?F:M))};
+window.caseName=n=>full(+n,M);
+})();
+</script>
+<style>
+.idc{margin:6px 0 14px;text-align:right}.idc>summary{cursor:pointer;color:#f3d58a;font-weight:700;padding:8px 12px;border:1px solid #d9b45f88;border-radius:12px;background:#141828;list-style:none}
+.card{margin-top:8px;border-radius:14px;padding:12px;background:linear-gradient(150deg,#fbe9ad,#d5a94d);color:#171104}
+html body main .card *{color:#171104!important;text-shadow:none!important}.card h4{margin:0 0 6px;border-bottom:1px solid #17110455;padding-bottom:4px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0}.card dt{font-weight:800}.card dd{margin:0}
+</style>
+<script>
+(()=>{
+const H=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const pick=(a,h,k)=>a[(h>>>k)%a.length];
+const FA=['محمد','يوسف','حسن','إبراهيم','سليمان','خليل','عيسى','محمود'],FM=['العبداللات','النجار','الحداد','الخطيب','المصري','العمري','الزعبي','القيسي'],PL=['جبل الحسين','الهاشمي','الزرقاء','إربد','السلط','مادبا','العقبة','طبربور'],BL=['A+','B+','O+','AB+','O-'];
+const age=(r,h)=>+((r||'').match(/(\d+) سنة/)||[])[1]||24+h%36;
+function card(name,job,a,h,title){
+const n=name.includes(' ')?name:`${name} ${pick(FA,h,2)} ${pick(FM,h,5)}`;
+const id='0000'+String(h%1000000).padStart(6,'0');
+const rows=[['الاسم الكامل',n],['العمر',a+' سنة'],['الشغل',job],['السكن',pick(PL,h,7)],['عدد الأولاد',a<25?0:(h>>>9)%5],['فصيلة الدم',`<bdi dir="ltr">${pick(BL,h,11)}</bdi>`],['الرقم الوطني',id]];
+return `<div class="card"><h4>${title}</h4><dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>`}
+const box=(sum,body)=>`<details class="idc"><summary>${sum}</summary>${body}</details>`;
+const FIX={villa:['رائد الخطيب',60,'تاجر تحف'],coffee:['توفيق العدوان',65,'محامي'],seal1:['نبيل الشامي',62,'صاحب دار مزادات'],seal2:['وائل',36,'رسّام']};
+function person(c){
+const t=(c.intro||'').replace(/<[^>]+>/g,''),h=H(c.id+t);
+if(FIX[c.id]){const[n,a,j]=FIX[c.id];return{n,a,j,h,hurt:'dead'}}
+let m=t.match(/انقتل (.+?) (?:أثناء حراسة|وهو بيحرس) (.+?) (?:حوالي|،|\.)/);if(m)return{n:m[1],a:28+h%40,j:(/^(الست|المهندسة|الدكتورة|أم )/.test(m[1])?'حارسة':'حارس')+' (الحراسة على: '+m[2]+')',h,hurt:'dead'};
+m=t.match(/(?:اختفى|اختفت) (.+?) ومع/);if(m&&/^(الأستاذ|الست|أبو|أم|السيد|المهندس|العم|الدكتور|الحاج)/.test(m[1]))return{n:m[1],a:28+h%40,j:'المفقود',h,hurt:'lost'};
+const used=Object.values(c.S).map(s=>s.n).join();
+const n=window.caseName&&c.id.match(/\d+$/)&&/^(g|tw|sr)/.test(c.id)?caseName(+c.id.replace(/\D/g,'')+(c.id[0]==='g'?0:1100)):'مروان العلي';
+return{n,a:30+h%30,j:'صاحب البلاغ',h,hurt:'own'}}
+function family(c,p){
+const f=/^(الست|المهندسة|الدكتورة|أم )/.test(p.n),gen=/^(g|tw)\d/.test(c.id),h=p.h,own=p.hurt==='own';
+let pool=own?['زميله في العمل','جاره','صديقه','شريكه في العمل','ابن عمه']:f?['أخاها','أختها','صديقتها','جارتها','زميلتها','ابنة عمها']:['أخاه','أخته','صديقه','جاره','زميله','ابن عمه','والدته'];
+if(gen&&!own){pool.push(f?'زوجها':'زوجته');if(p.a>=45)pool.push(f?'ابنها':'ابنه')}
+const who=[0,1,2].map(i=>pool.splice((h>>>(i*3+1))%pool.length,1)[0]);
+const t=f?'ها':'ه',was=f?'كانت':'كان';
+const last=pick([`${was} أهدأ من المعتاد، ولم ${f?'تخبرني':'يخبرني'} بما يقلق${t}.`,`${was} يقول إن لدي${t} أمرًا يجب إنهاؤه قبل آخر الأسبوع.`,`${was} منشغلًا بالهاتف طوال الوقت.`,`سأل${f?'تني':'ني'} إن كنت أثق بكل من حولي، ثم ${f?'غيّرت':'غيّر'} الموضوع.`],h,3);
+const sus=(h%3===0||p.hurt==='dead')&&c.MOT?`لا أريد أن أظلم أحدًا، لكن ابحث عن هذا الدافع: ${c.MOT[c.mot]}.`:pick(['لا أعرف، كلهم بدوا لي أناسًا عاديين.','لا أستطيع اتهام أحد بلا دليل.','لا أستبعد أحدًا، ولا أجزم بأحد.'],h,5);
+const more=pick([`${f?'صارت تقفل':'صار يقفل'} على أوراق${t} بالمفتاح.`,'لم ألاحظ شيئًا، كل شيء بدا عاديًا.',`${f?'صارت تسهر':'صار يسهر'} وتبدو علي${t} علامات التعب.`],h,13);
+const Q=[[`ما آخر ما حدث مع${t}؟`,last],['بمن تشكّ؟',sus],[`هل تغيّر شيء علي${t} في الفترة الأخيرة؟`,more]];
+if(h&1){const x=Q[0];Q[0]=Q[1];Q[1]=x}
+return Q.map(([q,a],i)=>box(`🗣️ اسأل ${who[i]}: ${q}`,`<div class="card">«${a}»</div>`)).join('')}
+const prev=draw;draw=function(){
+prev.apply(this,arguments);
+const m=document.querySelector('main');
+if(st.tab==='help'&&!document.getElementById('idhelp')){const d=document.createElement('div');d.id='idhelp';d.innerHTML='<h2 style="margin-top:18px">الهويات وسؤال الأهل</h2><ul style="padding-inline-start:20px"><li>بالاستجواب، تحت اسم كل مشتبه «بطاقة الهوية».</li><li>بملف القضية هوية الضحية (أو المفقود أو صاحب البلاغ)، وأسئلة لأهله وصحابه.</li><li>ببعض القضايا كلامهم بلمّحلك على الدافع، وبالباقي للقراءة وجو القصة. ما بتنحسب من إجراءاتك.</li></ul>';m.insertBefore(d,m.querySelector('button'))}
+const c=st.cs;if(!c||m.querySelector('.idc'))return;
+const sus=k=>{const s=c.S[k],h=H(c.id+k+s.n);return box('🪪 هوية '+s.n,card(s.n,s.r.split('،')[0],age(s.r,h),h,'بطاقة هوية'))};
+if(st.tab==='talk'){
+if(st.who&&c.S[st.who]){const b=document.getElementById('back');(b||m.firstElementChild).insertAdjacentHTML('afterend',sus(st.who))}
+else{const used=new Set();m.querySelectorAll('button.item').forEach(b=>{const k=Object.keys(c.S).find(k=>!used.has(k)&&b.textContent.includes(c.S[k].n));if(k){used.add(k);b.insertAdjacentHTML('afterend',sus(k))}})}}
+if(st.tab==='case'){const p=person(c),t=p.hurt==='dead'?'هوية الضحية':p.hurt==='lost'?'هوية المفقود':'هوية صاحب البلاغ';
+const html=box('🪪 '+t,card(p.n,p.j,p.a,p.h,t))+family(c,p);const g=m.querySelector('button.go');g?g.insertAdjacentHTML('beforebegin',html):m.insertAdjacentHTML('beforeend',html)}
+};
+draw();
+})();
+</script>
 </body>
 </html>
