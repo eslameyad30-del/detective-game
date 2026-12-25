@@ -1036,8 +1036,8 @@ const d0=draw;draw=function(){
  if(st.tab==="scene"||st.tab==="book")m.querySelectorAll(".found").forEach(e=>{if(!e.textContent.includes("إسلام")&&!e.querySelector("button"))e.classList.add("pol")});
  if(st.tab==="talk")m.querySelectorAll("[data-w]").forEach(b=>{if((st.conf[b.dataset.w]||[]).length){b.classList.add("nervous");b.insertAdjacentHTML("beforeend"," <small>(متوتر)</small>")}});
  if(st.tab!=="home"||!$("gs"))return;
- const open=Math.min(12,1+Math.floor(n/3)),got=LS.get("dg_box").n||0,ready=Math.floor(n/5)-got,d=document.createElement("div");
- d.innerHTML=`<h2>🗺️ خريطة المدينة</h2><div class="map">`+AREAS.map((a,i)=>`<div class="${i<open?"on":""}">${i<open?a:"🔒"}</div>`).join("")+`</div><p class="meta">${open<12?`حي جديد بعد ${3-n%3} قضايا`:"فتحت المدينة كلها"}</p><h2>🧩 الملف الناقص</h2>${face(Math.min(25,Math.floor(n/3)))}<p class="meta">${n<75?`كل 3 قضايا بتكشف قطعة: ${Math.floor(n/3)} من 25 (باقي ${3-n%3} للقطعة الجاي)<br>🩸 ${["في حدا ورا كل هالقضايا...","ما بيترك بصمة، بس بيترك أثر أحمر.","كان محقق شاطر... مثلك.","بيعرف كيف بتفكر."][Math.min(3,Math.floor(n/19))]}`:"<b>المطلوب رقم واحد: الظل الأحمر 🩸</b><br>وصلتك منه رسالة: «جمعت الملف كله؟ برافو يا محقق. كنت محقق مثلك، لحد ما تعلمت كيف تنعمل الجريمة. القضايا اللي حليتها كانت بس البداية.»"}</p><h2>🎁 صندوق الأدلة</h2>`+(ready>0?`<button class="go">افتح الصندوق</button>`:`<p class="meta">الصندوق الجاي بعد ${5-n%5} قضايا</p>`)+(got?`<p class="meta">لقبك: ${["صاحب العدسة","أبو الدفتر","قنّاص الأدلة","ظل المدينة"][Math.min(3,got-1)]}</p>`:"");
+ const open=Math.min(12,1+Math.floor(n*11/75)),pf=Object.values(LS.get("dg_done_v2")).filter(x=>x&&x.r>=3).length,pc=Math.min(25,Math.floor(pf/3)),got=LS.get("dg_box").n||0,ready=Math.floor(n/5)-got,d=document.createElement("div");
+ d.innerHTML=`<h2>🗺️ خريطة المدينة</h2><div class="map">`+AREAS.map((a,i)=>`<div class="${i<open?"on":""}">${i<open?a:"🔒"}</div>`).join("")+`</div><p class="meta">${open<12?`حي جديد بعد ${Math.ceil(open*75/11)-n} قضايا`:"فتحت المدينة كلها"}</p><h2>🧩 الملف الناقص</h2>${face(pc)}<p class="meta">${pc<25?`القطعة بدها 3 قضايا بثلاث نجوم: ${pc} من 25 (باقي ${3-pf%3} للقطعة الجاي)<br>🩸 ${["في حدا ورا كل هالقضايا...","ما بيترك بصمة، بس بيترك أثر أحمر.","كان محقق شاطر... مثلك.","بيعرف كيف بتفكر."][Math.min(3,Math.floor(pc/7))]}`:"<b>المطلوب رقم واحد: الظل الأحمر 🩸</b><br>وصلتك منه رسالة: «جمعت الملف كله؟ برافو يا محقق. كنت محقق مثلك، لحد ما تعلمت كيف تنعمل الجريمة. القضايا اللي حليتها كانت بس البداية.»"}</p><h2>🎁 صندوق الأدلة</h2>`+(ready>0?`<button class="go">افتح الصندوق</button>`:`<p class="meta">الصندوق الجاي بعد ${5-n%5} قضايا</p>`)+(got?`<p class="meta">لقبك: ${["صاحب العدسة","أبو الدفتر","قنّاص الأدلة","ظل المدينة"][Math.min(3,got-1)]}</p>`:"");
  const b=d.querySelector("button");if(b)b.onclick=()=>{const w=LS.get("dg_wallet");w.c=(w.c||0)+25;LS.set("dg_wallet",w);LS.set("dg_box",{n:got+1});alert("لقيت 25 عملة ولقب جديد!");draw()};
  m.insertBefore(d,$("gh"))};
 const r0=result;result=function(){const c=C(),k=[].concat(c.kill),ok=st.sel.length===k.length&&k.every(x=>st.sel.includes(x));r0();
@@ -1260,7 +1260,7 @@ const T=[['القضايا','أكثر من ألف ملف',I('<path d="M3 6h6l2 2h
 ['السلاسل','قصص على حلقات',I('<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11M9 8h6"/>')],
 ['ملفّي','رتبتك وأوسمتك',I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>')]];
 const sc=(t,l)=>`<h2 style="margin-top:18px">${t}</h2><ul style="padding-inline-start:20px">${l.map(x=>`<li>${x}</li>`).join('')}</ul>`;
-const extra=sc('الشاشة الرئيسية',['زر البدء فوق، وبعده قضية اليوم وأقسام اللعبة.','الخريطة (حي جديد كل 3 قضايا) والملف الناقص (قطعة كل 3 قضايا) وصندوق الأدلة (كل 5 قضايا، وفيه 25 عملة ولقب). بتلاقيهم لما تفتح «مدينتك وجوائزك» بالشاشة الرئيسية.','المطلوب رقم واحد: «الظل الأحمر». كل 3 قضايا بتحلها بتكشف قطعة من ملفه، ولما يكتمل بتوصلك منه رسالة.'])+
+const extra=sc('الشاشة الرئيسية',['زر البدء فوق، وبعده قضية اليوم وأقسام اللعبة.','الخريطة (والخريطة بتكمل على 75 قضية) والملف الناقص (قطعة كل 3 قضايا بثلاث نجوم) وصندوق الأدلة (كل 5 قضايا، وفيه 25 عملة ولقب). بتلاقيهم لما تفتح «مدينتك وجوائزك» بالشاشة الرئيسية.','المطلوب رقم واحد: «الظل الأحمر». كل 3 قضايا بتحلها بثلاث نجوم بتكشف قطعة من ملفه، ولما يكتمل بتوصلك منه رسالة.'])+
 sc('قضية تفاعلية: آخر ليلة',['زرها بالشاشة الرئيسية وبقائمة القضايا.','الكشاف: حرّك إصبعك بالعتمة واضغط على الأشياء الثلاثة.','موبايل الضحية: استنتج الرمز واقرأ الرسائل والصور.','الورقة الممزقة: بدّل القطع لحد ما تصير الجملة صح.','كاميرا المراقبة: وقّف التسجيل لما الشخص يبين بالنص.','المكالمة: اختار ردك وانتبه لزلّة اللسان، وبعدها اتهم الفاعل.']);
 const prev=draw;draw=function(){
 prev.apply(this,arguments);
@@ -1414,9 +1414,18 @@ const prev=draw;draw=function(){
   <a class="ig" href="https://www.instagram.com/3m_hz1/" target="_blank" rel="noopener">حساب المطوّر: <bdi dir="ltr">@3m_hz1</bdi></a>
  <p class="cr">© 2026 تحقيقات إسلام. جميع الحقوق محفوظة.</p>`;
  gh.after(d);
-d.querySelector('button').onclick=()=>{
+ // مفتاح Web3Forms: لما ينحط هون بتوصل الرسائل على إيميل صاحب اللعبة
+  const W3F_KEY='';
+  const btn=d.querySelector('button'),who=document.createElement('input');
+  who.maxLength=60;who.placeholder='حسابك للرد (اختياري)';who.setAttribute('aria-label','حسابك للرد');who.style.cssText='width:100%;box-sizing:border-box;padding:10px;margin:6px 0;font:inherit';
+  if(W3F_KEY){btn.before(who);btn.textContent='إرسال'}
+  btn.onclick=()=>{
    const t=d.querySelector('textarea').value.trim(),s=d.querySelector('.st');
   if(!t){s.textContent='اكتب رسالتك أول.';return}
+   if(W3F_KEY){btn.disabled=true;s.textContent='عم نبعت…';
+    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:W3F_KEY,subject:'تحقيقات إسلام: '+d.querySelector('select').value,from_name:LS.get('dg_name').n||'لاعب',message:t,'اسم اللاعب':LS.get('dg_name').n||'بدون اسم','حساب للرد':who.value.trim()||'ما كتب'})})
+    .then(r=>r.json()).then(j=>{if(!j.success)throw 0;s.textContent='وصلت رسالتك، شكراً.';d.querySelector('textarea').value=''})
+    .catch(()=>{s.textContent='ما انبعتت. تأكد من النت وجرّب كمان مرة.'}).finally(()=>{btn.disabled=false});return}
   const msg=d.querySelector('select').value+': '+t+'\n— من اللاعب: '+(LS.get('dg_name').n||'بدون اسم');
   const open=()=>window.open('https://ig.me/m/eslam.detective','_blank');
   const fail=()=>{s.textContent='ما قدرنا ننسخ. انسخ رسالتك بإيدك وابعتها لحساب اللعبة.'};
