@@ -1452,5 +1452,33 @@ function run(){document.querySelectorAll('svg[viewBox="0 0 48 48"]:not([data-sil
 new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run();
 })();
 </script>
+<style>
+body main #mt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+body main #mt button{margin:0!important;padding:12px 4px!important;min-height:58px;border-radius:14px!important;border:1px solid #d9b45f66!important;background:#171c30!important;color:#f4ead2!important;font:inherit;font-size:14px;font-weight:800;box-shadow:none!important;transform:none!important}
+body main #mt button[aria-pressed="true"]{background:linear-gradient(135deg,#fbe9ad,#d5a94d)!important;color:#171104!important}
+body main #labbtn{display:block;margin:6px auto!important}
+body main .mp>details>summary{display:none}
+</style>
+<script>
+(()=>{
+let sel=0;
+const prev=draw;draw=function(){
+prev.apply(this,arguments);
+const m=document.querySelector('main');
+if(st.tab==='help'&&!document.getElementById('mthelp')){const d=document.createElement('div');d.id='mthelp';d.innerHTML='<h2 style="margin-top:18px">صفحة القضايا</h2><ul style="padding-inline-start:20px"><li>«آخر ليلة» فوق، وتحتها أزرار: اختر قضيتك، الختّام، القضايا الكبرى، الملك الأسود، الساعاتي، وتقدّمك.</li><li>اضغط على أي زر لتشوف محتواه.</li></ul>';m.insertBefore(d,m.querySelector('button'));return}
+if(st.tab!=='menu'||document.getElementById('mt'))return;
+const kids=[...m.children],i=kids.findIndex(e=>e.tagName==='H2'&&e.textContent.includes('اختر قضيتك'));if(i<0)return;
+const groups=[['اختر قضيتك',kids.slice(i)],...kids.slice(0,i).filter(e=>e.tagName==='DETAILS').map(d=>{const t=d.querySelector('summary').textContent.trim();d.open=true;return[t.includes('الساعاتي')?'الساعاتي':t.replace('سلسلة ',''),[d]]})];
+if(sel>=groups.length)sel=0;
+const bar=document.createElement('div');bar.id='mt';m.appendChild(bar);
+const panels=groups.map(([t,els])=>{const p=document.createElement('div');p.className='mp';els.forEach(e=>p.appendChild(e));m.appendChild(p);return p});
+const show=()=>{panels.forEach((p,k)=>p.hidden=k!==sel);[...bar.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===sel))};
+groups.forEach(([t],k)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{sel=k;show()};bar.appendChild(b)});
+const lab=document.getElementById('labbtn');if(lab)m.prepend(lab);
+show();
+};
+draw();
+})();
+</script>
 </body>
 </html>
