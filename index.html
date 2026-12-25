@@ -1338,20 +1338,26 @@ const n=window.caseName&&c.id.match(/\d+$/)&&/^(g|tw|sr)/.test(c.id)?caseName(+c
 return{n,a:30+h%30,j:'صاحب البلاغ',h,hurt:'own'}}
 function family(c,p){
 const f=/^(الست|المهندسة|الدكتورة|أم )/.test(p.n),gen=/^(g|tw)\d/.test(c.id),h=p.h,own=p.hurt==='own';
-let pool=own?['زميله في العمل','جاره','صديقه','شريكه في العمل','ابن عمه']:f?['أخاها','أختها','صديقتها','جارتها','زميلتها','ابنة عمها']:['أخاه','أخته','صديقه','جاره','زميله','ابن عمه','والدته'];
-if(gen&&!own){pool.push(f?'زوجها':'زوجته');if(p.a>=45)pool.push(f?'ابنها':'ابنه')}
+let pool=own?['زميله بالشغل','جاره','صاحبه','شريكه','ابن عمه']:f?['أخوها','أختها','صاحبتها','جارتها','زميلتها','بنت عمها']:['أخوه','أخته','صاحبه','جاره','زميله','ابن عمه','أمه'];
+if(gen&&!own){pool.push(f?'جوزها':'مرته');if(p.a>=45)pool.push(f?'ابنها':'ابنه')}
 const who=[0,1,2].map(i=>pool.splice((h>>>(i*3+1))%pool.length,1)[0]);
 const t=f?'ها':'ه',was=f?'كانت':'كان';
-const last=pick([`${was} أهدأ من المعتاد، ولم ${f?'تخبرني':'يخبرني'} بما يقلق${t}.`,`${was} يقول إن لدي${t} أمرًا يجب إنهاؤه قبل آخر الأسبوع.`,`${was} منشغلًا بالهاتف طوال الوقت.`,`سأل${f?'تني':'ني'} إن كنت أثق بكل من حولي، ثم ${f?'غيّرت':'غيّر'} الموضوع.`],h,3);
-const sus=(h%3===0||p.hurt==='dead')&&c.MOT?(/دين|ديون|مال|ماد|طمع|اختلاس|سرق|ورث|ميراث|فلوس|دينار|ربح|بيع/.test(c.MOT[c.mot])?'لست متأكدًا، لكن أحيانًا يغيّر المال الناس.':/انتقام|غيرة|حقد|خلاف|ثأر|كره|إهان/.test(c.MOT[c.mot])?'لا أتهم أحدًا، لكن بعض الزعل القديم لا يُنسى.':'أشعر أن هناك من كان يخاف أن ينكشف شيء ما.'):pick(['لا أعرف، كلهم بدوا لي أناسًا عاديين.','لا أستطيع اتهام أحد بلا دليل.','لا أستبعد أحدًا، ولا أجزم بأحد.'],h,5);
-const more=pick([`${f?'صارت تقفل':'صار يقفل'} على أوراق${t} بالمفتاح.`,'لم ألاحظ شيئًا، كل شيء بدا عاديًا.',`${f?'صارت تسهر':'صار يسهر'} وتبدو علي${t} علامات التعب.`],h,13);
-const Q=[[`ما آخر ما حدث مع${t}؟`,last],['بمن تشكّ؟',sus],[`هل تغيّر شيء علي${t} في الفترة الأخيرة؟`,more]];
-if(h&1){const x=Q[0];Q[0]=Q[1];Q[1]=x}
+// كل جواب فيه خيط: دافع، مكان، إشي عن دليل. بدون أسماء
+const names=Object.values(c.S).map(s=>s.n),clean=x=>x&&!names.some(n=>x.includes(n));
+const keys=Object.keys(c.EV),key=keys.filter(k=>Object.values(c.S).some((s,i)=>[].concat(c.kill).includes(Object.keys(c.S)[i])&&s.c&&s.c[k]));
+const pool2=[...key,...keys].filter((k,i,A)=>A.indexOf(k)===i&&clean(c.EV[k][0])&&!/سلاح/.test(c.EV[k][0]));
+const spot=k=>((c.SC||[]).find(x=>x[0]===k)||[])[1];
+const pk2=pool2.find(k=>clean(spot(k))),ek=pool2.find(k=>k!==pk2);
+const where=pk2?`${was} قلقان${f?'ة':''} من إشي إله علاقة بـ«${spot(pk2)}». لو أنا محلّك بدوّر هناك منيح.`:`ما حكى${f?'ت':''} إشي واضح، بس دوّر بكل زاوية.`;
+const thing=ek?`مرة جاب${f?'ت':''} سيرة «${c.EV[ek][0]}»، وما فهمت ليش. يمكن إلها معنى.`:'في تفاصيل صغيرة ما بتركب، قارن الأوقات منيح.';
+const m=c.MOT?c.MOT[c.mot]:'';
+const why=/دين|ديون|مال|ماد|طمع|اختلاس|سرق|ورث|ميراث|فلوس|دينار|ربح|بيع|الجوع/.test(m)?'ما بتهم حدا، بس المصاري أحياناً بتغيّر الناس.':/انتقام|غيرة|حقد|خلاف|ثأر|كره|إهان/.test(m)?'في زعل قديم ما بينتسى... بس ما بقدر أحكي أكتر.':/سر|فضيحة|كشف|يفضح|قديم/.test(m)?`${was} عارف${f?'ة':''} إشي، وفي ناس ما بدها ياه يطلع.`:'بحس إنه في حدا إله مصلحة، بس مش واضحة إلي.';
+const Q=[[`عن شو ${was} قلقان${f?'ة':''} آخر فترة؟`,where],[`حكى${f?'ت':''} قدامك عن إشي غريب؟`,thing],['ليش ممكن حدا يعمل هيك؟',why]];
 return Q.map(([q,a],i)=>box(`🗣️ اسأل ${who[i]}: ${q}`,`<div class="card">«${a}»</div>`)).join('')}
 const prev=draw;draw=function(){
 prev.apply(this,arguments);
 const m=document.querySelector('main');
-if(st.tab==='help'&&!document.getElementById('idhelp')){const d=document.createElement('div');d.id='idhelp';d.innerHTML='<h2 style="margin-top:18px">الهويات وسؤال الأهل</h2><ul style="padding-inline-start:20px"><li>بالاستجواب، تحت اسم كل مشتبه «بطاقة الهوية».</li><li>بملف القضية هوية الضحية (أو المفقود أو صاحب البلاغ)، وأسئلة لأهله وصحابه.</li><li>ببعض القضايا كلامهم بلمّحلك على الدافع، وبالباقي للقراءة وجو القصة. ما بتنحسب من إجراءاتك.</li></ul>';m.insertBefore(d,m.querySelector('button'))}
+if(st.tab==='help'&&!document.getElementById('idhelp')){const d=document.createElement('div');d.id='idhelp';d.innerHTML='<h2 style="margin-top:18px">الهويات وسؤال الأهل</h2><ul style="padding-inline-start:20px"><li>بالاستجواب، تحت اسم كل مشتبه «بطاقة الهوية».</li><li>بملف القضية هوية الضحية (أو المفقود أو صاحب البلاغ)، وأسئلة لأهله وصحابه.</li><li>كل جواب من أهل الضحية فيه خيط: عن الدافع، أو مكان تدوّر فيه، أو دليل. بس ما حدا بيحكيلك مين الفاعل.</li></ul>';m.insertBefore(d,m.querySelector('button'))}
 const c=st.cs;if(!c||m.querySelector('.idc'))return;
 const sus=k=>{const s=c.S[k],h=H(c.id+k+s.n);return box('🪪 هوية '+s.n,card(s.n,s.r.split('،')[0],age(s.r,h),h,'بطاقة هوية'))};
 if(st.tab==='talk'){
@@ -1363,5 +1369,45 @@ const html=box('🪪 '+t,card(p.n,p.j,p.a,p.h,t))+family(c,p);const g=m.querySel
 draw();
 })();
 </script>
+<style>
+#helpbox{margin:12px 0;text-align:right;color:#f4ead2}
+#helpbox details{border:1px solid #d9b45f66;border-radius:16px;background:#151a2b;padding:0 14px}
+#helpbox summary{cursor:pointer;font-weight:800;color:#f3d58a;padding:12px 0;text-align:center}
+#helpbox select,#helpbox textarea{box-sizing:border-box;width:100%;margin:6px 0;padding:10px;font:inherit;background:#0f1322;color:#f4ead2;border:1px solid #d9b45f66;border-radius:12px}
+#helpbox button,#helpbox a.ig{display:block;box-sizing:border-box;width:100%;margin:8px 0;padding:11px;font:inherit;font-weight:800;text-align:center;border-radius:12px;text-decoration:none}
+#helpbox button{background:linear-gradient(135deg,#fbeab0,#d4a94f 50%,#a57a2e);color:#14100a;border:0}
+#helpbox a.ig{border:1px solid #d9b45f88;color:#f4ead2;background:#1e2540}
+#helpbox .cr{text-align:center;font-size:.85em;opacity:.75;margin:14px 0 4px}
+</style>
+<script>
+(()=>{
+const prev=draw;draw=function(){
+ prev.apply(this,arguments);
+ const gh=document.getElementById('gh');if(st.tab!=='home'||!gh||document.getElementById('helpbox'))return;
+ const d=document.createElement('div');d.id='helpbox';
+ d.innerHTML=`<details><summary>المساعدة والاقتراحات</summary>
+ <select aria-label="نوع الرسالة"><option>اقتراح إضافة</option><option>اقتراح حذف</option><option>شكوى أو خطأ</option><option>بدي مساعدة</option></select>
+ <textarea rows="4" maxlength="500" aria-label="رسالتك" placeholder="شو بتقترح نضيف أو نشيل؟"></textarea>
+ <button type="button">انسخ الرسالة وابعتها على انستغرام</button>
+ <p class="st" role="status"></p></details>
+ <a class="ig" href="https://www.instagram.com/eslam.detective/" target="_blank" rel="noopener">حساب اللعبة: <bdi dir="ltr">@eslam.detective</bdi></a>
+ <a class="ig" href="https://www.instagram.com/eng.7eslam/" target="_blank" rel="noopener">حساب المطوّر: <bdi dir="ltr">@eng.7eslam</bdi></a>
+ <p class="cr">© 2026 تحقيقات إسلام. جميع الحقوق محفوظة.</p>`;
+ gh.after(d);
+ d.querySelector('button').onclick=()=>{
+  const t=d.querySelector('textarea').value.trim(),s=d.querySelector('.st');
+  if(!t){s.textContent='اكتب رسالتك أول.';return}
+  const msg=d.querySelector('select').value+': '+t;
+  const open=()=>window.open('https://ig.me/m/eslam.detective','_blank');
+  const fail=()=>{s.textContent='ما قدرنا ننسخ. انسخ رسالتك بإيدك وابعتها لحساب اللعبة.'};
+  if(!navigator.clipboard){fail();return}
+  navigator.clipboard.writeText(msg).then(()=>{s.textContent='انتسخت رسالتك. الصقها بمحادثة انستغرام واكبس إرسال.';open()},fail)};
+};
+draw();
+})();
+</script>
+<style>/* صورة اللاعب ببطاقة الرتبة كاملة */
+html body #idc .who span:has(img){display:block!important;width:64px!important;height:64px!important;margin:0 auto 4px!important;overflow:hidden;border-radius:10px}
+html body #idc .who img{width:100%!important;height:100%!important;margin:0!important;object-fit:cover}</style>
 </body>
 </html>
