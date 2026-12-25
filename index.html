@@ -1480,5 +1480,172 @@ show();
 draw();
 })();
 </script>
+<style>
+#mp{position:fixed;inset:0;z-index:9999;overflow:auto;background:#0d1020;color:#f4ead2;direction:rtl;text-align:center;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 40px}
+#mp>div{max-width:440px;margin:auto}#mp button,#mp input,#mp select{font:inherit;border-radius:12px;border:1px solid #d9b45f88;background:#171c30;color:#f4ead2;padding:11px 16px;margin:5px}
+#mp button{cursor:pointer;font-weight:700}#mp button.g,#mp button[aria-pressed="true"]{background:linear-gradient(135deg,#fbe9ad,#d5a94d);color:#171104}
+#mp .b{text-align:right;background:#161b2e;border:1px solid #d9b45f44;border-radius:14px;padding:12px;margin:10px 0;line-height:1.8}#mp input{width:80%}#mp h3{color:#f3d58a}
+body main #mpbtn{display:block;width:100%;margin:12px 0!important;padding:16px;border-radius:16px;border:1px solid #d9b45f;background:#1d2440!important;color:#f3d58a!important;font:inherit;font-weight:800;font-size:17px}
+</style>
+<script>
+(()=>{
+// رابط قاعدة بيانات Firebase Realtime لتشغيل الروم، مثال: https://xxxx-default-rtdb.firebaseio.com
+const MP_DB=window.MP_DB_URL||'';
+let el,poll,G;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const stop=()=>{clearTimeout(poll);poll=null};
+const $=s=>el.querySelector(s),$$=s=>[...el.querySelectorAll(s)];
+function page(title,html){stop();el.innerHTML=`<div><button id="x">✕ خروج</button><h2>${title}</h2>${html}</div>`;el.scrollTop=0;$('#x').onclick=()=>{stop();el.remove();el=null}}
+const load=id=>{const a=getAll().find(c=>c.id===id);return a&&(a._n?{...gen(a._n),id:a.id}:a)};
+const randomId=()=>{const A=getAll();return A[Math.floor(Math.random()*A.length)].id};
+const picker=()=>`<div class="b">القضية:<br><input id="num" inputmode="numeric" placeholder="رقم القضية، أو اتركه فاضي لقضية عشوائية"></div>`;
+const picked=()=>{const n=$('#num').value.trim();if(!n)return randomId();const id='g'+n;return getAll().some(c=>c.id===id)?id:null};
+
+function start(){page('👥 اللعب الجماعي','<p>الكل ضد الكل على نفس القضية.</p><button class="g" id="l">📱 على موبايل واحد</button><button class="g" id="r">🌐 روم من بيوت مختلفة</button><div class="b" style="text-align:right"><b>📱 على موبايل واحد (من 2 لـ10)</b><br>1. اختاروا العدد واكتبوا أسماءكم.<br>2. اختاروا القضية واضغطوا «ابدأ».<br>3. تناقلوا الموبايل، وكل واحد بيحقق ويتهم بالسر.<br>4. النقاط: 100 للفاعل و50 للدافع. وإذا الفاعل صح، بينقص 3 لكل دليل ونقطة لكل 15 ثانية (أقصاها 40).</div><div class="b" style="text-align:right"><b>🌐 روم من بيوت مختلفة (لحد 8)</b><br>1. واحد بيعمل الغرفة وبيبعت الرمز (5 أرقام) أو الدعوة.<br>2. الباقي بيدخلوا بالرمز.<br>3. صاحب الغرفة بيختار المستوى وبيبدأ.<br>4. الترتيب بالنجوم وبعدين بالوقت.<br>⚠️ لازم نت، وإذا صاحب الغرفة طلع بتنتهي الغرفة.</div>');$('#l').onclick=local;$('#r').onclick=()=>{el.remove();el=null;window.openRoom()}}
+
+function local(){let n=2;page('📱 موبايل واحد',`<div class="b">عدد اللاعبين: ${[2,3,4,5,6,7,8,9,10].map(i=>`<button data-n="${i}">${i}</button>`).join('')}<div id="names"></div></div>${picker()}<button class="g" id="go">ابدأ</button><p id="m"></p>`);
+const set=v=>{n=v;const old=$$('#names input').map(i=>i.value);$('#names').innerHTML=Array.from({length:n},(_,i)=>`<input maxlength="16" placeholder="اسم اللاعب ${i+1}">`).join('');$$('#names input').forEach((e,i)=>e.value=old[i]||'');$$('[data-n]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n))};
+$$('[data-n]').forEach(b=>b.onclick=()=>set(+b.dataset.n));set(2);
+$('#go').onclick=()=>{const id=picked();if(!id){$('#m').textContent='ما في قضية بهاد الرقم.';return}const names=$$('#names input').map((e,i)=>e.value.trim()||'لاعب '+(i+1)),res=[];
+const turn=i=>{if(i===names.length)return results(res,true);page('مرّر الموبايل',`<div class="b">دور <b>${esc(names[i])}</b>. الباقي ما يطلّع على الشاشة.</div><button class="g" id="rd">أنا ${esc(names[i])}، ابدأ</button>`);$('#rd').onclick=()=>play(id,r=>{res.push({name:names[i],...r});turn(i+1)})};turn(0)}}
+
+function play(id,done){const c=load(id),K=[].concat(c.kill),t0=Date.now(),seen=new Set(),sel=new Set();let mot=null,acts=0;
+page('🔎 '+esc(c.t),`<div class="b">${c.intro}${c.lim?`<br><b id="lim"></b>`:''}</div><h3>مسرح الجريمة</h3><div id="sc">${c.SC.map(([k,l])=>`<button data-e="${k}">${l}</button>`).join('')}</div><div id="ev"></div><h3>المشتبهين</h3>${Object.entries(c.S).map(([k,s])=>`<div class="b"><b>${s.n}</b> (${s.r})<br>${(s.q||[]).map((q,i)=>`<button data-q="${k}|${i}">${q[0]}</button>`).join('')}<div data-cf="${k}"></div><div data-a="${k}"></div></div>`).join('')}<h3>الاتهام${K.length>1?` (اختار ${K.length})`:''}</h3>${Object.entries(c.S).map(([k,s])=>`<button data-s="${k}">${s.n}</button>`).join('')}<h3>الدافع</h3>${c.MOT.map((m,i)=>`<button data-m="${i}">${m}</button>`).join('')}<br><button class="g" id="acc">اتهم</button><p id="m"></p>`);
+const left=()=>{if(c.lim)$('#lim').textContent=`الإجراءات المتبقية: ${c.lim-acts} من ${c.lim}`};left();
+const use=()=>{if(c.lim&&acts>=c.lim){$('#m').textContent='خلصت إجراءاتك، اتهم.';$('#m').scrollIntoView();return false}acts++;left();return true};
+const say=(k,h)=>$(`[data-a="${k}"]`).insertAdjacentHTML('beforeend',`<p>${h}</p>`);
+$$('[data-q]').forEach(b=>b.onclick=()=>{if(!use())return;const[k,i]=b.dataset.q.split('|');say(k,`«${c.S[k].q[i][1]}»`);b.remove()});
+$$('[data-e]').forEach(b=>b.onclick=()=>{if(!use())return;const e=b.dataset.e;seen.add(e);$('#ev').insertAdjacentHTML('beforeend',`<div class="b"><b>${c.EV[e][0]}</b><br>${c.EV[e][1]}</div>`);b.remove();
+for(const[k,s]of Object.entries(c.S))if(s.c&&s.c[e]){const x=document.createElement('button');x.textContent='واجهه: '+c.EV[e][0];x.onclick=()=>{if(!use())return;say(k,[].concat(s.c[e])[0]);x.remove()};$(`[data-cf="${k}"]`).appendChild(x)}});
+$$('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;if(sel.has(k))sel.delete(k);else{if(sel.size>=K.length)sel.clear();sel.add(k)}$$('[data-s]').forEach(x=>x.setAttribute('aria-pressed',sel.has(x.dataset.s)))});
+$$('[data-m]').forEach(b=>b.onclick=()=>{mot=+b.dataset.m;$$('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#acc').onclick=()=>{if(sel.size<K.length||mot===null){$('#m').textContent='اختار الفاعل والدافع.';return}
+const ok=K.every(k=>sel.has(k)),mk=mot===c.mot,sec=Math.round((Date.now()-t0)/1000);
+done({score:Math.max(0,(ok?100:0)+(mk?50:0)-(ok?seen.size*3+Math.min(40,Math.floor(sec/15)):0)),ok,mk,ev:seen.size,sec})}}
+
+function results(res,final,extra=''){res.sort((a,b)=>b.score-a.score||a.sec-b.sec);
+page(final?'🏆 النتائج':'⏳ بنستنى الباقي',res.map((r,i)=>`<div class="b"><b>${i+1}. ${esc(r.name)}</b> — ${+r.score} نقطة<br>الفاعل ${r.ok?'✓':'✗'} · الدافع ${r.mk?'✓':'✗'} · أدلة ${+r.ev} · ${+r.sec} ثانية</div>`).join('')+extra)}
+
+const api=async(path,method,body)=>{const r=await fetch(`${MP_DB.replace(/\/$/,'')}/rooms/${path}.json`,{method:method||'GET',body:body&&JSON.stringify(body),cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()};
+const fail=()=>{page('مشكلة بالاتصال','<div class="b">ما قدرنا نوصل للروم. تأكد من النت وجرّب مرة ثانية.</div><button id="ag">حاول كمان</button>');$('#ag').onclick=()=>G?wait():room()};
+function room(){G=null;if(!MP_DB){page('🌐 روم','<div class="b">الروم لسا مش مفعّل: بدها رابط قاعدة بيانات Firebase. العب على موبايل واحد هلأ.</div><button class="g" id="l">📱 موبايل واحد</button>');$('#l').onclick=local;return}
+page('🌐 روم',`<input id="nm" maxlength="16" placeholder="اسمك"><div class="b">${picker()}<button class="g" id="mk">اعمل روم</button></div><div class="b"><input id="code" inputmode="numeric" maxlength="5" placeholder="كود الروم"><button class="g" id="jn">ادخل</button></div><p id="m"></p>`);
+const me=()=>({id:'p'+Math.random().toString(36).slice(2,9),name:$('#nm').value.trim()||'محقق'}),msg=t=>$('#m').textContent=t;
+$('#mk').onclick=async()=>{const id=picked();if(!id)return msg('ما في قضية بهاد الرقم.');const p=me();try{let code;do{code=String(10000+Math.floor(Math.random()*90000))}while(await api(code));await api(code,'PUT',{case:id,started:false,players:{[p.id]:{name:p.name}}});G={code,...p,host:true};wait()}catch(e){fail()}};
+$('#jn').onclick=async()=>{const code=$('#code').value.trim(),p=me();if(!/^\d{5}$/.test(code))return msg('الكود 5 أرقام.');try{const d=await api(code);if(!d)return msg('ما في روم بهاد الكود.');if(d.started)return msg('القضية بلّشت.');if(Object.keys(d.players||{}).length>=10)return msg('الروم مليان (10).');await api(`${code}/players/${p.id}`,'PUT',{name:p.name});G={code,...p};wait()}catch(e){fail()}}}
+async function wait(){stop();let d;try{d=await api(G.code)}catch(e){return fail()}if(!el)return;const P=Object.values(d?.players||{});
+if(!d)return fail();
+if(!G.played&&d.started){G.played=true;return play(d.case,async r=>{G.res=r;try{await api(`${G.code}/players/${G.id}`,'PUT',{name:G.name,...r})}catch(e){G.played=false;return fail()}wait()})}
+if(G.res){const fin=P.filter(p=>p.score!==undefined),all=fin.length===P.length;results(fin,all,all?'':`<p>خلّص ${fin.length} من ${P.length}</p>`);if(all)return}
+else{page('🌐 الروم',`<div class="b" style="text-align:center">ابعت الكود لأصحابك<h1>${G.code}</h1></div><div class="b">${P.map(p=>'🕵️ '+esc(p.name)).join('<br>')}</div>${G.host?'<button class="g" id="st">ابدأ للكل</button>':'<p>استنى صاحب الروم يبدأ.</p>'}<p id="m"></p>`);
+if(G.host)$('#st').onclick=async()=>{if(P.length<2){$('#m').textContent='بدكم لاعبين على الأقل.';return}try{await api(G.code+'/started','PUT',true);wait()}catch(e){fail()}}}
+poll=setTimeout(wait,2500)}
+
+const prev=draw;draw=function(){prev.apply(this,arguments);const m=document.querySelector('main');
+if(st.tab==='help'&&!document.getElementById('mphelp')){const d=document.createElement('div');d.id='mphelp';d.innerHTML=`<h2 style="margin-top:18px">اللعب الجماعي</h2><ul style="padding-inline-start:20px"><li><b>الفكرة:</b> إنت وأصحابك بتحلوا نفس القضية، وكل واحد بيحقق لحاله. الفايز اللي بيكشف الحقيقة أحسن وأسرع.</li><li>على موبايل واحد من 2 لـ10 لاعبين، وبالروم لحد 8.</li><li>موبايل واحد: بتتناقلوه، وكل واحد بيحقق ويتهم بالسر.</li><li>الروم: واحد بيعمله وبيبعت الرمز، والباقي بيدخلوا، وصاحب الروم بيختار المستوى وبيبدأ. الترتيب بالنجوم وبعدين بالوقت.</li><li>موبايل واحد، النقاط: 100 للفاعل و50 للدافع. وإذا الفاعل صح بينقص 3 لكل دليل ونقطة لكل 15 ثانية (أقصاها 40).</li></ul>`;m.insertBefore(d,m.querySelector('button'))}
+if((st.tab==='home'||st.tab==='menu')&&!document.getElementById('mpbtn')){const b=document.createElement('button');b.id='mpbtn';b.type='button';b.textContent='👥 اللعب الجماعي';b.onclick=()=>{el=document.createElement('div');el.id='mp';document.body.appendChild(el);start()};const a=document.getElementById('tiles')||document.getElementById('mt');a?a.before(b):m.prepend(b)}};
+draw();
+})();
+</script>
+<script>
+// اللعب الجماعي (غرف) — اتصال مباشر بين الأجهزة عن طريق PeerJS
+(()=>{
+const LIB="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js",PRE="eslam-det-room-",MAX=8;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const myName=()=>(LS.get("dg_name").n||"محقق").slice(0,20);
+let peer=null,hostConn=null,conns=new Map(),R=null,me=null,t0=0,msg="",busy=false;
+const css=document.createElement("style");
+css.textContent=`#roomov{position:fixed;inset:0;z-index:45;overflow:auto;background:#0b0d18f2;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 40px;color:#f6e7bd}
+#roomov .bx{max-width:420px;margin:auto;text-align:center}#roomov button,#roombar{font:700 17px Tajawal,sans-serif;border-radius:12px;border:1px solid #c9a24e;padding:11px 18px;margin:5px;background:#171b2e;color:#f6e7bd;cursor:pointer}
+#roomov button.g{background:linear-gradient(135deg,#f8e2a0,#b98d38);color:#1a1408}#roomov input{font:700 26px Tajawal,sans-serif;width:160px;text-align:center;border-radius:10px;border:1px solid #c9a24e;background:#171b2e;color:#fff;padding:8px}
+#roomov li{list-style:none;display:flex;justify-content:space-between;gap:8px;background:#171b2e;border-radius:10px;padding:10px 14px;margin:6px 0}#roomov ul{padding:0}
+#roombar{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:35}`;
+document.head.appendChild(css);
+const ov=document.createElement("div");ov.id="roomov";ov.hidden=true;document.body.appendChild(ov);
+const bar=document.createElement("button");bar.id="roombar";bar.hidden=true;bar.onclick=()=>show();document.body.appendChild(bar);
+
+const lib=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src=LIB;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
+const make=id=>new Peer(id,window.PEER_OPTS||{});
+function leave(text){const p=peer;peer=null;hostConn=null;conns.clear();R=null;me=null;msg=text||"";busy=false;bar.hidden=true;if(p)p.destroy();render()}
+const send=()=>{conns.forEach((v,c)=>c.open&&c.send({type:"state",room:R}));render()};
+
+async function create(){
+ if(busy)return;busy=true;msg="لحظة…";render();
+ try{await lib()}catch(e){return leave("ما قدرنا نتصل. تأكد من النت.")}
+ const code=String(Math.floor(10000+Math.random()*90000));
+ peer=make(PRE+code);
+ peer.on("open",()=>{me="host";busy=false;msg="";R={code,round:0,cid:null,title:"",players:{host:{n:myName(),total:0,res:null}}};render()});
+ peer.on("connection",c=>{
+  c.on("data",d=>{if(!R||!d)return;
+   if(d.type==="join"){if(Object.keys(R.players).length>=MAX){c.send({type:"full"});return}
+    conns.set(c,c.peer);R.players[c.peer]={n:String(d.n).slice(0,20),total:0,res:null};send()}
+   if(d.type==="done")record(conns.get(c),d)});
+  c.on("close",()=>{const id=conns.get(c);conns.delete(c);if(R&&id){delete R.players[id];send()}})});
+ peer.on("error",()=>{if(!R)leave("صار خطأ بالاتصال، جرّب كمان مرة.")});
+}
+async function join(code){
+ if(busy)return;if(!/^\d{5}$/.test(code)){msg="الرمز 5 أرقام";return render()}
+ busy=true;msg="عم ندخل الغرفة…";render();
+ try{await lib()}catch(e){return leave("ما قدرنا نتصل. تأكد من النت.")}
+ peer=make(undefined);
+ const to=setTimeout(()=>{if(!R&&busy)leave("ما قدرنا ندخل. تأكد من الرمز، أو جرّبوا على نفس الواي فاي.")},15000);
+ peer.on("open",id=>{me=id;hostConn=peer.connect(PRE+code,{reliable:true});
+  hostConn.on("open",()=>hostConn.send({type:"join",n:myName()}));
+  hostConn.on("data",d=>{
+   if(d.type==="full"){clearTimeout(to);return leave("الغرفة مليانة.")}
+   if(d.type!=="state")return;clearTimeout(to);const fresh_=d.room.cid&&(!R||R.round!==d.room.round);R=d.room;busy=false;msg="";
+   if(fresh_)play();else render()});
+  hostConn.on("close",()=>leave("صاحب الغرفة طلع، وانتهت الغرفة."))});
+ peer.on("error",()=>{clearTimeout(to);leave("ما لقينا غرفة بهاد الرمز.")});
+}
+function start(lv){
+ const pool=getAll().filter(c=>c.lv===lv),done=LS.get("dg_done_v2"),fr=pool.filter(c=>!done[c.id]),a=fr.length?fr:pool;
+ const c=a[Math.floor(Math.random()*a.length)];
+ R.round++;R.cid=c.id;R.title=c.t;Object.values(R.players).forEach(p=>p.res=null);send();play();
+}
+function play(){
+ const c=getAll().find(x=>x.id===R.cid);if(!c)return leave("نسخة اللعبة عندك قديمة، حدّث الصفحة.");
+ const pg=LS.get("dg_prog_v2");delete pg[c.id];LS.set("dg_prog_v2",pg);
+ t0=Date.now();ov.hidden=true;freeOpen(c);scrollTo(0,0);updateBar();
+}
+function record(id,d){const p=R&&R.players[id];if(!p||p.res||d.round!==R.round)return;
+ const stars=Math.max(0,Math.min(3,d.stars|0));p.res={stars,secs:Math.max(1,d.secs|0)};p.total+=stars;send()}
+const prevResult=result;
+result=function(){
+ const c=C(),k=[].concat(c.kill),ok=st.sel.length===k.length&&k.every(x=>st.sel.includes(x));
+ const stars=ok?1+(st.motive===c.mot?1:0)+(st.found.size>=c.need?1:0):0;
+ prevResult();
+ if(R&&c.id===R.cid&&!R.players[me].res){const d={type:"done",round:R.round,stars,secs:Math.round((Date.now()-t0)/1000)};
+  if(me==="host")record(me,d);else{R.players[me].res=d;hostConn.send(d)}
+  setTimeout(show,1800)}
+};
+const rank=()=>Object.entries(R.players).sort(([,a],[,b])=>(b.res?b.res.stars:-1)-(a.res?a.res.stars:-1)||(a.res?a.res.secs:1e9)-(b.res?b.res.secs:1e9)||b.total-a.total);
+const clock=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function updateBar(){bar.hidden=!R||!ov.hidden;if(!R)return;const P=Object.values(R.players);bar.textContent=`الغرفة ${R.code} · خلّص ${P.filter(p=>p.res).length}/${P.length}`}
+function show(){ov.hidden=false;render()}
+function render(){
+ updateBar();if(ov.hidden)return;
+ let h=`<div class="bx"><h2>لعب روم</h2>`+(msg?`<p>${msg}</p>`:"");
+ if(!R){h+=busy?`<button data-a="leave">إلغاء</button>`:`<p>العبوا نفس القضية، والأشطر والأسرع بيفوز.</p><button class="g" data-a="create">أنشئ غرفة</button><p>أو ادخل برمز:</p><input id="rcode" inputmode="numeric" maxlength="5" value="${esc(new URLSearchParams(location.search).get("room")||"")}" aria-label="رمز الغرفة"><br><button data-a="join">دخول</button><br><button data-a="close">رجوع</button>`}
+ else{
+  h+=`<p>رمز الغرفة</p><h1 style="font-size:46px;margin:0;letter-spacing:6px">${esc(R.code)}</h1><button data-a="share">ابعت الدعوة لأصحابك</button>`+(R.cid?`<p>الجولة ${R.round}: <b>${esc(R.title)}</b></p>`:`<p>بانتظار البداية…</p>`)+
+  `<ul>`+rank().map(([id,p],i)=>`<li><span>${i+1}. ${esc(p.n)}${id===me?" (إنت)":""}</span><span>${p.res?`${"★".repeat(p.res.stars)}${"☆".repeat(3-p.res.stars)} ${clock(p.res.secs)}`:R.cid?"عم يحقق…":"جاهز"}${R.round>1?` · المجموع ${p.total}`:""}</span></li>`).join("")+`</ul>`;
+  h+=me==="host"?`<p>${R.cid?"جولة جديدة":"ابدأ اللعب"}:</p>`+["سهل","متوسط","صعب"].map(l=>`<button class="g" data-a="start" data-lv="${l}">${l}</button>`).join(""):`<p>صاحب الغرفة هو اللي ببلّش الجولة.</p>`;
+  h+=`<br>`+(R.cid&&!R.players[me].res?`<button data-a="close">رجوع للقضية</button>`:`<button data-a="close">تصغير</button>`)+`<button data-a="leave">طلوع من الغرفة</button>`}
+ ov.innerHTML=h+`</div>`;
+}
+ov.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+ if(a==="create")create();else if(a==="join")join($("rcode").value.trim());else if(a==="leave")leave();
+ else if(a==="start")start(b.dataset.lv);else if(a==="close"){ov.hidden=true;updateBar()}
+ else if(a==="share"){const url=location.origin+location.pathname+"?room="+R.code,text=`تعال العب معي بتحقيقات إسلام! رمز الغرفة: ${R.code}`;
+  if(navigator.share)navigator.share({text,url}).catch(()=>{});else navigator.clipboard.writeText(text+"\n"+url).then(()=>{b.textContent="انتسخت الدعوة ✓"})}};
+const prevDraw=draw;
+draw=function(){prevDraw();
+ updateBar()};
+window.openRoom=show;
+draw();
+if(new URLSearchParams(location.search).get("room"))show();
+})();
+</script>
 </body>
 </html>
