@@ -1940,5 +1940,212 @@ if(st.tab==="menu"&&!$("sfile")){const at=m.querySelector('[data-id="seal1"]')||
 else if(st.tab==="case"&&st.cs&&PREV[st.cs.id]&&!$("prevep")){const d=document.createElement("div");d.id="prevep";d.className="found";d.innerHTML="<b>📺 بالحلقة السابقة</b>"+PREV[st.cs.id];m.prepend(d)}};
 })();
 </script>
+<style>
+#police{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#police i{position:absolute;bottom:-18vh;width:120vw;height:75vh;border-radius:50%;opacity:.12;mix-blend-mode:screen}
+#police i:first-child{left:-65vw;background:radial-gradient(closest-side,#2f6bff,transparent);animation:pl 1.3s ease-in-out infinite}
+#police i:last-child{right:-65vw;background:radial-gradient(closest-side,#ff2a36,transparent);animation:pl 1.3s ease-in-out -.65s infinite}
+@keyframes pl{0%,100%{opacity:.08}50%{opacity:.75}}
+@media (prefers-reduced-motion:reduce){#police i{animation:none;opacity:.25}}
+body.nopolice #police{display:none}
+.pt{flex:none;display:inline-block;background:#f1e8d2;padding:4px 4px 12px;border-radius:3px;box-shadow:0 6px 14px #000a;transform:rotate(-2.5deg);line-height:0}
+.pt svg{width:68px;height:80px}.idc .card .pt{display:block;width:max-content;margin:2px auto 10px}.idc .card .pt svg{width:112px;height:132px}
+</style>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><radialGradient id="ptbg" cx=".35" cy=".25" r="1"><stop offset="0" stop-color="#8d8676"/><stop offset="1" stop-color="#2b2926"/></radialGradient><radialGradient id="pts0" cx=".36" cy=".36" r="0.75"><stop offset="0.45" stop-color="#f0c6a0"/><stop offset="1" stop-color="#c98f68"/></radialGradient><radialGradient id="pts1" cx=".36" cy=".36" r="0.75"><stop offset="0.45" stop-color="#e0ac82"/><stop offset="1" stop-color="#b07850"/></radialGradient><radialGradient id="pts2" cx=".36" cy=".36" r="0.75"><stop offset="0.45" stop-color="#c98e64"/><stop offset="1" stop-color="#955f3d"/></radialGradient><radialGradient id="pts3" cx=".36" cy=".36" r="0.75"><stop offset="0.45" stop-color="#eebd96"/><stop offset="1" stop-color="#bf8763"/></radialGradient></defs></svg>
+<script>
+// أضواء الشرطة وصور المشتبهين والضحية
+(()=>{
+const L=document.createElement("div");L.id="police";L.innerHTML="<i></i><i></i>";L.setAttribute("aria-hidden","true");document.body.prepend(L);
+if(LS.get("dg_police").off)document.body.classList.add("nopolice");
+const WOMEN="ليلى منى هالة دانا خلود ريم لينا ميساء إيمان رنا سناء لمى هديل روان دينا جميلة أمل شهد غادة نور سلمى هبة".split(" ");
+const H=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const woman=(n,r)=>/^(أم |الست |المهندسة |الدكتورة )/.test(n)||WOMEN.includes(n.split(" ")[0])||/^(الزوجة|مدبرة|بنت|زوجة|صاحبة|حاملة|عازفة|عاملة|خياطة|مديرة|وريثة|طبيبة)/.test(r||"");
+let uid=0;
+function portrait(name,role,age){
+ const h=H(name),p=(a,k)=>a[(h>>>k)%a.length],f=woman(name,role),a=age||+((role||"").match(/(\d+) سنة/)||[])[1]||28+h%30,old=a>=55,id="pt"+(uid++);
+ const skin=p([["#f0c6a0","#c98f68"],["#e0ac82","#b07850"],["#c98e64","#955f3d"],["#eebd96","#bf8763"]],2),
+ hair=old?p(["#b9b6b0","#8f8c87"],4):a>44?p(["#3b2b22","#5d5550"],4):p(["#17100d","#2e1c12","#4a2c1a"],4),
+ coat=p(["#27344d","#3d2a30","#24403a","#4a3b28","#2b2b33"],6),veil=f&&p([1,1,0],8),vc=p(["#4b2e4f","#274b57","#6b2f35","#2f3550"],10),style=(h>>>12)%3;
+ const back=veil?`<path d="M14 82C8 34 24 9 50 9s42 25 36 73l-6 18H20z" fill="${vc}"/>`:f?`<path d="M22 88C14 40 24 13 50 13s36 27 28 75q-10 6-16-4l-24 0q-6 10-16 4z" fill="${hair}"/>`:"";
+ const top=veil?`<path d="M28 46C27 22 38 18 50 18s23 4 22 28c-3-14-10-19-22-19s-19 5-22 19z" fill="${vc}"/><path d="M29 36q21-20 42 0" stroke="#fff" stroke-opacity=".18" fill="none" stroke-width="2"/>`
+  :f?`<path d="M28 47C25 24 37 18 52 19s24 10 21 30C68 34 60 31 56 26c-5 10-15 16-28 21z" fill="${hair}"/>`
+  :old&&style===0?`<path d="M28 45q-3-14 6-20-2 9-6 20zM72 45q3-14-6-20 2 9 6 20z" fill="${hair}"/><path d="M38 22q12-5 24 0" stroke="${hair}" stroke-width="2" fill="none"/>`
+  :["M28 45C23 20 40 15 52 16s25 9 20 29c-2-11-5-15-9-17-9 5-22 4-29 1-3 3-5 8-6 16z","M28 44c-4-20 8-28 22-28s26 8 22 28l-4-13q-18-9-36 0z","M27 46C20 24 33 12 44 17c6-7 24-4 27 8 6 6 3 15 1 21-3-9-4-12-8-15-10 5-24 3-30 0-4 3-6 8-7 15z"].map((d,i)=>i===style?`<path d="${d}" fill="${hair}"/>`:"").join("");
+ const beard=!f&&(h>>>14)%3,mouth=`<path d="M42.5 66q7.5 ${(h>>>16)%2?3.5:1} 15 0" stroke="#7d3b34" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+ const eye=x=>`<path d="M${x-6} 47q6-4.5 12 0q-6 4-12 0z" fill="#f6efe6"/><circle cx="${x}" cy="47" r="2.3" fill="${p(["#2b1a10","#3d2a16","#26313a"],18)}"/><circle cx="${x+.8}" cy="46.2" r=".7" fill="#fff"/><path d="M${x-6.5} 47q6.5-5.5 13 0" stroke="#3a2418" stroke-width="1.2" fill="none"/>`;
+ return `<span class="pt"><svg viewBox="0 0 100 118" aria-hidden="true">
+<rect width="100" height="118" fill="url(#ptbg)"/><path d="M0 22h100M0 46h100M0 70h100M0 94h100" stroke="#fff" stroke-opacity=".13"/>${back}
+<path d="M10 118c2-28 20-34 40-34s38 6 40 34z" fill="${coat}"/><path d="M40 68h20v18q-10 9-20 0z" fill="${skin[1]}"/>${f?"":`<path d="M39 84l11 13 11-13 5 3-9 17-7-7-7 7-9-17z" fill="#e9e4da"/>`}
+${veil?"":`<ellipse cx="28" cy="50" rx="4" ry="6" fill="${skin[1]}"/><ellipse cx="72" cy="50" rx="4" ry="6" fill="${skin[1]}"/>`}
+<path d="${f?"M29 45c0-18 9-25 21-25s21 7 21 25c0 20-12 33-21 33S29 65 29 45z":"M28 45c0-18 9-26 22-26s22 8 22 26c0 17-6 27-13 31q-9 5-18 0C34 72 28 62 28 45z"}" fill="url(#pts${[["#f0c6a0"],["#e0ac82"],["#c98e64"],["#eebd96"]].findIndex(x=>x[0]===skin[0])})"/>
+${beard===1?`<path d="M30 55q3 12 11 8 9-6 18 0 8 4 11-8c0 16-9 25-20 25S30 71 30 55z" fill="${hair}" opacity=".93"/>`:""}
+<path d="M34 41q7-${f?5:3} 13-1M53 40q6-${f?4:2} 13 1" stroke="${veil||old?"#5a4a40":hair}" stroke-width="${f?1.8:3}" fill="none" stroke-linecap="round"/>${eye(40.5)}${eye(59.5)}
+<path d="M51 48q1 8 3 10-3 3-8 1" stroke="${skin[1]}" stroke-width="1.8" fill="none" stroke-linecap="round"/>${mouth}
+${beard===2?`<path d="M39 64q6-5 11-2 5-3 11 2-6 1-11-1-5 2-11 1z" fill="${hair}"/>`:""}
+${a>=45?`<path d="M38 56q-3 5-2 9M62 56q3 5 2 9M41 31q9-2 18 0" stroke="${skin[1]}" fill="none"/>`:""}${top}
+${(h>>>20)%4===0||old&&(h>>>20)%2?`<g fill="#bcd" fill-opacity=".15" stroke="#1c1c1c" stroke-width="1.6"><rect x="32" y="41" width="16" height="12" rx="4"/><rect x="52" y="41" width="16" height="12" rx="4"/><path d="M48 45h4" fill="none"/></g>`:""}
+<path d="M50 0h50v118H62C80 80 82 40 50 0z" fill="#000" opacity=".16"/></svg></span>`;
+}
+// صورة حقيقية من مجلد faces إذا موجودة، وإلا بتبقى المرسومة
+function dress(c){Object.entries(c.S).forEach(([k,x])=>{let h=portrait(x.n,x.r);
+ if(!/^(g|tw|sr)\d/.test(c.id))h=h.replace("</svg>",`<image href="faces/${c.id}-${k}.jpg" width="100" height="118" preserveAspectRatio="xMidYMid slice" onerror="this.remove()"/></svg>`);x.av=h})}
+function faces(){
+ const c=st.cs;if(!c)return;
+ if(!c._pt){dress(c);c._pt=1}
+ document.querySelectorAll("main .idc .card:not([data-pt])").forEach(card=>{
+  const d=[...card.querySelectorAll("dd")].map(x=>x.textContent),dt=card.closest(".idc").querySelector("summary").textContent;
+  const s=Object.values(c.S).find(x=>dt.includes(x.n));card.dataset.pt=1;
+  card.querySelector("h4")?.insertAdjacentHTML("afterend",s?s.av:portrait(d[0]||"",d[2]||"",parseInt(d[1])))});
+}
+const prevDraw=draw;
+draw=function(){const c=st.cs;if(c&&!c._pt){dress(c);c._pt=1}prevDraw();faces();
+ if(st.tab==="profile"&&!$("plb")){const b=document.createElement("button");b.id="plb";b.className="chip";
+  const label=()=>b.textContent="أضواء الشرطة: "+(document.body.classList.contains("nopolice")?"مطفية":"شغّالة");label();
+  b.onclick=()=>{const off=document.body.classList.toggle("nopolice");LS.set("dg_police",{off});label()};$("main").appendChild(b);
+  const q=document.createElement("button");q.className="chip";const t=()=>q.textContent="صوت الصفارة: "+(LS.get("dg_siren").off?"مطفي":"شغّال");t();
+  q.onclick=()=>{LS.set("dg_siren",{off:!LS.get("dg_siren").off});t()};$("main").appendChild(q)}};
+// صفارة شرطة بعيدة وهادية
+let ac,out;
+const quiet=()=>localStorage.getItem("dg_mute")==="1"||LS.get("dg_siren").off||document.hidden;
+function siren(){
+ if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A||quiet())return;ac=new A();
+  const o=ac.createOscillator(),lfo=ac.createOscillator(),depth=ac.createGain(),f=ac.createBiquadFilter();out=ac.createGain();
+  o.type="triangle";o.frequency.value=760;lfo.frequency.value=.42;depth.gain.value=190;lfo.connect(depth).connect(o.frequency);
+  f.type="lowpass";f.frequency.value=1300;out.gain.value=0;o.connect(f).connect(out).connect(ac.destination);o.start();lfo.start()}
+ if(!document.hidden)ac.resume();out.gain.setTargetAtTime(quiet()?0:.022,ac.currentTime,.4);
+}
+["pointerup","click","visibilitychange"].forEach(e=>document.addEventListener(e,()=>setTimeout(siren,0),true));
+new MutationObserver(()=>{if(st.cs)faces()}).observe($("main"),{childList:true,subtree:true});
+draw();
+})();
+</script>
+<style>
+#arrest{position:fixed;inset:0;z-index:60;background:#05070ef2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;color:#f6e7bd;overflow:hidden}
+#arrest h2{font-size:30px;margin:0;color:#f8e2a0}#arrest .pt svg{width:130px;height:153px}#arrest .cop .pt svg{width:56px;height:66px}
+#arrest .car{width:min(340px,90vw);animation:drive 1.6s cubic-bezier(.2,.8,.3,1) both}#arrest .who{animation:pop .5s 1.5s both}
+#arrest .l1,#arrest .l2{animation:blink .6s steps(1) infinite}#arrest .l2{animation-delay:-.3s}
+#arrest button{font:700 18px Tajawal,sans-serif;border:0;border-radius:12px;padding:12px 40px;background:linear-gradient(135deg,#f8e2a0,#b98d38);color:#1a1408}
+@keyframes drive{from{transform:translateX(120vw)}}@keyframes pop{from{opacity:0;transform:scale(.5)}}@keyframes blink{50%{opacity:.15}}
+@media (prefers-reduced-motion:reduce){#arrest *{animation:none!important}}
+.cop{display:flex;gap:12px;align-items:center;text-align:right}.cop b{display:block}
+</style>
+<script>
+// النقيب، مشهد القبض، ومذكرة التفتيش
+(()=>{
+const CAPS=["أحمد","محمد","موسى","يوسف","عمار","خالد","حمزة","عبدالله","سيف","مصعب","زيد","إبراهيم","فراس","مهند","صهيب","عدي"];
+const cap=()=>CAPS[[...C().id].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,11)%CAPS.length];
+const COP=`<span class="pt" style="margin:0"><svg viewBox="0 0 100 118" role="img" aria-label="النقيب">
+<rect width="100" height="118" fill="url(#ptbg)"/><path d="M0 22h100M0 46h100M0 70h100M0 94h100" stroke="#fff" stroke-opacity=".13"/>
+<path d="M8 118c2-30 21-35 42-35s40 5 42 35z" fill="#3f4a2c"/><path d="M40 68h20v17q-10 9-20 0z" fill="#b07850"/>
+<path d="M38 83l12 12 12-12 7 3-10 17-9-8-9 8-10-17z" fill="#556238"/><path d="M47 94h6l2 24H45z" fill="#1d2414"/>
+<g fill="#2f3820"><path d="M14 93l18-9 3 7-19 9zM86 93l-18-9-3 7 19 9z"/></g><g fill="#e9c46a"><circle cx="22" cy="92" r="1.8"/><circle cx="28" cy="89" r="1.8"/><circle cx="72" cy="89" r="1.8"/><circle cx="78" cy="92" r="1.8"/><circle cx="50" cy="103" r="1.3"/><circle cx="50" cy="112" r="1.3"/></g>
+<rect x="62" y="101" width="15" height="3" fill="#a3281f"/><rect x="62" y="104" width="15" height="3" fill="#e9c46a"/><rect x="62" y="107" width="15" height="3" fill="#2f5d9b"/>
+<ellipse cx="28" cy="50" rx="4" ry="6" fill="#b07850"/><ellipse cx="72" cy="50" rx="4" ry="6" fill="#b07850"/>
+<path d="M28 45c0-18 9-26 22-26s22 8 22 26c0 17-6 27-13 31q-9 5-18 0C34 72 28 62 28 45z" fill="url(#pts1)"/>
+<path d="M29 40q0 8 3 12v-14zM71 40q0 8-3 12v-14z" fill="#2e1c12"/>
+<path d="M34 41q7-3 13 0M53 41q6-3 13 0" stroke="#2e1c12" stroke-width="3" fill="none" stroke-linecap="round"/>
+<g fill="#f6efe6"><path d="M34.5 47q6-4.5 12 0q-6 4-12 0zM53.5 47q6-4.5 12 0q-6 4-12 0z"/></g><g fill="#2b1a10"><circle cx="40.5" cy="47" r="2.3"/><circle cx="59.5" cy="47" r="2.3"/></g>
+<path d="M51 48q1 8 3 10-3 3-8 1" stroke="#b07850" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+<path d="M39 64q6-5 11-2 5-3 11 2-6 1-11-1-5 2-11 1z" fill="#2e1c12"/><path d="M43 68q7 2 14 0" stroke="#7d3b34" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M22 31C20 9 36 3 50 3s30 6 28 28z" fill="#3f4a2c"/><path d="M25 28h50v7H25z" fill="#232a17"/><path d="M27 34q23-6 46 0l-3 6q-20-6-40 0z" fill="#10130b"/>
+<path d="M27 32q23-5 46 0" stroke="#e9c46a" stroke-width="1.6" fill="none"/><path d="M50 9l3 6 7 1-5 5 1 6-6-3-6 3 1-6-5-5 7-1z" fill="#e9c46a"/>
+<path d="M50 0h50v118H62C80 80 82 40 50 0z" fill="#000" opacity=".14"/></svg></span>`;
+const say=(t,id)=>`<div class="found cop" id="${id}">${COP}<span><b>النقيب ${cap()}</b>${t}</span></div>`;
+const CAR=`<svg class="car" viewBox="0 0 320 130" aria-hidden="true"><path d="M20 95V70q4-10 30-14l45-28q8-5 20-5h75q14 0 24 8l34 27q48 4 52 22v15z" fill="#f1f1ee"/><path d="M20 78h280v17H20z" fill="#1d3f8f"/><path d="M100 55l30-22h38v22zM176 33h32q8 0 16 6l20 16h-68z" fill="#9fc4e8"/><rect class="l1" x="138" y="10" width="26" height="13" rx="4" fill="#2f6bff"/><rect class="l2" x="166" y="10" width="26" height="13" rx="4" fill="#ff2a36"/><text x="165" y="76" font-family="Tajawal" font-weight="700" font-size="19" fill="#1d3f8f" text-anchor="middle">الشرطة</text><g fill="#111" stroke="#888" stroke-width="7"><circle cx="78" cy="98" r="18"/><circle cx="250" cy="98" r="18"/></g></svg>`;
+const CUFFS=`<svg viewBox="0 0 120 50" width="110" aria-hidden="true" class="who" fill="none" stroke="#cfd6e0" stroke-width="7"><circle cx="30" cy="25" r="19"/><circle cx="90" cy="25" r="19"/><path d="M49 25h22" stroke-dasharray="7 4"/></svg>`;
+const culprits=c=>[].concat(c.kill);
+const solvedNow=c=>st.sel.length===culprits(c).length&&culprits(c).every(x=>st.sel.includes(x));
+function scene(c,ok){
+ document.getElementById("arrest")?.remove();
+ const d=document.createElement("div");d.id="arrest";d.setAttribute("role","dialog");
+ d.innerHTML=ok?`${CAR}<div class="who" style="display:flex;gap:14px">${culprits(c).map(k=>c.S[k].av||"").join("")}</div>${CUFFS}<h2 class="who">انقبض على ${culprits(c).map(k=>c.S[k].n).join(" و ")}</h2><div class="who cop">${COP}<span>النقيب ${cap()}: «شغل نظيف يا محقق.»</span></div><button>متابعة</button>`
+  :`${CAR}<h2 class="who">الفاعل الحقيقي لسا هربان</h2><p class="who">النقيب ${cap()}: «قبضنا على الشخص الغلط. ارجع للأدلة.»</p><button>متابعة</button>`;
+ document.body.appendChild(d);const b=d.querySelector("button");b.onclick=()=>d.remove();b.focus();
+}
+
+const prevResult=result;
+result=function(){const c=C(),ok=solvedNow(c),first=!st._arr;st._arr=1;prevResult();
+ if(!$("copend"))$("main").insertAdjacentHTML("afterbegin",say(ok?"ملفك مرتّب، سلّمته للنيابة.":"لا تستعجل المرة الجاي. دليل واحد ما بيكفي.","copend"));
+ if(first)scene(c,ok)};
+
+// مذكرة التفتيش: وحدة بس لكل قضية
+const W=()=>LS.get("dg_war");
+function warrant(c){
+ const k=st.who,s=c.S[k],used=W()[c.id],m=$("main");if(!s||$("warbox"))return;
+ const box=document.createElement("div");box.id="warbox";box.className="found";
+ const linked=Object.keys(s.c||{}).filter(e=>st.found.has(e)&&c.EV[e]);
+ const report=(who,ev)=>culprits(c).includes(who)&&ev?`فتّشنا بيت ${c.S[who].n}، ولقينا أغراض إلها علاقة بـ«${c.EV[ev][0]}». مهمة، بس لحالها ما بتكفي.`:`فتّشنا بيت ${c.S[who].n}، وما لقينا إشي إله علاقة بالقضية.`;
+ const cost=c.lim?2:0;
+ if(used)box.innerHTML=`<b>مذكرة التفتيش</b><p>${report(used.k,used.e)}</p>`;
+ else{const no=c.lim&&c.lim-st.acts<cost;
+  box.innerHTML=`<b>مذكرة تفتيش</b><p>إلك مذكرة وحدة بهاي القضية${cost?"، وبتكلّفك إجراءين":""}.</p><button class="chip" id="warb" ${no?"disabled":""}>اطلب تفتيش بيت ${s.n}</button><p id="warm"></p>`;}
+ m.appendChild(box);
+ const b=$("warb");if(b)b.onclick=()=>{
+  if(!linked.length){$("warm").textContent="النقيب "+cap()+": «ما في عندك إشي يربطه. جيبلي دليل وبعدين منحكي.»";return}
+  const a=W();a[c.id]={k,e:linked[0]};LS.set("dg_war",a);st.acts+=cost;saveProg();draw()};
+}
+const prevDraw=draw;
+draw=function(){prevDraw();const c=st.cs;if(!c)return;
+ if(st.tab==="case"&&!$("copstart"))$("main").insertAdjacentHTML("afterbegin",say("استلم الملف يا محقق. بدي دليل يوقف بالمحكمة، مش إحساس.","copstart"));
+ if(st.tab==="talk"&&st.who)warrant(c);
+};
+})();
+</script>
+<style>
+.law{display:flex;gap:12px;align-items:center}.law b{display:block}
+</style>
+<script>
+// المحامي: بعد أول مواجهة المشتبه بيطلب محاميه
+(()=>{
+const NAMES=["سليمان العموري","طارق الحياري","هاني المجالي","نبيه الطراونة","وسيم الربضي","جهاد الشوابكة","معن القضاة","رائد الفاعوري"];
+const LAWYER=`<span class="pt" style="margin:0"><svg viewBox="0 0 100 118" role="img" aria-label="المحامي"><rect width="100" height="118" fill="#4a463d"/><path d="M0 22h100M0 46h100M0 70h100M0 94h100" stroke="#fff" stroke-opacity=".13"/><path d="M8 118c2-30 21-35 42-35s40 5 42 35z" fill="#14161d"/><path d="M40 68h20v17q-10 9-20 0z" fill="#b97f58"/><path d="M36 84l14 34 14-34-6-3-8 8-8-8z" fill="#eee9df"/><path d="M46 90h8l-2 5 4 20-6 3-6-3 4-20z" fill="#7a1f27"/><ellipse cx="28" cy="50" rx="4" ry="6" fill="#b97f58"/><ellipse cx="72" cy="50" rx="4" ry="6" fill="#b97f58"/><path d="M28 45c0-18 9-26 22-26s22 8 22 26c0 17-6 27-13 31q-9 5-18 0C34 72 28 62 28 45z" fill="#dda67c"/><path d="M27 46C20 22 36 14 52 16s27 10 20 30c-2-12-6-16-10-18-10 5-23 3-29 1-3 4-5 9-6 17z" fill="#5c5650"/><path d="M34 41q7-3 13 0M53 41q6-3 13 0" stroke="#3a322c" stroke-width="2.6" fill="none"/><g fill="#2b1a10"><circle cx="40.5" cy="47" r="2.2"/><circle cx="59.5" cy="47" r="2.2"/></g><g fill="#bcd" fill-opacity=".18" stroke="#111" stroke-width="1.7"><rect x="32" y="41" width="16" height="12" rx="4"/><rect x="52" y="41" width="16" height="12" rx="4"/><path d="M48 45h4" fill="none"/></g><path d="M51 49q1 7 3 9-3 3-8 1" stroke="#b97f58" stroke-width="1.8" fill="none"/><path d="M42 66q8 2.5 16 0" stroke="#7d3b34" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></span>`;
+const LINES=["موكلي بيجاوب على قد السؤال، ولا كلمة زيادة.","سجّل عندك: هاد الدليل لحاله ما بيثبت إشي.","موكلي متعاون، بس بدون ضغط لو سمحت.","وجود الإشي إله علاقة بموكلي ما يعني إنه هو الفاعل.","إذا عندك دليل أقوى، تفضّل. غير هيك إحنا بنستنى."];
+const name=(c,k)=>NAMES[[...(c.id+k)].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,3)%NAMES.length];
+const prevDraw=draw;
+draw=function(){prevDraw();const c=st.cs,k=st.who;
+ if(!c||st.tab!=="talk"||!k||!c.S[k])return;
+ const n=(st.conf[k]||[]).length;if(!n||$("lawbox"))return;
+ const all=LS.get("dg_law"),here=(all[c.id]||[]).includes(k),m=$("main"),box=document.createElement("div");
+ box.id="lawbox";box.className="found";
+ if(!here){
+  box.innerHTML=`<b>${c.S[k].n}: «ما رح أحكي ولا كلمة إلا بوجود محامي.»</b><p><button class="go" id="lawok">استدعي المحامي</button></p>`;
+  m.querySelectorAll("button,input,textarea").forEach(b=>{if(!b.textContent.includes("رجوع"))b.disabled=true});
+ }else box.innerHTML=`<div class="law">${LAWYER}<span><b>المحامي ${name(c,k)}</b>حاضر مع موكله: «${LINES[(n-1)%LINES.length]}»</span></div>`;
+ const first=m.querySelector("h2,h3,.found,button");first?first.before(box):m.prepend(box);
+ if(!here)$("lawok").onclick=()=>{const a=LS.get("dg_law");a[c.id]=[...(a[c.id]||[]),k];LS.set("dg_law",a);draw();$("lawbox")?.scrollIntoView({block:"center"})};
+ else m.querySelector("#lawbox").scrollIntoView&&0;
+};
+})();
+</script>
+<style>.gic{width:1.25em;height:1.25em;vertical-align:-.28em;margin-inline:.12em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:#e9c46a}
+button.g .gic,button.go .gic,#roombar .gic{color:inherit}.gic.red{color:#ff5a52;fill:#ff5a52}.gic.blue{color:#4d8dff;fill:#4d8dff}</style>
+<script>
+// رموز مرسومة بدل الإيموجي بشاشات اللعب الجماعي
+(()=>{
+const users='<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 2.7-6 6-6s6 2 6 6M16 5a3.5 3.5 0 010 6.5M18 14c2 .8 3 2.800 3 6"/>';
+const swords='<path d="M4 4l11 11M20 4L9 15M13 17l4-4M7 13l4 4M15 15l5 5M9 15l-5 5"/>';
+const P={"👥":users,"🤝":users,"⚔":swords,
+"📱":'<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>',
+"🌐":'<path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/>',
+"🎯":'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+"🏆":'<path d="M8 4h8v5a4 4 0 01-8 0zM8 6H4c0 3 1.500 5 4.500 5M16 6h4c0 3-1.500 5-4.500 5M12 13v4M8 20h8M10 17h4"/>',
+"⏱":'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',"⏳":'<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>',
+"🎤":'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
+"🔊":'<path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.500 6a8 8 0 010 12"/>',"🔈":'<path d="M4 9h4l5-4v14l-5-4H4z"/>',"🔇":'<path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/>',
+"🔎":'<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/>',"🛒":'<path d="M3 4h3l2 11h10l2-8H7M9 20h.1M17 20h.1"/>',
+"⚠":'<path d="M12 3l10 18H2zM12 10v5M12 18h.1"/>',"🎲":'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.1M15 15h.1M12 12h.1"/>',
+"📖":'<path d="M12 6c-2-2-6-2-9-1v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/>',"✕":'<path d="M6 6l12 12M18 6L6 18"/>',
+"🕵":'<path d="M3 10h18M6 10l2-6h8l2 6"/><circle cx="8" cy="16" r="3"/><circle cx="16" cy="16" r="3"/><path d="M11 16h2"/>',
+"🔴":'<circle class="red" cx="12" cy="12" r="7"/>',"🔵":'<circle class="blue" cx="12" cy="12" r="7"/>'};
+P["🎙"]=P["🎤"];
+const RE=new RegExp("("+Object.keys(P).join("|")+")(?:\\u200D[♀♂])?\\uFE0F?","u");
+const icon=e=>{const t=document.createElement("span");t.innerHTML=`<svg class="gic${e==="🔴"?" red":e==="🔵"?" blue":""}" viewBox="0 0 24 24" aria-hidden="true">${P[e]}</svg>`;return t.firstChild};
+function fix(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),all=[];while(w.nextNode())all.push(w.currentNode);
+ all.forEach(node=>{if(node.parentElement.closest("option,textarea,script,style"))return;let t=node,m;while(t&&(m=RE.exec(t.data))){const rest=t.splitText(m.index);rest.data=rest.data.slice(m[0].length);rest.before(icon(m[1]));t=rest}})}
+const AREAS="#mp,#mpbtn,#mphelp,#roomov,#roombar,#vbar";
+const run=()=>document.querySelectorAll(AREAS).forEach(fix);
+new MutationObserver(run).observe(document.body,{childList:true,subtree:true,characterData:true});run();
+})();
+</script>
 </body>
 </html>
