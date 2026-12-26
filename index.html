@@ -1259,7 +1259,7 @@ const T=[['القضايا','أكثر من ألف ملف',I('<path d="M3 6h6l2 2h
 ['السلاسل','قصص على حلقات',I('<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11M9 8h6"/>')],
 ['ملفّي','رتبتك وأوسمتك',I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>')]];
 const sc=(t,l)=>`<h2 style="margin-top:18px">${t}</h2><ul style="padding-inline-start:20px">${l.map(x=>`<li>${x}</li>`).join('')}</ul>`;
-const extra=`<div style="margin-top:18px">${window.ROOM_RULES}</div>`+sc('الشاشة الرئيسية',['زر البدء فوق، وبعده قضية اليوم وأقسام اللعبة.','الخريطة (والخريطة بتكمل على 75 قضية) والملف الناقص (قطعة كل 3 قضايا بثلاث نجوم) وصندوق الأدلة (كل 5 قضايا، وفيه 25 عملة ولقب). بتلاقيهم لما تفتح «مدينتك وجوائزك» بالشاشة الرئيسية.','المطلوب رقم واحد: «الظل الأحمر». كل 3 قضايا بتحلها بثلاث نجوم بتكشف قطعة من ملفه، ولما يكتمل بتوصلك منه رسالة.'])+
+const extra=`<div id="rrh" style="margin-top:18px"></div>`+sc('الشاشة الرئيسية',['زر البدء فوق، وبعده قضية اليوم وأقسام اللعبة.','الخريطة (والخريطة بتكمل على 75 قضية) والملف الناقص (قطعة كل 3 قضايا بثلاث نجوم) وصندوق الأدلة (كل 5 قضايا، وفيه 25 عملة ولقب). بتلاقيهم لما تفتح «مدينتك وجوائزك» بالشاشة الرئيسية.','المطلوب رقم واحد: «الظل الأحمر». كل 3 قضايا بتحلها بثلاث نجوم بتكشف قطعة من ملفه، ولما يكتمل بتوصلك منه رسالة.'])+
 sc('قضية تفاعلية: آخر ليلة',['زرها بالشاشة الرئيسية وبقائمة القضايا.','الكشاف: حرّك إصبعك بالعتمة واضغط على الأشياء الثلاثة.','موبايل الضحية: استنتج الرمز واقرأ الرسائل والصور.','الورقة الممزقة: بدّل القطع لحد ما تصير الجملة صح.','كاميرا المراقبة: وقّف التسجيل لما الشخص يبين بالنص.','المكالمة: اختار ردك وانتبه لزلّة اللسان، وبعدها اتهم الفاعل.']);
 const prev=draw;draw=function(){
 prev.apply(this,arguments);
@@ -2145,6 +2145,34 @@ function fix(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),
 const AREAS="#mp,#mpbtn,#mphelp,#roomov,#roombar,#vbar";
 const run=()=>document.querySelectorAll(AREAS).forEach(fix);
 new MutationObserver(run).observe(document.body,{childList:true,subtree:true,characterData:true});run();
+})();
+</script>
+<script>
+// التعليمات: تفتح من أولها، وفيها المحامي والشرطة
+(()=>{
+let last="";
+const prev=draw;
+draw=function(){prev.apply(this,arguments);
+ const entering=st.tab==="help"&&last!=="help";last=st.tab;
+ if(st.tab!=="help")return;
+ const m=$("main");
+ if($("rrh")&&!$("rrh").innerHTML)$("rrh").innerHTML=window.ROOM_RULES||"";
+ if(!$("morehelp")){const d=document.createElement("div");d.id="morehelp";
+  const sec=(t,a)=>`<h2 style="margin-top:18px">${t}</h2><ul style="padding-inline-start:20px">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  d.innerHTML=sec("اسمك وبروفايلك",["أول مرة بتدخل بتكتب اسمك.","اضغط على اسمك فوق لتشوف رتبتك ونجومك والقضايا اللي حليتها ووين وقفت، ومنه بتغيّر اسمك وصورتك.","زر «الرئيسية» فوق بيرجّعك من أي مكان، وتقدمك بالقضية بيضل محفوظ."])+
+  sec("الصور والأجواء",["المشتبهين والضحية والضابط إلهم صور ملف تحقيق.","أضواء الشرطة والصفارة شغّالين بالخلفية. الصفارة بتبلّش بعد أول كبسة، وزر السماعة بيكتمها.","بتقدر تطفي الأضواء أو الصفارة لحالها من البروفايل."])+
+  sec("نزّلها على موبايلك",["آيفون: افتح اللعبة بـ Safari، اضغط مشاركة، بعدين «إضافة إلى الشاشة الرئيسية».","أندرويد: افتحها بـ Chrome، ومن القائمة اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».","الروم الأونلاين لازم له نت عند كل اللاعبين."]);
+  const back=$("hb2");back?back.before(d):m.appendChild(d)}
+ if(!$("lawhelp")){const d=document.createElement("div");d.id="lawhelp";
+  d.innerHTML=`<h2 style="margin-top:18px">المحامي والشرطة</h2><ul style="padding-inline-start:20px">
+<li><b>المحامي:</b> استجوب المشتبه وواجهه بدليل. أول ما تضغط عليه بدليل بيطلب محامي وبتوقف أسئلته. اضغط «استدعي المحامي» وكمّل الاستجواب بوجوده. أي مشتبه ممكن يطلبه، بريء أو مذنب.</li>
+<li><b>الضابط:</b> بيسلمك ملف القضية بأولها، وبيعلّق على شغلك بآخرها.</li>
+<li><b>مذكرة التفتيش:</b> من صفحة المشتبه بالاستجواب. إلك مذكرة وحدة بكل قضية، ولازم يكون معك دليل إله علاقة فيه. بالقضايا المحدودة بتكلّفك إجراءين.</li>
+<li><b>القبض:</b> إذا اتهمت الفاعل الصح بتقبض عليه الشرطة، وإذا غلطت بيضل هربان.</li></ul>`;
+  const after=[...m.querySelectorAll("h2")].find(h=>h.textContent.includes("خطوات اللعب"))?.nextElementSibling;
+  after?after.after(d):m.appendChild(d)}
+ if(entering){const top=()=>window.scrollTo({top:0,behavior:"instant"});top();requestAnimationFrame(top);setTimeout(top,120)}
+};
 })();
 </script>
 </body>
