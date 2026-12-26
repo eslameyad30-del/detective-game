@@ -2420,12 +2420,12 @@ const sel=[];const need=k==='seq'?b.length:e,why=k==='seq'?e:f,right=k==='seq'?b
 const list=mix(b).map(x=>[x,btn(x,()=>{const i=sel.indexOf(x);if(i>=0)sel.splice(i,1);else if(sel.length<need)sel.push(x);list.forEach(([y,z])=>{const j=sel.indexOf(y);z.setAttribute('aria-pressed',j>=0);z.textContent=(k==='seq'&&j>=0?j+1+'. ':'')+y})})]);
 btn('اعتماد',()=>{if(sel.length<need)return;if(right.every((x,i)=>k==='seq'?sel[i]===x:sel.includes(x)))next();else miss(why)},'g')}
 function open(){el=document.createElement('div');el.id='ry';document.body.appendChild(el);S=get('dg_ry2')||{d:0,n:0,c:3};
-page('ملف جون رايدر',`<div class="b">قضية فيدرالية من خمسة أيام، يُستدعى إليها المحقق الأردني إسلام. معاينة ومذكرات واستجواب ومحكمة.<br>يتوقف التحقيق بعد كل يوم، ويُستأنف في اليوم التالي.</div>`);
+page('ملف جون رايدر',`<div class="b">قضية فيدرالية من 12 يوم، يُستدعى إليها المحقق الأردني إسلام. معاينة ومذكرات واستجواب ومحكمة.<br>يتوقف التحقيق بعد كل يوم، ويُستأنف في اليوم التالي.</div>`);
 if(can())btn(S.d||S.n?'استئناف التحقيق':'فتح الملف',show,'g');else say(`<b>الملف مقفل.</b> يُفتح برتبة أسطورة التحقيق (${NEED} نجمة). رصيدك ${stars()}.`)}
 const prev=draw;draw=function(){prev.apply(this,arguments);const mn=document.querySelector('main');
-if(st.tab==='help'&&!document.getElementById('ryhelp')){const x=document.createElement('div');x.id='ryhelp';x.innerHTML='<h2 style="margin-top:18px">ملف جون رايدر</h2><ul style="padding-inline-start:20px"><li>قضية من خمسة أيام، تُفتح برتبة أسطورة التحقيق (300 نجمة).</li><li>بعد كل يوم يتوقف التحقيق، وتكمل في اليوم التالي.</li><li>لكل يوم 3 درجات مصداقية. إذا خلصت يعاد اليوم من أوله.</li><li>الحل من ربط المستندات ببعضها، فاقرأها بدقة.</li></ul>';mn.insertBefore(x,mn.querySelector('button'))}
+if(st.tab==='help'&&!document.getElementById('ryhelp')){const x=document.createElement('div');x.id='ryhelp';x.innerHTML='<h2 style="margin-top:18px">ملف جون رايدر</h2><ul style="padding-inline-start:20px"><li>قضية من 12 يوم، تُفتح برتبة أسطورة التحقيق (300 نجمة).</li><li>بعد كل يوم يتوقف التحقيق، وتكمل في اليوم التالي.</li><li>لكل يوم 3 درجات مصداقية. إذا خلصت يعاد اليوم من أوله.</li><li>الحل من ربط المستندات ببعضها، فاقرأها بدقة.</li></ul>';mn.insertBefore(x,mn.querySelector('button'))}
 if((st.tab==='home'||st.tab==='menu')&&!document.getElementById('rybtn')){const b=document.createElement('button');b.id='rybtn';b.type='button';b.textContent='ملف FBI: جون رايدر'+(can()?'':' (مقفل)');b.onclick=open;const a=document.getElementById('mpbtn');a?a.before(b):mn.prepend(b)}
-if(can()&&!window.RY_TEST&&st.tab==='home'&&!get('dg_ry_seen')){put('dg_ry_seen',1);const t=document.createElement('button');t.textContent='وصلت رتبة أسطورة التحقيق: فُتح ملف جون رايدر.';t.style.cssText='position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:9998;padding:14px;border-radius:12px;border:1px solid #ff6b5e;background:#2a0708;color:#fff;font:inherit';t.onclick=()=>{t.remove();open()};document.body.appendChild(t)}};
+if(false&&st.tab==='home'&&!get('dg_ry_seen')){put('dg_ry_seen',1);const t=document.createElement('button');t.textContent='وصلت رتبة أسطورة التحقيق: فُتح ملف جون رايدر.';t.style.cssText='position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:9998;padding:14px;border-radius:12px;border:1px solid #ff6b5e;background:#2a0708;color:#fff;font:inherit';t.onclick=()=>{t.remove();open()};document.body.appendChild(t)}};
 window.RY_DAYS=DAYS;draw();
 })();
 </script>
@@ -2546,6 +2546,61 @@ function ring(){const h=[...document.querySelectorAll('main h2,#lab h2')].find(x
 new MutationObserver(()=>queueMicrotask(()=>{faces();ring()})).observe(document.body,{childList:true,subtree:true});
 const prev=draw;draw=function(){prev.apply(this,arguments);const u=document.querySelector('#ryhelp ul');if(u&&!u.dataset.pt){u.dataset.pt=1;u.insertAdjacentHTML('beforeend','<li><b>صور الشخصيات:</b> بتظهر صورة كل شخص لما ينذكر بالملف.</li><li><b>القضايا الكبرى والتفاعلية:</b> لما تحلها بيرن تلفونك بمكالمة من الـFBI.</li>')}};draw();
 })();
+</script>
+<script>
+(function(){const D=window.RY_DAYS;if(!D||D.length!==8)return;
+const c=(t,x)=>['call',t,x],d=(t,x)=>['doc',t,x],p=(t,q,o,w)=>['pick',t,q,o,w||'راجع الأوراق بتقليبها.'],m=(t,q,o,n,w)=>['multi',t,q,o,n,w||'واحد من اختيارك ما بيصمد.'],s=(t,q,o)=>['seq',t,q,o,'التسلسل مش راكب.'],k=(t,q,a,w)=>['code',t,q,a,w];
+const pic=(cap,g)=>`<figure style="margin:8px 0;background:#fff;padding:8px 8px 4px;box-shadow:0 4px 14px #0006;transform:rotate(-1deg)"><svg viewBox="0 0 300 170" style="width:100%;background:#2b2620;direction:ltr">${g}</svg><figcaption style="color:#222;font-size:13px">${cap}</figcaption></figure>`;
+const T=(x,y,t,z=14)=>`<text x="${x}" y="${y}" fill="#eee3c8" font-size="${z}" font-family="monospace">${t}</text>`;
+const tb=r=>'<table style="width:100%;border-collapse:collapse">'+r.map(a=>'<tr>'+a.map(v=>`<td style="border:1px solid #8a7a55;padding:4px">${v}</td>`).join('')+'</tr>').join('')+'</table>';
+D.push(['الملف الثالث، اليوم الأول: الرماد',[
+c('أرشيف الإطفاء، 04:05','«إسلام، صندوق حريق ماديسون انفتح قبلنا بساعة. صوّرت اللي بقي.»'),
+d('تقرير الحريق 2009','المحقق: <b>فرانك دويل</b>. «وصلتُ 2345h بعد البلاغ. بدأ الحريق 2340h بتماس كهربائي».'),
+d('صورة من الموقع',pic('دليل 1: ساعة الحائط المنصهرة','<circle cx="150" cy="85" r="66" fill="#d8cdb0" stroke="#111" stroke-width="7"/><path d="M150 85L109 70M150 85L207 92" stroke="#111" stroke-width="6"/><path d="M95 130q30-25 55 12t62-14" fill="#1a120c" opacity=".8"/>')+'العقارب واقفة على 23:14.'),
+d('شركة الكهرباء','فصل التيار عن المبنى لعدم الدفع: 17 حزيران، 22:50.'),
+d('سجل مركز الطوارئ',tb([['23:20','بطاقة دويل تُمسح عند بوابة الشارع'],['23:31','أول بلاغ من جارة'],['23:38','وصول أول سيارة إطفاء']])),
+m('هدم التقرير','أي دليلين ينفيان سبب الحريق ووقته؟',['قطع الكهرباء 22:50','الساعة على 23:14','وصول الإطفاء 23:38','توقيع دويل'],2),
+p('أول تناقض','شو الكذبة اللي بتخص دويل نفسه؟',['قال وصل بعد البلاغ وبطاقته قبله','قال الحريق بالليل','وقّع التقرير باسمه','كتب الوقت بصيغة h'])]],
+['الملف الثالث، اليوم الثاني: المال',[
+d('دفتر هيل','دفعات لـ«المشعل»: 3/6: ‏3000، 18/6: ‏5000، 2/7: ‏2000.'),
+d('كشوف ثلاثة حسابات',tb([['الحساب','إيداعات'],['كوستا','3/6: 3000، 18/6: 4500، 2/7: 2500'],['وارد','4/6: 3000، 19/6: 5000، 3/7: 2000'],['ليندا مور','3/6: 3000، 18/6: 5000، 2/7: 2000']])),
+p('تتبع المال','أي حساب يطابق الدفتر بالمبلغ واليوم؟',['ليندا مور','كوستا','وارد']),
+d('سجل الزواج','ليندا مور: زوجة فرانك دويل، تحتفظ باسمها.'),
+d('إفادة دويل الأولى','«مال ليندا من بيع سيارتي القديمة في حزيران 2009».'),
+d('دائرة المركبات','سيارة دويل بيعت في آذار 2011.'),
+k('خزنة دويل','ورقة على بابها: «مجموع ما قبضت، على أربعة».','2500','اجمع الدفعات الثلاث ثم اقسم.'),
+d('داخل الخزنة',pic('دليل 2: مخطط المبنى بخط اليد','<path d="M30 20h240v130H30zM120 20v130M120 85h150" fill="none" stroke="#eee3c8" stroke-width="3"/>'+T(45,90,'STAIRS')+T(160,55,'ARCHIVE')+T(160,125,'EXIT')+'<path d="M172 34l26 30m0-30l-26 30" stroke="#ff4b52" stroke-width="5"/>')),
+p('المخطط','علامة X على أي مكان؟ وليش بتهم؟',['الأرشيف، مكان الدفاتر اللي شافتها إيميلي','الدرج، لمنع الإطفاء','المخرج، لأنه مقفل'])]],
+['الملف الثالث، اليوم الثالث: خط اليد',[
+c('رقم محجوب','«دويل عنده شريك بيقول إنه كان معه. لا تصدق الورق قبل ما تقارنه.»'),
+d('رسالة التهديد',pic('دليل 3: وصلت إيميلي قبل الحريق بيوم',T(20,55,'STOP READING THE BOOKS.',16)+T(20,100,'TOMORROW 2300h.',20)+T(200,145,'- M'))),
+d('عينات كتابة',tb([['كوستا','«بمرّ عليك 11 بالليل»'],['وارد','«الجلسة 11:00 PM»'],['دويل','«المناوبة 2300h»'],['نيلا','«أشوفك الساعة إحدى عشرة»']])),
+p('المقارنة','مين بيكتب الوقت مثل الرسالة؟',['دويل','وارد','كوستا','نيلا']),
+d('بصمة على الظرف',pic('دليل 4: بصمة جزئية، إبهام أيسر',[1,2,3,4,5,6].map(i=>`<ellipse cx="150" cy="85" rx="${i*10}" ry="${i*13}" fill="none" stroke="#eee3c8" stroke-width="3" stroke-dasharray="${30+i*9} ${i*3}"/>`).join(''))+'المختبر: 12 نقطة تطابق مع دويل.'),
+d('إفادة نيل وارد','«كان دويل معي بالمحكمة من 22:00 لـ 01:00».'),
+d('أمن المحكمة','المبنى أُغلق 17 حزيران الساعة 19:00، ولم يُسجل دخول بعدها.'),
+p('الحجة','شو بنعمل بإفادة وارد؟',['نهدمها بسجل الإغلاق ونفحص علاقته بدويل','نعتمدها لأنه موظف محكمة','نتجاهلها بدون ما نرد']),
+m('طلب التوقيف','اختر 3 أدلة مادية مستقلة.',['بطاقة 23:20','تطابق الدفعات','البصمة على الظرف','مكالمة الرقم المحجوب','إحساس كول'],3)]],
+['الملف الثالث، اليوم الرابع: المواجهة',[
+d('غرفة التحقيق','دويل: «وصلت بعد البلاغ. الحريق تماس. ما بعرف هيل».'),
+p('المواجهة الأولى','«وصلت بعد البلاغ». بماذا تواجهه؟',['بطاقته 23:20','مخطط المبنى','كشف ليندا']),
+p('المواجهة الثانية','«الحريق تماس».',['التيار مفصول من 22:50','البصمة على الظرف','سجل المحكمة']),
+p('المواجهة الثالثة','«ما بعرف هيل».',['دفعات هيل تطابق حساب زوجته','الساعة المنصهرة','صيغة 2300h']),
+s('إعادة بناء الليلة','رتّب من الأقدم.',['رسالة التهديد','إغلاق المحكمة 19:00','فصل الكهرباء','توقف ساعة الحائط','مسح بطاقة دويل','أول بلاغ']),
+k('الملف المختوم','الرمز: الدقيقة اللي مات فيها الوقت، بأربع خانات.','2314','ساعة الحائط.'),
+c('من العنبر D','«برافو. أخذت مني الشي الوحيد اللي كان مخليني صابر. هلأ ما عاد عندي سبب أضل جوّا.»')]]);
+const h=()=>{const u=document.querySelector('#ryhelp ul');if(u&&!u.dataset.f3){u.dataset.f3=1;u.insertAdjacentHTML('beforeend','<li><b>الملف الثالث</b> (4 أيام، أصعب ملف): أوراق وصور وأدلة. القضية كلها 12 يوم.</li>')}};
+const pv=draw;draw=function(){pv.apply(this,arguments);h()};draw()})();
+</script>
+<script>
+(()=>{const RE=/^(الممنوعات|التاجر الكبير)/;
+const ids=()=>new Set([...(window.CONTRA||[]).map(c=>c.id),...getAll().filter(c=>/^(ممنوعات \d|التاجر الكبير)/.test(c.t)).map(c=>c.id)]);
+const open1=openCase;openCase=function(c){if(c&&(/^(ممنوعات \d|التاجر الكبير)/.test(c.t)||ids().has(c.id)))return;return open1.apply(this,arguments)};
+const soon=(el,name)=>{const b=document.createElement('button');b.type='button';b.disabled=true;b.dataset.soon=1;if(el.id)b.id=el.id;b.className=el.tagName==='BUTTON'?el.className:'';b.style.cssText='opacity:.6;width:100%;margin:6px 0;padding:14px;border-radius:14px;border:1px solid #d9b45f;background:#1d2440;color:#f3d58a;font:inherit;font-weight:800';b.textContent='🔒 '+name+' — قريباً';el.replaceWith(b)};
+const run=()=>{const bad=ids();
+document.querySelectorAll('main button:not([data-soon])').forEach(e=>{const t=e.textContent.trim();if(e.id==='rybtn')soon(e,'قضية رايدر');else if(bad.has(e.dataset.id||e.dataset.cid))e.remove();else if(RE.test(t)&&!e.classList.contains('item'))soon(e,t.match(RE)[1])});
+document.querySelectorAll('main details').forEach(d=>{const s=d.querySelector(':scope>summary'),m=s&&s.textContent.trim().match(RE);if(m)d.remove()})};
+new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run()})();
 </script>
 </body>
 </html>
