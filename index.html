@@ -979,8 +979,7 @@ const ic=p=>`<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke=
 const T=[["cases","القضايا",ic('<path d="M3 7h6l2 2h10v10H3z"/>')],["big","القضايا الكبرى",ic('<path d="M12 4v16M7 20h10M5 7h14M5 7l-3 6h6zM19 7l-3 6h6z"/>')],["series","السلاسل",ic('<path d="M4 5h11v14H4zM8 3h12v14"/>')],["me","ملفّي",ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>')]];
 function go(k){
  if(k==="me"){$("profb").click();return}
- st=fresh("menu");draw();if(k==="cases")return;
- [...$("main").querySelectorAll("details")].filter(d=>(k==="big"?/الكبرى/:/الملك|الساعاتي|الختّام/).test(d.firstElementChild.textContent)).forEach((d,i)=>{d.open=true;if(!i)d.scrollIntoView()})}
+ saveProg();window.menuMode=k;window.menuNew=true;st=fresh("menu");draw();scrollTo(0,0)}
 const d0=draw;draw=function(){
  d0();const m=$("main");
  if(st.tab==="menu"){ // سلسلة الختّام بتنتقل لهون
@@ -1477,15 +1476,19 @@ const prev=draw;draw=function(){
 prev.apply(this,arguments);
 const m=document.querySelector('main');
 if(st.tab==='help'&&!document.getElementById('mthelp')){const d=document.createElement('div');d.id='mthelp';d.innerHTML='<h2 style="margin-top:18px">صفحة القضايا</h2><ul style="padding-inline-start:20px"><li>«آخر ليلة» فوق، وتحتها أزرار: اختر قضيتك، الختّام، القضايا الكبرى، الملك الأسود، الساعاتي، وتقدّمك.</li><li>اضغط على أي زر لتشوف محتواه.</li></ul>';m.insertBefore(d,m.querySelector('button'));return}
-if(st.tab!=='menu'||document.getElementById('mt'))return;
+if(st.tab!=='menu'){if(st.tab==='home')window.menuMode=null;return}if(document.getElementById('mt'))return;
 const kids=[...m.children],i=kids.findIndex(e=>e.tagName==='H2'&&e.textContent.includes('اختر قضيتك'));if(i<0)return;
 const groups=[['اختر قضيتك',kids.slice(i)],...kids.slice(0,i).filter(e=>e.tagName==='DETAILS').map(d=>{const t=d.querySelector('summary').textContent.trim();d.open=true;return[t.includes('الساعاتي')?'الساعاتي':t.replace('سلسلة ',''),[d]]})];
+const mode=window.menuMode,isS=t=>/الختّام|الملك|الساعاتي/.test(t),isB=t=>t.includes('الكبرى');
+const hide=[];if(mode){const keep=groups.filter(([t])=>mode==='big'?isB(t):mode==='series'?isS(t):!isB(t)&&!isS(t));if(keep.length){groups.forEach(g=>{if(!keep.includes(g))hide.push(...g[1])});groups.length=0;groups.push(...keep)}}
+hide.forEach(e=>e.remove());if(window.menuNew){sel=0;window.menuNew=false}
 if(sel>=groups.length)sel=0;
 const bar=document.createElement('div');bar.id='mt';m.appendChild(bar);
 const panels=groups.map(([t,els])=>{const p=document.createElement('div');p.className='mp';els.forEach(e=>p.appendChild(e));m.appendChild(p);return p});
 const show=()=>{panels.forEach((p,k)=>p.hidden=k!==sel);[...bar.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===sel))};
 groups.forEach(([t],k)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{sel=k;show()};bar.appendChild(b)});
-const lab=document.getElementById('labbtn');if(lab)m.prepend(lab);
+const lab=document.getElementById('labbtn');if(lab){if(!mode||mode==='cases')m.prepend(lab);else lab.remove()}
+if(groups.length<2)bar.hidden=true;
 show();
 };
 draw();
@@ -1875,6 +1878,66 @@ css.textContent+=`#vbar button{font-size:13px!important;padding:0 8px!important}
 window.openRoom=show;
 draw();
 if(new URLSearchParams(location.search).get("room"))show();
+})();
+</script>
+<style>
+#fxm{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:10002;border-radius:50%;width:44px;height:44px;border:1px solid #d9b45f;background:#171c30;font-size:20px}
+.fxo{position:fixed;inset:0;z-index:10001;background:#05060bf2;color:#f4ead2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;direction:rtl}
+.fxo button{font:inherit;font-weight:800;border:0;border-radius:40px;padding:14px 28px;background:#2e7d46;color:#fff}.fxo button.no{background:#a3211f}
+.ring{font-size:80px;animation:rg .5s infinite}@keyframes rg{25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
+#fxt{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:10px;right:10px;z-index:10000;background:#222a44;color:#fff;border-radius:16px;padding:12px;direction:rtl;box-shadow:0 8px 24px #000a;animation:dn .4s}@keyframes dn{from{transform:translateY(-130%)}}
+#fxc{position:sticky;top:0;z-index:5;background:#a3211f;color:#fff;text-align:center;border-radius:8px;padding:4px;font-weight:800}
+#court{display:flex;justify-content:space-around;text-align:center;font-size:46px;margin:8px 0}#court small{display:block;font-size:13px}
+.talk{animation:tk .4s 6}@keyframes tk{50%{transform:translateY(-7px) scale(1.08)}}
+#gav{position:fixed;top:35%;left:42%;font-size:90px;z-index:10000;pointer-events:none;animation:gv .7s forwards}@keyframes gv{0%{transform:rotate(60deg)}40%{transform:rotate(-25deg)}100%{opacity:0;transform:rotate(-25deg)}}
+</style>
+<script>
+(()=>{
+let ac,rain,mute=localStorage.getItem("dg_mute")==="1";
+const ctx=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();return ac};
+function noise(sec,freq,vol,loop,type){if(mute)return;const a=ctx(),n=a.sampleRate*sec|0,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;s.loop=!!loop;f.type=type||"lowpass";f.frequency.value=freq;g.gain.value=vol;s.connect(f).connect(g).connect(a.destination);s.start();return s}
+function tone(f,t,d,vol,type,to){if(mute)return;const a=ctx(),o=a.createOscillator(),g=a.createGain(),w=a.currentTime+t;o.type=type||"sine";o.frequency.setValueAtTime(f,w);if(to)o.frequency.linearRampToValueAtTime(to,w+d);g.gain.setValueAtTime(vol,w);g.gain.exponentialRampToValueAtTime(.001,w+d);o.connect(g).connect(a.destination);o.start(w);o.stop(w+d)}
+const steps=()=>[0,1,2,3].forEach(i=>setTimeout(()=>noise(.09,300,.6),i*420)),door=()=>tone(180,0,1.1,.08,"sawtooth",520),ring=()=>{[0,.45].forEach(t=>{tone(880,t,.35,.15);tone(660,t,.35,.1)});navigator.vibrate?.([400,200,400])},knock=()=>{[0,.22].forEach(t=>tone(160,t,.18,.6,"triangle",60));navigator.vibrate?.(120)};
+const say=(t,p)=>{if(mute||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang="ar";u.pitch=p;u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)};
+const hush=()=>{rain?.stop();rain=null;window.speechSynthesis?.cancel()};
+const mb=document.createElement("button");mb.id="fxm";mb.setAttribute("aria-label","كتم الصوت");const paint=()=>mb.textContent=mute?"🔇":"🔊";paint();
+mb.onclick=()=>{mute=!mute;localStorage.setItem("dg_mute",mute?"1":"0");paint();if(mute)hush()};document.body.appendChild(mb);
+// المكالمة
+function call(line){const o=document.createElement("div");o.className="fxo";o.innerHTML=`<div class="ring">📞</div><h2>رقم مجهول</h2><p>مكالمة واردة...</p><div><button>رد</button> <button class="no">ارفض</button></div>`;document.body.appendChild(o);const iv=setInterval(ring,1800);ring();const [y,n]=o.querySelectorAll("button"),end=()=>{clearInterval(iv);navigator.vibrate?.(0);o.remove()};
+n.onclick=()=>{end();toast("رقم مجهول: ما بدك ترد؟ رح تندم.")};
+y.onclick=()=>{clearInterval(iv);o.innerHTML=`<div style="font-size:60px">🕶️</div><p>«${line}»</p><button class="no">سكّر الخط</button>`;say(line,.4);o.querySelector("button").onclick=()=>{speechSynthesis?.cancel();end()}}}
+function toast(t){document.getElementById("fxt")?.remove();const d=document.createElement("div");d.id="fxt";d.setAttribute("role","status");d.innerHTML="💬 "+t;document.body.appendChild(d);tone(1200,0,.12,.1);tone(1600,.13,.15,.1);navigator.vibrate?.(150);setTimeout(()=>d.remove(),5000)}
+// آخر ليلة
+const MSG=["وقّف تدوّر... ما إلك مصلحة.","أنا شايفك.","الموبايل مش رح يفيدك.","بعض الأوراق الأحسن تضل ممزقة.","الكاميرا ما بتحكي كل إشي."];
+let title="",end=0,warned=false,onTilt=null,n=0;
+function tilt(){const go=()=>{onTilt=e=>{const r=document.getElementById("lroom");if(!r||e.gamma==null)return;const b=r.getBoundingClientRect(),c=v=>Math.max(0,Math.min(1,v));r.dispatchEvent(new PointerEvent("pointermove",{clientX:b.left+c((e.gamma+30)/60)*b.width,clientY:b.top+c((e.beta-15)/60)*b.height}))};addEventListener("deviceorientation",onTilt)};
+const D=window.DeviceOrientationEvent;if(D?.requestPermission)D.requestPermission().then(r=>r==="granted"&&go()).catch(()=>{});else go()}
+const untilt=()=>{if(onTilt)removeEventListener("deviceorientation",onTilt);onTilt=null};
+function lab(){const el=document.getElementById("lab");if(!el){if(title){title="";end=0;hush();untilt();document.getElementById("fxt")?.remove()}return}
+const h=el.querySelector("h2")?.textContent||"";if(h===title)return;const first=!title;title=h;
+if(!rain)rain=noise(2,900,.07,true);
+if(first)call("سمعت إنك عم تحقق بقضية محل الساعات. ارجع على بيتك أحسنلك.");
+else{h.includes("مكالمة")?ring():(steps(),setTimeout(door,1700));if(Math.random()<.7)setTimeout(()=>title&&toast("رقم مجهول: "+MSG[n++%MSG.length]),4000)}
+untilt();if(h.includes("المحل معتم")){const b=document.createElement("button");b.textContent="📱 حرّك الكشاف بإمالة الموبايل";b.onclick=()=>{tilt();b.textContent="ميّل الموبايل ودوّر"};el.firstElementChild.appendChild(b)}
+if(h.includes("انحلت")){end=0;hush()}else if(!end&&!h.includes("آخر ليلة")){end=Date.now()+180000;warned=false}}
+setInterval(()=>{const el=document.getElementById("lab");if(!el||!end)return;let c=document.getElementById("fxc");if(!c){c=document.createElement("div");c.id="fxc";el.prepend(c)}const s=Math.max(0,Math.ceil((end-Date.now())/1000));c.textContent=s?`✈️ المشتبه بيسافر بعد ${s/60|0}:${String(s%60).padStart(2,"0")}`:"✈️ المشتبه وصل المطار! لسا بتقدر تلحقه";if(!s&&!warned){warned=true;toast("مساعدك: المشتبه وصل المطار! استعجل.")}},500);
+new MutationObserver(lab).observe(document.body,{childList:true,subtree:true});
+// المحكمة
+let last=null;
+function court(){const m=$("main"),h=[...m.querySelectorAll("h2")].find(x=>x.textContent==="المحكمة"),verdict=m.querySelector("h2")?.textContent.startsWith("الحكم");
+if(verdict&&last){last=null;gavel();say(m.querySelector("h2").textContent,.6);return}
+if(!h){last=null;return}const q=m.querySelector(".say q")?.textContent||"",x=+(/الأخطاء: (\d)/.exec(m.textContent)||[0,0])[1],trust=Math.round((3-x)/3*100),wrong=last&&x>last.x,right=last&&!wrong&&q!==last.q;
+const d=document.createElement("div");d.innerHTML=`<div id="court"><span>👨‍⚖️<small>القاضي</small></span><span class="talk">👨‍💼<small>محامي الدفاع</small></span></div><div>ثقة القاضي فيك: ${trust}%<meter min="0" max="100" low="40" high="70" optimum="100" value="${trust}" style="width:100%;height:18px"></meter></div>`;h.after(d);
+if(!last||q!==last.q||wrong){if(last){gavel();if(wrong)d.querySelector("span").classList.add("talk")}setTimeout(()=>say(wrong?"اعتراضك ما بيثبت إشي.":q,wrong?.6:1.3),last?700:0)}
+last={q,x}}
+function gavel(){const g=document.createElement("div");g.id="gav";g.textContent="🔨";document.body.appendChild(g);knock();setTimeout(()=>g.remove(),800)}
+// ملف الختّام
+const CLUE={seal1:"رسالة موقعة بحرف «خ» وصلت لمازن، وختم أحمر انحط بعد الوفاة.",seal2:"الختم بالمرسم مقلّد: سليم مش هو الختّام.",seal3:"الختّام هو أبو فارس، واسمه الحقيقي خليل."};
+const PREV={seal2:"نبيل انقتل، وطلع القاتل مساعده مازن. بس مين «خ» اللي بعتله الرسالة؟",seal3:"سليم أسكت وائل وقلّد الختم. يعني الختّام الحقيقي لسا حر."};
+const prev=draw;draw=function(){prev.apply(this,arguments);const m=$("main");
+if(st.tab==="big"){court();return}last=null;
+if(st.tab==="menu"&&!$("sfile")){const at=m.querySelector('[data-id="seal1"]')||[...m.querySelectorAll("button.item")].find(b=>b.textContent.includes("الختّام 1"));if(at){const dn=LS.get("dg_done_v2"),ids=Object.keys(CLUE),k=ids.filter(i=>dn[i]).length,d=document.createElement("div");d.id="sfile";d.className="found";d.innerHTML=`<b>🔴 ملف الختّام: ${k} من 3</b>`+ids.map((i,j)=>`<div>${dn[i]?"• "+CLUE[i]:"🔒 دليل القضية "+(j+1)}</div>`).join("");at.before(d)}}
+else if(st.tab==="case"&&st.cs&&PREV[st.cs.id]&&!$("prevep")){const d=document.createElement("div");d.id="prevep";d.className="found";d.innerHTML="<b>📺 بالحلقة السابقة</b>"+PREV[st.cs.id];m.prepend(d)}};
 })();
 </script>
 </body>
