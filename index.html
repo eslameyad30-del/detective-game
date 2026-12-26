@@ -954,7 +954,7 @@ function view(){
   if(ks.every(k=>s.f.includes(k))&&qs.every(x=>s.a.includes(x[0])))h+=`<h2>${s.p===1?"مين بتقبض عليه؟":"مين القاتل الحقيقي؟"}</h2>`+b.names.map((n,i)=>btn("c:"+i,n)).join("")}
  else if(s.p===2)h=`<h2>تم القبض على ${b.names[b.first]}</h2><p>${b.mid}</p>`+btn("n","كمّل للبارت 2");
  else if(s.p===4){h=`<h2>المحكمة</h2><p>${b.def} بالقفص. رد على كل اعتراض بالدليل الصح. الأخطاء: ${s.x} من 3.</p><div class="say"><q>${CT[s.i][0]}</q></div>`+Object.keys(P2.ev).map(k=>btn("e:"+k,P2.ev[k][0])).join("")}
- else h=`<h2>${s.p===5?"الحكم: مذنب ⚖️":"الحكم: براءة لنقص الأدلة"}</h2><p>${s.p===5?b.win+" (50 🪙 لأول فوز)":"المتهم طلع من القاعة حر. ارجع رتّب أدلتك."}</p>`+btn("r",s.p===5?"العب من الأول":"أعد المحاكمة");
+ else h=`<h2>${s.p===5?"الحكم: مذنب":"الحكم: براءة لنقص الأدلة"}</h2><p>${s.p===5?b.win+" (50 🪙 لأول فوز)":"المتهم طلع من القاعة حر. ارجع رتّب أدلتك."}</p>`+btn("r",s.p===5?"العب من الأول":"أعد المحاكمة");
  m.innerHTML=h;
  m.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const[t,v]=b.dataset.a.split(":");
   if(t==="f")s.f.push(v);if(t==="q")s.a.push(v);if(t==="n")s.p=3;
@@ -964,7 +964,7 @@ function view(){
   put(s)})}
 const d0=draw;draw=function(){
  if(st.tab==="big"){$("homeb").style.visibility="visible";view();return}
- d0();if(st.tab!=="menu")return;const d=document.createElement("div");d.innerHTML=`<h2>⚖️ القضايا الكبرى</h2>`+BIG.map((x,i)=>`<button class="item" data-big="${i}"><b>${x.t}</b></button>`).join("");$("main").prepend(d);d.querySelectorAll("[data-big]").forEach(x=>x.onclick=()=>{B=+x.dataset.big;st=fresh("big");draw()})};
+ d0();if(st.tab!=="menu")return;const d=document.createElement("div");d.innerHTML=`<h2>القضايا الكبرى</h2>`+BIG.map((x,i)=>`<button class="item" data-big="${i}"><b>${x.t}</b></button>`).join("");$("main").prepend(d);d.querySelectorAll("[data-big]").forEach(x=>x.onclick=()=>{B=+x.dataset.big;st=fresh("big");draw()})};
 })();
 // ترتيب الصفحات + أسلحة جرائم القتل
 (()=>{
@@ -1075,7 +1075,7 @@ const d0=draw;draw=function(){
  if(st.tab==="talk")m.querySelectorAll("[data-w]").forEach(b=>{if((st.conf[b.dataset.w]||[]).length){b.classList.add("nervous");b.insertAdjacentHTML("beforeend"," <small>(متوتر)</small>")}});
  if(st.tab!=="home"||!$("gs"))return;
  const open=Math.min(12,1+Math.floor(n*11/75)),pf=Object.values(LS.get("dg_done_v2")).filter(x=>x&&x.r>=3).length,pc=Math.min(25,Math.floor(pf/3)),got=LS.get("dg_box").n||0,ready=Math.floor(n/5)-got,d=document.createElement("div");
- d.innerHTML=`<h2>🗺️ خريطة المدينة</h2><div class="map">`+AREAS.map((a,i)=>`<div class="${i<open?"on":""}">${i<open?a:"🔒"}</div>`).join("")+`</div><p class="meta">${open<12?`حي جديد بعد ${Math.ceil(open*75/11)-n} قضايا`:"فتحت المدينة كلها"}</p><h2>🧩 الملف الناقص</h2>${face(pc)}<p class="meta">${pc<25?`القطعة بدها 3 قضايا بثلاث نجوم: ${pc} من 25 (باقي ${3-pf%3} للقطعة الجاي)<br>🩸 ${["في حدا ورا كل هالقضايا...","ما بيترك بصمة، بس بيترك أثر أحمر.","كان محقق شاطر... مثلك.","بيعرف كيف بتفكر."][Math.min(3,Math.floor(pc/7))]}`:"<b>المطلوب رقم واحد: الظل الأحمر 🩸</b><br>وصلتك منه رسالة: «جمعت الملف كله؟ برافو يا محقق. كنت محقق مثلك، لحد ما تعلمت كيف تنعمل الجريمة. القضايا اللي حليتها كانت بس البداية.»"}</p><h2>🎁 صندوق الأدلة</h2>`+(ready>0?`<button class="go">افتح الصندوق</button>`:`<p class="meta">الصندوق الجاي بعد ${5-n%5} قضايا</p>`)+(got?`<p class="meta">لقبك: ${["صاحب العدسة","أبو الدفتر","قنّاص الأدلة","ظل المدينة"][Math.min(3,got-1)]}</p>`:"");
+ d.innerHTML=`<h2>🗺️ خريطة المدينة</h2><div class="map">`+AREAS.map((a,i)=>`<div class="${i<open?"on":""}">${i<open?a:"🔒"}</div>`).join("")+`</div><p class="meta">${open<12?`حي جديد بعد ${Math.ceil(open*75/11)-n} قضايا`:"فتحت المدينة كلها"}</p><h2>🧩 الملف الناقص</h2>${face(pc)}<p class="meta">${pc<25?`القطعة بدها 3 قضايا بثلاث نجوم: ${pc} من 25 (باقي ${3-pf%3} للقطعة الجاي)<br>${["في حدا ورا كل هالقضايا...","ما بيترك بصمة، بس بيترك أثر أحمر.","كان محقق شاطر... مثلك.","بيعرف كيف بتفكر."][Math.min(3,Math.floor(pc/7))]}`:"<b>المطلوب رقم واحد: الظل الأحمر</b><br>وصلتك منه رسالة: «جمعت الملف كله؟ برافو يا محقق. كنت محقق مثلك، لحد ما تعلمت كيف تنعمل الجريمة. القضايا اللي حليتها كانت بس البداية.»"}</p><h2>🎁 صندوق الأدلة</h2>`+(ready>0?`<button class="go">افتح الصندوق</button>`:`<p class="meta">الصندوق الجاي بعد ${5-n%5} قضايا</p>`)+(got?`<p class="meta">لقبك: ${["صاحب العدسة","أبو الدفتر","قنّاص الأدلة","ظل المدينة"][Math.min(3,got-1)]}</p>`:"");
  const b=d.querySelector("button");if(b)b.onclick=()=>{const w=LS.get("dg_wallet");w.c=(w.c||0)+25;LS.set("dg_wallet",w);LS.set("dg_box",{n:got+1});alert("لقيت 25 عملة ولقب جديد!");draw()};
  m.insertBefore(d,$("gh"))};
 const r0=result;result=function(){const c=C(),k=[].concat(c.kill),ok=st.sel.length===k.length&&k.every(x=>st.sel.includes(x));r0();
@@ -1144,7 +1144,7 @@ const next=()=>{S.step++;save();show()};
 const go=(msg)=>{const d=document.createElement('div');d.className='box';d.innerHTML=msg+'<br><button id="ln">تابع ←</button>';el.firstChild.appendChild(d);$('ln').onclick=next;d.scrollIntoView({block:'end'})};
 const steps=[
 ()=>{page('آخر ليلة','<div class="box">مروان، صاحب محل ساعات، انلقى فاقد الوعي بمحله الساعة 10 بالليل، والخزنة فاضية.<br>المشتبهين: <b>هاني</b> (شريكه)، <b>دانا</b> (الموظفة)، <b>سليم</b> (جاره).<br>ما تصدق حدا. دوّر بإيدك.</div><button id="s">ابدأ</button>');$('s').onclick=next},
-()=>{page('🔦 المحل معتم','<p>حرّك إصبعك لتضوّي، واضغط على اللي بتلاقيه. المطلوب 3 أشياء.</p><div id="lroom"><button data-i="📱 تلفون مروان، مقفول برمز." style="left:12%;top:70%">📱</button><button data-i="🎂 كرت مكتوب عليه: «كل عام وإنتِ بخير يا سلمى، 14/7». ووراه بخط مروان: رمزي يوم ميلادك وبعده الشهر." style="left:72%;top:18%">🎂</button><button data-i="📄 قطع ورقة ممزقة تحت الطاولة." style="left:55%;top:80%">📄</button><span style="position:absolute;left:30%;top:25%;font-size:60px">🕰️</span><span style="position:absolute;left:65%;top:55%;font-size:60px">🪑</span><div id="ldark"></div></div><div id="lf"></div>');
+()=>{page('المحل معتم','<p>حرّك إصبعك لتضوّي، واضغط على اللي بتلاقيه. المطلوب 3 أشياء.</p><div id="lroom"><button data-i="📱 تلفون مروان، مقفول برمز." style="left:12%;top:70%">📱</button><button data-i="🎂 كرت مكتوب عليه: «كل عام وإنتِ بخير يا سلمى، 14/7». ووراه بخط مروان: رمزي يوم ميلادك وبعده الشهر." style="left:72%;top:18%">🎂</button><button data-i="📄 قطع ورقة ممزقة تحت الطاولة." style="left:55%;top:80%">📄</button><span style="position:absolute;left:30%;top:25%;font-size:60px">🕰️</span><span style="position:absolute;left:65%;top:55%;font-size:60px">🪑</span><div id="ldark"></div></div><div id="lf"></div>');
 const r=$('lroom'),m=e=>{const b=r.getBoundingClientRect();r.style.setProperty('--x',e.clientX-b.left+'px');r.style.setProperty('--y',e.clientY-b.top+'px')};r.onpointermove=r.onpointerdown=m;let n=0;
 r.querySelectorAll('button').forEach(b=>b.onclick=()=>{$('lf').insertAdjacentHTML('beforeend',`<div class="box">${b.dataset.i}</div>`);b.remove();if(++n===3)go('جمعت كل الأشياء.')})},
 ()=>{let c='';page('📱 موبايل الضحية',`<div class="box">التلفون طالب رمز من 4 أرقام. تذكّر الكرت.</div><h2 id="lc">○○○○</h2><div style="direction:ltr;max-width:240px;margin:auto">${[1,2,3,4,5,6,7,8,9,0].map(x=>`<button style="width:60px" data-k="${x}">${x}</button>`).join('')}</div><p id="lm"></p>`);
@@ -1158,12 +1158,12 @@ let t=0;const man=$('lman'),cam=$('lcam');timer=setInterval(()=>{t=(t+1)%100;man
 $('lz').onclick=()=>{const a=man.getBoundingClientRect(),b=cam.getBoundingClientRect();if(Math.abs(a.left+a.width/2-b.left-b.width/2)>55){$('lm').textContent='ما مسكته بنص الشاشة. استنى يرجع يمر.';return}stop();$('lz').remove();$('lm').textContent='';go('الساعة 21:40، شخص لابس شال أحمر.')}},
 ()=>{page('📞 مكالمة واردة','<div class="box" style="text-align:center">هاني عم يتصل...</div><button id="a">✅ رد</button>');$('a').onclick=()=>{page('📞 هاني','<div class="box">«سمعت عن مروان! أنا بالبيت من وقت أذان المغرب وما طلعت. لقيتوا إشي؟»</div><p>شو بتحكيله؟</p><button data-r="0">إنت اللي ضربته!</button><button data-r="1">الكاميرا صوّرت شخص دخل 9:40</button><button data-r="2">لا، ما لقينا إشي</button><div id="lm"></div>');
 el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(b.dataset.r!=='1'){$('lm').innerHTML='<div class="box">سكّر الخط بدون ما يحكي إشي مفيد. جرّب جواب ثاني.</div>';return}el.querySelectorAll('[data-r]').forEach(x=>x.disabled=true);go('«شخص؟ كثير ناس عندهم شال أحمر، مش بس أنا!»<br><small>لاحظ: إنت ما جبت سيرة الشال.</small>')})}},
-()=>{page('⚖️ مين الفاعل؟','<button data-w="h">هاني</button><button data-w="d">دانا</button><button data-w="s">سليم</button><p id="lm"></p>');el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{if(b.dataset.w!=='h'){$('lm').textContent='مش هو. مين إله دافع، ولبسه طلع بالكاميرا، وزلّ لسانه؟';return}next()})},
+()=>{page('مين الفاعل؟','<button data-w="h">هاني</button><button data-w="d">دانا</button><button data-w="s">سليم</button><p id="lm"></p>');el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{if(b.dataset.w!=='h'){$('lm').textContent='مش هو. مين إله دافع، ولبسه طلع بالكاميرا، وزلّ لسانه؟';return}next()})},
 ()=>{page('✅ انحلت القضية','<div class="box">هاني كان ساحب من حسابات المحل. مروان هدده يسلّم الدفاتر، فإجاه 9:40. الشال بالكاميرا، وزلّة لسانه بالمكالمة كشفوه.</div><button id="r">العب من جديد</button>');$('r').onclick=()=>{S.step=0;save();show()}}
 ];
 function show(){(steps[S.step]||steps[0])()}
 function open(){el=document.createElement('div');el.id='lab';document.body.appendChild(el);show()}
-const old=draw;draw=function(){old.apply(this,arguments);if(st.tab==='home'||st.tab==='menu'){const b=document.createElement('button');b.id='labbtn';b.className='go';b.style.cssText='display:block;margin:12px auto';b.textContent='🔦 قضية تفاعلية: آخر ليلة';b.onclick=open;document.getElementById('main')?.prepend(b)||document.querySelector('main').prepend(b)}};
+const old=draw;draw=function(){old.apply(this,arguments);if(st.tab==='home'||st.tab==='menu'){const b=document.createElement('button');b.id='labbtn';b.className='go';b.style.cssText='display:block;margin:12px auto';b.textContent='قضية تفاعلية: آخر ليلة';b.onclick=open;document.getElementById('main')?.prepend(b)||document.querySelector('main').prepend(b)}};
 draw();
 })();
 </script>
@@ -1298,7 +1298,7 @@ const T=[['القضايا','أكثر من ألف ملف',I('<path d="M3 6h6l2 2h
 ['السلاسل','قصص على حلقات',I('<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11M9 8h6"/>')],
 ['ملفّي','رتبتك وأوسمتك',I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>')]];
 const sc=(t,l)=>`<h2 style="margin-top:18px">${t}</h2><ul style="padding-inline-start:20px">${l.map(x=>`<li>${x}</li>`).join('')}</ul>`;
-const extra=`<div id="rrh" style="margin-top:18px"></div>`+sc('الشاشة الرئيسية',['زر البدء فوق، وبعده قضية اليوم وأقسام اللعبة.','الخريطة (والخريطة بتكمل على 75 قضية) والملف الناقص (قطعة كل 3 قضايا بثلاث نجوم) وصندوق الأدلة (كل 5 قضايا، وفيه 25 عملة ولقب). بتلاقيهم لما تفتح «مدينتك وجوائزك» بالشاشة الرئيسية.','المطلوب رقم واحد: «الظل الأحمر». كل 3 قضايا بتحلها بثلاث نجوم بتكشف قطعة من ملفه، ولما يكتمل بتوصلك منه رسالة.'])+
+const extra=`<div id="rrh" style="margin-top:18px"></div>`+sc('الشاشة الرئيسية',['زر البدء فوق، وبعده قضية اليوم وأقسام اللعبة.','خريطة المدينة: فيها 12 حي، أولهم مفتوح. بتنفتح الأحياء الباقية مع حلّك للقضايا، وبتكتمل المدينة لما تحل 75 قضية.','الملف الناقص: فيه 25 قطعة، وكل قطعة بدها 3 قضايا بثلاث نجوم. يعني الملف كامل بده 75 قضية بثلاث نجوم.','صندوق الأدلة: صندوق مع كل 5 قضايا، وفيه 25 عملة ولقب.','بتلاقي الثلاثة لما تفتح «مدينتك وجوائزك» بالشاشة الرئيسية.','المطلوب رقم واحد: «الظل الأحمر». كل 3 قضايا بتحلها بثلاث نجوم بتكشف قطعة من ملفه، ولما يكتمل بتوصلك منه رسالة.'])+
 sc('قضية تفاعلية: آخر ليلة',['زرها بالشاشة الرئيسية وبقائمة القضايا.','الكشاف: حرّك إصبعك بالعتمة واضغط على الأشياء الثلاثة.','موبايل الضحية: استنتج الرمز واقرأ الرسائل والصور.','الورقة الممزقة: بدّل القطع لحد ما تصير الجملة صح.','كاميرا المراقبة: وقّف التسجيل لما الشخص يبين بالنص.','المكالمة: اختار ردك وانتبه لزلّة اللسان، وبعدها اتهم الفاعل.']);
 const prev=draw;draw=function(){
 prev.apply(this,arguments);
@@ -1563,7 +1563,7 @@ function build(n){
  const S={};N.forEach((p,i)=>S["s"+i]={n:p,r:R[i],q:[["وين كنت وقت العملية؟",AL[i]],["مين بتشك فيه؟",REL[i]],["شو لاحظت؟",Q3[i]||SEE[i]]],c:C[i]});
  const keys=Object.keys(EV),med=m===0||m===2;
  return{id:"mx"+n,k:"تهريب",art,t:`ممنوعات ${n+5}: ${name} · ${SUB[m]}`,lv:med?"متوسط":"صعب",lim:med?18:16,need:4,sum:`${crime}. 5 مشتبهين.`,
- intro:`🚨 <b>قضية أمن كبرى:</b> ${crime} في ${place}. غرفة العمليات فاتحة خط معك، والشبكة رح تتحرك الفجر. في واحد من جوّا فتح لهم الطريق. اكشفه واكشف دافعه، ومش كل دليل مشبوه بيعني مذنب.`,
+ intro:`<b>قضية أمن كبرى:</b> ${crime} في ${place}. غرفة العمليات فاتحة خط معك، والشبكة رح تتحرك الفجر. في واحد من جوّا فتح لهم الطريق. اكشفه واكشف دافعه، ومش كل دليل مشبوه بيعني مذنب.`,
  EV,SC:mix(keys).map((e,i)=>[e,["مكتب الضابط","غرفة المراقبة","خزائن الموظفين","ساحة "+place,"ملفات الإدارة","المختبر"][i]]),S,MOT:MO,kill:"s"+k,mot,
  hints:[hint,"الكلام لحاله ما بيكفي، اربطه بدليلين.","دوّر على دليل الدافع، وبعدين واجه."],
  truth:`الفاعل <b>${K}</b> (${R[k]}). `+[`الوقت الحقيقي للفتح ${real}، ووقتها ما كان جوّا غيره. ${F} دخل بعدها.`,`${F} بالمستشفى، و${A} طلع قبل ما تنفتح الخزانة، فما ضل إلا هو.`,`ذكر عدد الطرود وهو سر. ${A} عرفه لأنه وقّع الجرد، و${B} انحطت الشبهة عليه.`,`مصاري التاجر نزلت بحساب زوجته. قرض ${A} رسمي.`,`هو الوحيد اللي عنده الرخصة وتلفونه بالمكان ومعه رمز الإنذار.`][m]+` الدافع: ${MO[mot]}.`};
@@ -1591,7 +1591,7 @@ const BG=[
 "قارب طلع يصيد ورجع بدون سمك. خفر السواحل رصده واقف جنب سفينة غريبة وأضواؤه مطفية."];
 const TR=["إله 8 سنين بالشغل","انتقل للمكان من سنة","معروف بإنه قليل الحكي","محبوب بين الزملاء","دايماً أول واحد بيوصل","بيشتغل ورديات إضافية","إله خلافات قديمة مع الإدارة","بيعرف المكان شبر شبر"];
 const dossier=(c,i)=>{const P=Object.values(c.S),s=i%20;
- return `<br><br><b>📁 بلاغ رقم ${4100+i*7}</b>${i<0?'':`<br>${BG[s]}`}<br><br><b>👥 المشتبهين</b><br>${P.map((p,j)=>`• <b>${p.n}</b>، ${p.r}${i<0?'':`: ${TR[(j+i)%TR.length]}`}.`).join("<br>")}<br><br><b>🎯 المطلوب منك</b><br>افحص المكان، استجوب الكل، وواجه كل رواية بالدليل. بدك ${c.need} أدلة على الأقل، وتحدد الفاعل <b>ودافعه</b>.${c.lim?` إجراءاتك محدودة (${c.lim})، فاختار صح.`:""}`};
+ return `<br><br><b>📁 بلاغ رقم ${4100+i*7}</b>${i<0?'':`<br>${BG[s]}`}<br><br><b>المشتبهين</b><br>${P.map((p,j)=>`• <b>${p.n}</b>، ${p.r}${i<0?'':`: ${TR[(j+i)%TR.length]}`}.`).join("<br>")}<br><br><b>🎯 المطلوب منك</b><br>افحص المكان، استجوب الكل، وواجه كل رواية بالدليل. بدك ${c.need} أدلة على الأقل، وتحدد الفاعل <b>ودافعه</b>.${c.lim?` إجراءاتك محدودة (${c.lim})، فاختار صح.`:""}`};
 const LIST=[...sm.map((c,i)=>Object.assign(c,{t:`ممنوعات ${i+1}: ${c.t}`})),...Array.from({length:96},(_,i)=>{const c=build(i);c.intro+=dossier(c,i);return c})];
 sm.forEach(c=>c.intro+=dossier(c,-1));
 // سلسلة التاجر الكبير
@@ -1670,7 +1670,7 @@ const tasksFor=id=>{const c=load(id),S=Object.values(c.S),n=c.need+1,L=[
 const picker=()=>`<div class="b">القضية:<br><input id="num" inputmode="numeric" placeholder="رقم القضية، أو اتركه فاضي لقضية عشوائية"></div>`;
 const picked=()=>{const n=$('#num').value.trim();if(!n)return randomId();const id='g'+n;return getAll().some(c=>c.id===id)?id:null};
 
-function start(){page('👥 اللعب الجماعي','<p>الكل ضد الكل على نفس القضية.</p><button class="g" id="l">📱 على موبايل واحد</button><button class="g" id="r">🌐 روم من بيوت مختلفة</button><div class="b" style="text-align:right"><b>📱 على موبايل واحد (من 2 لـ10)</b><br>1. اختاروا العدد واكتبوا أسماءكم.<br>2. اختاروا القضية واضغطوا «ابدأ».<br>3. تناقلوا الموبايل، وكل واحد بيحقق ويتهم بالسر.<br>🎯 كل لاعب إله مهمة سرية، إذا نفذها وكشف الفاعل بياخد 20 نقطة زيادة.<br>4. النقاط: 100 للفاعل و50 للدافع. وإذا الفاعل صح، بينقص 3 لكل دليل ونقطة لكل 15 ثانية (أقصاها 40).</div><div class="b" style="text-align:right">'+window.ROOM_RULES+'</div>');$('#l').onclick=local;$('#r').onclick=()=>{el.remove();el=null;window.openRoom()}}
+function start(){page('اللعب الجماعي','<p>الكل ضد الكل على نفس القضية.</p><button class="g" id="l">📱 على موبايل واحد</button><button class="g" id="r">🌐 روم من بيوت مختلفة</button><div class="b" style="text-align:right"><b>📱 على موبايل واحد (من 2 لـ10)</b><br>1. اختاروا العدد واكتبوا أسماءكم.<br>2. اختاروا القضية واضغطوا «ابدأ».<br>3. تناقلوا الموبايل، وكل واحد بيحقق ويتهم بالسر.<br>🎯 كل لاعب إله مهمة سرية، إذا نفذها وكشف الفاعل بياخد 20 نقطة زيادة.<br>4. النقاط: 100 للفاعل و50 للدافع. وإذا الفاعل صح، بينقص 3 لكل دليل ونقطة لكل 15 ثانية (أقصاها 40).</div><div class="b" style="text-align:right">'+window.ROOM_RULES+'</div>');$('#l').onclick=local;$('#r').onclick=()=>{el.remove();el=null;window.openRoom()}}
 
 function local(){let n=2;page('📱 موبايل واحد',`<div class="b">عدد اللاعبين: ${[2,3,4,5,6,7,8,9,10].map(i=>`<button data-n="${i}">${i}</button>`).join('')}<div id="names"></div></div>${picker()}<button class="g" id="go">ابدأ</button><p id="m"></p>`);
 const set=v=>{n=v;const old=$$('#names input').map(i=>i.value);$('#names').innerHTML=Array.from({length:n},(_,i)=>`<input maxlength="16" placeholder="اسم اللاعب ${i+1}">`).join('');$$('#names input').forEach((e,i)=>e.value=old[i]||'');$$('[data-n]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n))};
@@ -1713,7 +1713,7 @@ poll=setTimeout(wait,2500)}
 
 const prev=draw;draw=function(){prev.apply(this,arguments);const m=document.querySelector('main');
 if(st.tab==='help'&&!document.getElementById('mphelp')){const d=document.createElement('div');d.id='mphelp';d.innerHTML=`<h2 style="margin-top:18px">اللعب الجماعي</h2><ul style="padding-inline-start:20px"><li><b>الفكرة:</b> إنت وأصحابك بتحلوا نفس القضية، وكل واحد بيحقق لحاله. الفايز اللي بيكشف الحقيقة أحسن وأسرع.</li><li>على موبايل واحد من 2 لـ10 لاعبين، وبالروم لحد 10.</li><li>موبايل واحد: بتتناقلوه، وكل واحد بيحقق ويتهم بالسر.</li><li>الروم: واحد بيعمله وبيبعت الرمز، والباقي بيدخلوا، وكل واحد بيكبس «أنا جاهز»، والليدر بس بيبدأ. وفي طريقتين: لعب جماعي، أو فريق ضد فريق (التفاصيل بقواعد الروم).</li><li>موبايل واحد، النقاط: 100 للفاعل و50 للدافع. وإذا الفاعل صح بينقص 3 لكل دليل ونقطة لكل 15 ثانية (أقصاها 40).</li></ul>`;m.insertBefore(d,m.querySelector('button'))}
-if((st.tab==='home'||st.tab==='menu')&&!document.getElementById('mpbtn')){const b=document.createElement('button');b.id='mpbtn';b.type='button';b.textContent='👥 اللعب الجماعي';b.onclick=()=>{el=document.createElement('div');el.id='mp';document.body.appendChild(el);start()};const a=document.getElementById('tiles')||document.getElementById('mt');a?a.before(b):m.prepend(b)}};
+if((st.tab==='home'||st.tab==='menu')&&!document.getElementById('mpbtn')){const b=document.createElement('button');b.id='mpbtn';b.type='button';b.textContent='اللعب الجماعي';b.onclick=()=>{el=document.createElement('div');el.id='mp';document.body.appendChild(el);start()};const a=document.getElementById('tiles')||document.getElementById('mt');a?a.before(b):m.prepend(b)}};
 draw();
 })();
 </script>
@@ -2076,7 +2076,7 @@ let last=null;
 function court(){const m=$("main"),h=[...m.querySelectorAll("h2")].find(x=>x.textContent==="المحكمة"),verdict=m.querySelector("h2")?.textContent.startsWith("الحكم");
 if(verdict&&last){last=null;gavel();say(m.querySelector("h2").textContent,.6);return}
 if(!h){last=null;return}const q=m.querySelector(".say q")?.textContent||"",x=+(/الأخطاء: (\d)/.exec(m.textContent)||[0,0])[1],trust=Math.round((3-x)/3*100),wrong=last&&x>last.x,right=last&&!wrong&&q!==last.q;
-const d=document.createElement("div");d.innerHTML=`<div id="court"><span>👨‍⚖️<small>القاضي</small></span><span class="talk">👨‍💼<small>محامي الدفاع</small></span></div><div>ثقة القاضي فيك: ${trust}%<meter min="0" max="100" low="40" high="70" optimum="100" value="${trust}" style="width:100%;height:18px"></meter></div>`;h.after(d);
+const d=document.createElement("div");d.innerHTML=`<div id="court"><span><svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="#d9b45f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M5 21v-3c0-4 3-6 7-6s7 2 7 6v3zM10 12l2 4 2-4"/></svg><small>القاضي</small></span><span class="talk"><svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="#d9b45f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M5 21c0-6 3-9 7-9s7 3 7 9zM12 12l-1.5 3 1.5 5 1.5-5z"/></svg><small>محامي الدفاع</small></span></div><div>ثقة القاضي فيك: ${trust}%<meter min="0" max="100" low="40" high="70" optimum="100" value="${trust}" style="width:100%;height:18px"></meter></div>`;h.after(d);
 if(!last||q!==last.q||wrong){if(last){gavel();if(wrong)d.querySelector("span").classList.add("talk")}setTimeout(()=>say(wrong?"اعتراضك ما بيثبت إشي.":q,wrong?.6:1.3),last?700:0)}
 last={q,x}}
 function gavel(){const g=document.createElement("div");g.id="gav";g.textContent="🔨";document.body.appendChild(g);knock();setTimeout(()=>g.remove(),800)}
@@ -2339,6 +2339,212 @@ draw=function(){prev.apply(this,arguments);
   const h=m.querySelector("h2");h?h.after(d):m.prepend(d)}
  if(entering){const top=()=>window.scrollTo({top:0,behavior:"instant"});top();requestAnimationFrame(top);setTimeout(top,120)}
 };
+})();
+</script>
+<script>
+// ترتيب التعليمات: الهدف أولاً، والممنوعات والتاجر الكبير مع أقسام القضايا تحت
+(()=>{const prev=draw;draw=function(){prev.apply(this,arguments);if(st.tab!=='help')return;const a=document.getElementById('newhelp'),b=document.getElementById('mthelp');if(a&&b)b.after(a)};draw()})();
+</script>
+<style>
+#ry{position:fixed;inset:0;z-index:2147483000;overflow:auto;background:#07080c;color:#e9e4d8;direction:rtl;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 50px;line-height:1.8}#ry>div{max-width:440px;margin:auto}
+#ry button{font:inherit;cursor:pointer;display:block;width:100%;margin:8px 0;padding:12px;border-radius:10px;border:1px solid #7a2b2b;background:#14151d;color:#e9e4d8;text-align:right}#ry button.g{background:#9b1c1c;color:#fff;text-align:center;font-weight:800}
+#ry .b{background:#11131b;border:1px solid #2a2d3a;border-radius:12px;padding:12px;margin:10px 0}#ry .f{background:#e8dfc6;color:#16130d;font-size:15px}#ry h2{color:#ff6b5e;text-align:center}#ry .s{color:#9a968c;font-size:13px}
+#ry .call{text-align:center;font-size:20px;animation:ry 1s infinite}@keyframes ry{50%{box-shadow:0 0 30px #c0262688;border-color:#ff5a4f}}
+body main #rybtn{display:block;width:100%;margin:12px 0!important;padding:18px;border-radius:16px;border:1px solid #b3261e;background:linear-gradient(120deg,#2a0708,#08080c)!important;color:#ff8a7d!important;font:inherit;font-weight:800;font-size:18px;box-shadow:0 0 24px #b3261e55}
+#ry input{width:100%;padding:14px;font-size:26px;text-align:center;direction:ltr;background:#14151d;color:#fff;border:1px solid #7a2b2b;border-radius:10px}#ry button[aria-pressed="true"]{background:#e8dfc6;color:#16130d}
+</style>
+<script>
+(()=>{
+const NEED=300,T=true;
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const stars=()=>Object.values(get('dg_done_v2')||{}).reduce((a,d)=>a+(d.r||0),0),can=()=>window.RY_TEST||stars()>=NEED;
+const d=(h,t)=>['doc',h,t],p=(h,q,o,w)=>['pick',h,q,o,w],m=(h,q,o,n,w)=>['multi',h,q,o,n,w],q=(h,t,o,w)=>['seq',h,t,o,w],l=(h,t,o)=>['look',h,t,o],c=(h,t,k,w)=>['code',h,t,k,w],call=(h,t)=>['call',h,t];
+// في pick و multi: الأجوبة الصحيحة أول القائمة، وبتنخلط عند العرض
+const DAYS=[['اليوم الأول: الاستدعاء',[
+call('رقم دولي — الولايات المتحدة، 03:12','«المحقق إسلام؟ العميلة سارة كول، المكتب الفيدرالي. أوقفنا جون رايدر قبل ساعة. معنا 48 ساعة. ولقينا بجيبه ورقة عليها اسمك.»'),
+d('ملف سري — Ryder, John','الميلاد: 1981. التصنيف: شديد الخطورة.<br>مشتبه في قتل متسلسل، تفجيرات، خطف، سطو مسلح، اعتداءات خطيرة، وتزوير هويات.<br>الإدانات: صفر. ثلاثة شهود اختفوا، ودليلان أُبطلا لخلل في الإجراءات.'),
+d('محضر البلاغ','الضحية: دان ميرسر، شاهد محمي. المكان: المستودع 9، ميناء بالتيمور. اتصال الطوارئ من مجهول الساعة 23:52.'),
+l('معاينة المستودع 9','عاين كل عنصر قبل المغادرة.',{'هاتف رخيص':'آخر رسالة واردة 22:10: «تعال وحدك. المستودع 9».','ساعة الضحية':'زجاجها مكسور وعقاربها على 23:41. تاجها مسحوب للخارج، يعني حدا حرّك العقارب.','المصباح المعلق':'بصمة جزئية على غطائه.','أرضية المدخل':'آثار حذاء مقاس 44، وأخرى مقاس 41 لا تعود للضحية.','عقب سيجارة':'نوع شائع.','وصل وقود':'محطة على بعد دقيقتين، 23:05.','باب المستودع':'القفل غير مكسور. فُتح بمفتاح.'}),
+d('تقرير الطبيب الشرعي الأولي','الوفاة بين 23:05 و23:25. لا يمكن أن تكون بعد ذلك.'),
+p('اجتماع الفريق','الساعة متوقفة على 23:41 والطبيب يقول قبل 23:25. ما الاستنتاج؟',['العقارب حُركت بعد الوفاة لصنع توقيت مضلل','الطبيب مخطئ والوفاة 23:41','الضحية بقي حيًا حتى اتصال الطوارئ','الساعة معطلة منذ أيام ولا معنى لها'],'العميلة كول: «تاج الساعة مسحوب. راجع المعاينة.»'),
+m('طلب مذكرة من القاضي موريسون','اختر سببين قانونيين فقط.',['وصل الوقود وكاميرا المحطة القريبة من المكان','البصمة الجزئية على المصباح بمسرح الجريمة','سوابق رايدر التي لم تثبت','اسم المحقق في جيبه','عقب السيجارة','انطباع العميلة أنه مذنب'],2,'القاضي: «هذا ليس سببًا محتملًا.»')]],
+['اليوم الثاني: المحامي',[
+d('نتائج المختبر','البصمة تطابق رايدر. حذاؤه مقاس 44. كاميرا المحطة: سيارته تدخل 23:03 وتغادر 23:08 باتجاه الميناء.'),
+d('إفادة رايدر بحضور المحامي ماركوس هيل','«كنت في شيكاغو حتى صباح 13. دخلت المستودع قبل شهر للعمل. سيارتي أعرتها. ولا أعرف ميرسر.»'),
+d('مستندات الدفاع','تذكرة طيران باسم رايدر: شيكاغو إلى بالتيمور يوم 13.<br>فاتورة فندق في شيكاغو ليلة 12، دُفعت نقدًا، بلا توقيع.<br>عقد تنظيف: غُسل المستودع 9 بالكامل صباح يوم 12.'),
+m('تفنيد الإفادة','أي دليلين يهدمان قوله إنه دخل قبل شهر؟',['عقد التنظيف صباح يوم 12','البصمة على المصباح','تذكرة الطيران','فاتورة الفندق','عقب السيجارة','رسالة الهاتف'],2,'هيل: «أين التناقض؟ البصمة قد تكون قديمة.»'),
+p('كاميرا المحطة','المحامي: «السيارة لا تعني السائق.» بماذا ترد؟',['صورة الكاشير: رايدر نفسه يدفع 23:05','السيارة مسجلة باسمه','هو كاذب بطبيعته','الوصل وُجد قرب المستودع'],'هيل: «هذا لا يضعه خلف المقود.»'),
+p('طلب إبطال الدليل','هيل يطلب شطب البصمة: «أُخذت قبل صدور المذكرة.» المحضر: رُفعت البصمة من المصباح 00:40، وأُخذت بصمة رايدر للمقارنة 11:00، والمذكرة 09:15.',['البصمة من مسرح الجريمة لا تحتاج مذكرة، وبصمة رايدر أُخذت بعدها','المذكرة تسري بأثر رجعي','الخطورة تبرر تجاوز الإجراءات','نسحب البصمة ونكتفي بالكاميرا'],'القاضي يدوّن ملاحظة ضدكم.'),
+call('سارة كول — 22:48','«إسلام، الورقة اللي باسمك اختفت من خزنة الأدلة. في حدا من جوّا.»')]],
+['اليوم الثالث: الخائن',[
+d('سجل خزنة الأدلة، ليلة أمس','19:55 ريفز: دخول. 20:10 ريفز: خروج.<br>20:30 ناش: دخول. 20:34 ناش: خروج.<br>20:40 جرد آلي: الورقة موجودة.<br>21:05 بطاقة دياز: دخول. 21:09 خروج.<br>21:30 جرد آلي: الورقة مفقودة.'),
+d('ملاحظات الأمن','دياز في إجازة وسلّم بطاقته لمكتب المناوبة، ومناوب المكتب الليلة: ريفز.<br>ناش غادر المبنى 20:50.<br>المحققة بارك لم تدخل الخزنة.'),
+p('تحديد المشتبه','من أخذ الورقة؟',['ريفز','دياز','ناش','بارك'],'كول: «قارن وقت الجرد بمن كان معه الوصول.»'),
+d('كشف حساب ريفز','إيداع 9,000 دولار من «Harbor Clean LLC»، وهي شركة التنظيف التي تملك مفتاح المستودع 9.'),
+q('إعادة بناء ليلة الجريمة','رتّب الأحداث من الأقدم.',['رسالة «تعال وحدك» إلى ميرسر','رايدر يدفع في محطة الوقود','وفاة ميرسر','تحريك عقارب الساعة','اتصال الطوارئ المجهول'],'كول: «التسلسل لا يستقيم.»'),
+p('مفتاح المستودع','لماذا يهم أن القفل غير مكسور؟',['رايدر حصل على المفتاح من شركة التنظيف التي دفعت لريفز','ميرسر يملك المستودع','القفل معطل أصلًا','الشرطة هي من فتحته'],'اربط الحساب بعقد التنظيف.'),
+call('رقم محجوب — 01:17','صوت هادئ: «وصلت لريفز بسرعة. غدًا الساعة تسعة، اسأل نفسك أين خبأت ساعتي.»')]],
+['اليوم الرابع: العدّ التنازلي',[
+d('إنذار في مبنى المحكمة','جهاز متفجر موصول بقفل من أربعة أرقام. معه بطاقة بخط رايدر:<br>«أول رقمين: الساعة التي مات فيها شاهدكم حقًا. آخر رقمين: كم دقيقة كذبت ساعته على أبعد تقدير للطبيب.»'),
+c('تعطيل الجهاز','استرجع تقرير الطبيب وساعة الضحية. خانة الساعة برقمين.', '2316','خبير المتفجرات: «غلط. ارجع للأرقام.»'),
+p('نقل ريفز','ريفز مستعد للاعتراف. كيف ننقله؟',['بفريق لا يعرف الوجهة إلا عند الانطلاق، وبمحضر مسجل قبل النقل','بموكب معلن وحراسة كبيرة','في سيارته الخاصة','نتركه يبيت في مكتبه'],'تسرّب المسار. كاد الشاهد يضيع.'),
+d('اعتراف ريفز المسجل','«أعطيته المفتاح. هو طلب مني أحط الورقة بجيبه قبل التفتيش، وبعدين أسحبها. بده المحقق الأردني يجي. ما بعرف ليش.»'),
+p('قيمة الاعتراف','هل يكفي اعتراف ريفز وحده؟',['لا، شهادة شريك تحتاج دليلًا مستقلًا يعززها','نعم، الاعتراف سيد الأدلة','نعم لأنه شرطي','لا قيمة له إطلاقًا'],'المدعية العامة: «بدي تعزيز.»')]],
+['اليوم الخامس: المحكمة',[
+m('لائحة الأدلة','قدّم أقوى أربعة أدلة فقط. أي دليل ضعيف يفتح ثغرة.',['كاميرا المحطة والكاشير','البصمة بعد تنظيف يوم 12','أثر الحذاء مقاس 44 مع حذائه','تحويل شركة التنظيف واعتراف ريفز','سوابقه','عقب السيجارة','تذكرة الطيران','اسمك في جيبه'],4,'هيل يلتقط الثغرة ويمزقها أمام المحلفين.'),
+p('استجواب الدفاع لك','هيل: «أثر آخر مقاس 41 في المدخل. لماذا تجاهلته؟»',['يعود لشخص آخر حضر، وهو مقاس ريفز، ولا ينفي وجود موكلك','هو أثر الضحية','لم ألاحظه','المختبر أخطأ'],'هيل: «إذن تحقيقك ناقص.»'),
+q('المرافعة الختامية','رتّب مرافعتك: الدافع إليها ثم الحضور ثم الفعل ثم التغطية.',['ميرسر شاهد سيشهد ضده','استدرجه برسالة وفتح الباب بمفتاح','الكاميرا والحذاء والبصمة تضعه هناك','حرّك الساعة ليصنع حجة'],'المدعية: «المحلفون تاهوا.»'),
+d('الحكم','«نجد المتهم جون رايدر مذنبًا.» السجن المؤبد دون إفراج.'),
+call('من داخل السجن الفيدرالي','«مبروك يا إسلام. أنا دخلت السجن بإرادتي. في رجل بهذا العنبر كنت أبحث عنه منذ سنين.»')]]];
+let el,S,tm,ac;
+const $=s=>el.querySelector(s),today=()=>new Date().toDateString(),save=()=>put('dg_ry2',S);
+const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+function beep(){try{ac=ac||new AudioContext();[0,.45].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=440;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.3)});navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+const close=()=>{clearInterval(tm);el.remove();el=null};
+function page(t,h){clearInterval(tm);el.innerHTML=`<div><button id="x">خروج من الملف</button><p class="s">${DAYS[S.d]?DAYS[S.d][0]+' · المصداقية '+S.c+' من 3':'أُغلق الملف'}</p><h2>${t}</h2>${h}</div>`;el.scrollTop=0;$('#x').onclick=close}
+function btn(t,f,cls){const b=document.createElement('button');b.textContent=t;b.className=cls||'';b.onclick=()=>f(b);$('div').appendChild(b);return b}
+const say=h=>{const x=document.createElement('div');x.className='b';x.innerHTML=h;$('div').appendChild(x);x.scrollIntoView({block:'nearest'})};
+function next(){S.n++;if(S.n>=DAYS[S.d][1].length){S.d++;S.n=0;S.c=3;S.wait=window.RY_TEST||S.d>=DAYS.length?null:today();save();page(S.d<DAYS.length?'توقف التحقيق لهذا اليوم':'انتهت القضية',S.d<DAYS.length?'<div class="b">رُفعت الجلسة. تُستأنف التحقيقات غدًا.</div>':'<div class="b">أُغلق الملفان.</div>');return btn(S.d<DAYS.length&&window.RY_TEST?'اليوم التالي (نسخة تجريبية)':'إغلاق',()=>window.RY_TEST&&S.d<DAYS.length?show():close(),'g')}save();show()}
+function miss(w){S.c--;save();if(S.c<=0){S.c=3;S.n=0;save();page('سُحب منك الملف','<div class="b">فقدت ثقة المحكمة. يعاد هذا اليوم من أوله.</div>');btn('إعادة اليوم',show,'g');return true}say(w);$('.s').textContent=DAYS[S.d][0]+' · المصداقية '+S.c+' من 3';return false}
+function show(){
+if(S.d>=DAYS.length){page('الملف مغلق','<div class="b">حُكم على رايدر.</div>');return btn('إعادة القضية من أولها',()=>{S={d:0,n:0,c:3};save();show()})}
+if(S.wait===today()&&!window.RY_TEST){page('الملف معلّق','<div class="b">انتهى دوام اليوم. ارجع غدًا لتكمل.</div>');return}
+const[k,h,a,b,e,f]=DAYS[S.d][1][S.n];
+if(k==='call'){page('مكالمة واردة',`<div class="b call">${h}</div>`);beep();tm=setInterval(beep,2600);return btn('الرد',()=>{page(h,`<div class="b">${a}</div>`);btn('إنهاء المكالمة',next,'g')},'g')}
+if(k==='doc'){page(h,`<div class="b f">${a}</div>`);return btn('متابعة',next,'g')}
+page(h,`<p>${a}</p>`);
+if(k==='look'){let n=Object.keys(b).length;return Object.entries(b).forEach(([x,y])=>btn(x,z=>{z.remove();say(`<b>${x}:</b> ${y}`);if(!--n)btn('إنهاء المعاينة',next,'g')}))}
+if(k==='code'){$('div').insertAdjacentHTML('beforeend','<input id="in" inputmode="numeric" maxlength="4" placeholder="----">');let t=180;say('<b id="tt">180</b> ثانية');tm=setInterval(()=>{if(--t<=0){clearInterval(tm);if(!miss('أُخلي المبنى وتأجلت الجلسة.'))btn('محاولة جديدة',show,'g');return}$('#tt').textContent=t},1000);return btn('إدخال الرمز',()=>{if($('#in').value===b){clearInterval(tm);next()}else if(miss(e))clearInterval(tm)},'g')}
+if(k==='pick')return mix(b).forEach(x=>btn(x,z=>{if(x===b[0])return next();z.disabled=true;miss(e)}));
+const sel=[];const need=k==='seq'?b.length:e,why=k==='seq'?e:f,right=k==='seq'?b:b.slice(0,e);
+const list=mix(b).map(x=>[x,btn(x,()=>{const i=sel.indexOf(x);if(i>=0)sel.splice(i,1);else if(sel.length<need)sel.push(x);list.forEach(([y,z])=>{const j=sel.indexOf(y);z.setAttribute('aria-pressed',j>=0);z.textContent=(k==='seq'&&j>=0?j+1+'. ':'')+y})})]);
+btn('اعتماد',()=>{if(sel.length<need)return;if(right.every((x,i)=>k==='seq'?sel[i]===x:sel.includes(x)))next();else miss(why)},'g')}
+function open(){el=document.createElement('div');el.id='ry';document.body.appendChild(el);S=get('dg_ry2')||{d:0,n:0,c:3};
+page('ملف جون رايدر',`<div class="b">قضية فيدرالية من خمسة أيام، يُستدعى إليها المحقق الأردني إسلام. معاينة ومذكرات واستجواب ومحكمة.<br>يتوقف التحقيق بعد كل يوم، ويُستأنف في اليوم التالي.</div>`);
+if(can())btn(S.d||S.n?'استئناف التحقيق':'فتح الملف',show,'g');else say(`<b>الملف مقفل.</b> يُفتح برتبة أسطورة التحقيق (${NEED} نجمة). رصيدك ${stars()}.`)}
+const prev=draw;draw=function(){prev.apply(this,arguments);const mn=document.querySelector('main');
+if(st.tab==='help'&&!document.getElementById('ryhelp')){const x=document.createElement('div');x.id='ryhelp';x.innerHTML='<h2 style="margin-top:18px">ملف جون رايدر</h2><ul style="padding-inline-start:20px"><li>قضية من خمسة أيام، تُفتح برتبة أسطورة التحقيق (300 نجمة).</li><li>بعد كل يوم يتوقف التحقيق، وتكمل في اليوم التالي.</li><li>لكل يوم 3 درجات مصداقية. إذا خلصت يعاد اليوم من أوله.</li><li>الحل من ربط المستندات ببعضها، فاقرأها بدقة.</li></ul>';mn.insertBefore(x,mn.querySelector('button'))}
+if((st.tab==='home'||st.tab==='menu')&&!document.getElementById('rybtn')){const b=document.createElement('button');b.id='rybtn';b.type='button';b.textContent='ملف FBI: جون رايدر'+(can()?'':' (مقفل)');b.onclick=open;const a=document.getElementById('mpbtn');a?a.before(b):mn.prepend(b)}
+if(can()&&!window.RY_TEST&&st.tab==='home'&&!get('dg_ry_seen')){put('dg_ry_seen',1);const t=document.createElement('button');t.textContent='وصلت رتبة أسطورة التحقيق: فُتح ملف جون رايدر.';t.style.cssText='position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:9998;padding:14px;border-radius:12px;border:1px solid #ff6b5e;background:#2a0708;color:#fff;font:inherit';t.onclick=()=>{t.remove();open()};document.body.appendChild(t)}};
+window.RY_DAYS=DAYS;draw();
+})();
+</script>
+
+<style>
+#ry .b.f{background:#f1e6c8!important;color:#2a2318!important;border:0!important;border-radius:4px!important;box-shadow:3px 3px 0 #cdbf98,6px 6px 0 #b3a57f,0 14px 30px #0009!important;padding:26px 18px!important;transform-origin:right center;animation:flip .55s ease-out;touch-action:pan-y;cursor:grab}
+@keyframes flip{from{transform:perspective(900px) rotateY(85deg);opacity:0}}
+.fly{display:flex;justify-content:center;gap:14px;margin:14px 0}
+.fly svg{width:82px;background:#fff;padding:5px 5px 16px;box-shadow:0 8px 18px #000a;animation:fly .8s cubic-bezier(.2,.9,.3,1.3) backwards}
+.fly svg:nth-child(1){transform:rotate(-7deg)}.fly svg:nth-child(2){transform:rotate(4deg);animation-delay:.15s}.fly svg:nth-child(3){transform:rotate(-3deg);animation-delay:.3s}
+@keyframes fly{from{transform:translate(260px,-120px) rotate(40deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){#ry .b.f,.fly svg{animation:none}}
+</style>
+<script>
+(()=>{
+const D=window.RY_DAYS;if(!D)return;
+const d=(h,t)=>['doc',h,t],p=(h,q,o,w)=>['pick',h,q,o,w];
+D.push(['الملف الثاني، اليوم الأول: العنبر D',[
+['call','السجن الفيدرالي، 02:40','«إسلام، أنا سارة. رايدر طلب ينتقل للعنبر D. هو ما دخل السجن صدفة. لازم نعرف مين بدو قبل ما يوصله.»'],
+d('قصاصة من زنزانة رايدر','«اللي بدي إياه دخل السجن قبل سنة 2010، وبيمسك القلم بشماله.»'),
+d('نزلاء العنبر D','<b>وليم كرين</b>: محاسب، دخل 2009، أعسر، يعمل بالمكتبة.<br><b>تومي بويد</b>: دخل 2024، أعسر، يعمل بالمطبخ.<br><b>هكتور رويز</b>: دخل 2008، أيمن، يعمل بالمغسلة.'),
+p('تحديد الهدف','مين الرجل اللي جاي رايدر عشانه؟',['وليم كرين','تومي بويد','هكتور رويز'],'كول: «لازم ينطبق عليه الشرطين مع بعض.»'),
+d('قضية قديمة: حريق شارع ماديسون','17 حزيران 2009: حريق قتل إيميلي رايدر، أخت جون. كرين موقوف بقضية اختلاس من 3 آذار 2009.'),
+p('الدافع','شو بدو رايدر من كرين؟',['اسم اللي أمر بالحريق، لأن كرين كان محاسبه','ينتقم منه لأنه أشعل الحريق بإيده','يسترد مصاري كرين المختلسة','يهرّبه من السجن'],'كول: «قارن تاريخ التوقيف بتاريخ الحريق.»')]],
+['الملف الثاني، اليوم الثاني: المكتبة',[
+['look','مكتبة السجن','عاين كل إشي.',{'بطاقة استعارة':'كرين بيستعير نفس كتاب الحسابات كل أسبوع.','هامش الكتاب':'بخط اليد: «الرمز: يوم الحريق ثم شهره».','جدول المطبخ':'بويد طلب يوزّع وجبة الخميس على المكتبة.','إيصال تحويل':'عائلة بويد استلمت 20 ألف دولار من حساب لرايدر.'}],
+['code','خزانة الأمانات','أدخل الرمز من أربع خانات.','1706','الرمز غلط. ارجع لتاريخ الحريق.'],
+d('دفتر كرين','دفعات من مكتب محاماة «هيل» لشخص اسمه «المشعل»، آخرها 18 حزيران 2009.'),
+p('خطر وشيك','اليوم خميس. مين رح ينفّذ لرايدر؟',['بويد، من خلال وجبة المكتبة','رويز، بالمغسلة','كرين نفسه','حارس البوابة'],'كول: «مين استلم مصاري؟ ومين طلب يغيّر شغله؟»'),
+['multi','حماية الشاهد','اختر إجراءين.',['نقل كرين لعزل محمي','إيقاف بويد عن توزيع الوجبة وفحصها','مواجهة رايدر بكل ما عرفنا','نشر اسم كرين بالإعلام','الانتظار لبكرا'],2,'المدير: «هيك بتعرّض الشاهد للخطر.»']]],
+['الملف الثاني، اليوم الثالث: الاسم',[
+d('شهادة كرين','«كنت أدفع للمشعل من حساب ماركوس هيل. إيميلي كانت متدربة عنده، وشافت الدفاتر قبل ما يوقفوني.»'),
+p('المفاجأة','ليش هيل تطوّع يدافع عن رايدر؟',['ليراقب شو بيعرف عن الحريق','لأنه صديق العيلة','لأجل الأتعاب بس','لأنه مقتنع ببراءته'],'المدعية: «تذكّر مين دفع للمشعل.»'),
+['seq','ترتيب القضية','رتّب الأحداث من الأقدم.',['إيميلي تشوف الدفاتر عند هيل','توقيف كرين','حريق شارع ماديسون','هيل يدافع عن رايدر','رايدر يطلب العنبر D'],'المدعية: «الترتيب مش مزبوط.»'],
+d('مذكرة التوقيف','صدرت بحق المحامي ماركوس هيل بتهمة الأمر بالحريق المؤدي للقتل.'),
+['call','من العنبر D','«أخذت مني انتقامي يا إسلام... بس جبت لأختي حقها. هاي المرة، شكراً.»']]]);
+const man='<svg viewBox="0 0 40 44"><rect width="40" height="44" fill="#232a40"/><path d="M20 7c6 0 9 4 9 10s-4 12-9 12-9-6-9-12 3-10 9-10zM3 44c2-11 9-14 17-14s15 3 17 14z" fill="#090b14"/></svg>';
+function papers(root){const L=D.flatMap(x=>x[1]),S=JSON.parse(localStorage.getItem('dg_ry2')||'null')||{d:0,n:0};
+ const done=D.slice(0,S.d).reduce((a,x)=>a+x[1].length,0)+S.n,P=L.slice(0,done).filter(x=>x[0]==='doc');if(!P.length){alert('لسا ما في أوراق. كمّل بالملف أول.');return}
+ let i=0,x0=null;const show=()=>{root.querySelector('div').innerHTML=`<button id="bk">رجوع</button><p class="s">ورقة ${i+1} من ${P.length} · اسحب بإصبعك لتقلّب</p><div class="fly">${man+man+man}</div><h2>${P[i][1]}</h2><div class="b f">${P[i][2]}</div><button id="pv">السابقة</button><button id="nx">التالية</button>`;
+  const go=n=>{i=(i+n+P.length)%P.length;show()};root.querySelector('#pv').onclick=()=>go(-1);root.querySelector('#nx').onclick=()=>go(1);root.querySelector('#bk').onclick=()=>{root.remove();document.getElementById('rybtn').click()};
+  const f=root.querySelector('.b.f');f.onpointerdown=e=>x0=e.clientX;f.onpointerup=e=>{if(x0!==null&&Math.abs(e.clientX-x0)>40)go(e.clientX>x0?1:-1);x0=null}};show()}
+new MutationObserver(()=>{const r=document.getElementById('ry');if(!r)return;
+ const h=r.querySelector('h2');if(h&&h.textContent==='ملف جون رايدر'&&!r.querySelector('#pp')){const b=document.createElement('button');b.id='pp';b.textContent='تقليب أوراق الملف';b.onclick=()=>papers(r);r.querySelector('div').appendChild(b)}
+ const f=r.querySelector('.b.f');if(f&&!f.dataset.sw){f.dataset.sw=1;if(!r.querySelector('.fly'))f.insertAdjacentHTML('beforebegin','<div class="fly">'+man+man+man+'</div>')}
+}).observe(document.body,{childList:true,subtree:true});
+const prev=draw;draw=function(){prev.apply(this,arguments);const h=document.querySelector('#ryhelp ul');if(h&&!h.dataset.f2){h.dataset.f2=1;h.innerHTML='<li>يُفتح بآخر رتبة: أسطورة التحقيق (300 نجمة).</li><li><b>الملف الأول</b> (5 أيام): قضية جون رايدر من الاستدعاء للحكم.</li><li><b>الملف الثاني</b> (3 أيام): رايدر دخل السجن بإرادته. اكتشف مين بدو، واحمِ الشاهد، واعرف مين أمر بالحريق. بينفتح لحاله بعد الأول.</li><li>بعد كل يوم يتوقف التحقيق، وتكمل في اليوم التالي.</li><li>لكل يوم 3 درجات مصداقية. إذا خلصت يعاد اليوم من أوله.</li><li><b>تقليب أوراق الملف:</b> من أول شاشة بالملف، بتراجع المستندات اللي مرّت عليك. اسحب الورقة بإصبعك.</li><li><b>الجديد:</b> ملف تاني من 3 أيام، وأوراق بتتقلّب مع صور المشتبهين، والملف صار يفتح بآخر رتبة.</li>'}};draw();
+})();
+</script>
+<style>
+#ry #ryph span,#ry #ryph p{font-size:revert;letter-spacing:normal}
+#ry #ryph{max-width:330px;margin:0 auto;border:9px solid #05060a;outline:2px solid #444a5c;border-radius:42px;background:linear-gradient(170deg,#1c2b4a,#070a12);padding:12px 18px 26px;text-align:center;color:#fff;box-shadow:0 20px 50px #000c}
+#ryph .pbar{display:flex;justify-content:space-between;font-size:.75em;opacity:.7;direction:ltr}
+#ryph .pav{width:96px;height:96px;margin:28px auto 12px;border-radius:50%;background:#0b1f4d;border:3px solid #d9b45f;display:grid;place-items:center;font-weight:900;font-size:1.5em;color:#f3d58a;direction:ltr}
+#ryph.ryringing .pav{animation:rg 1.2s ease-out infinite}@keyframes rg{from{box-shadow:0 0 0 0 #3ddc8499}to{box-shadow:0 0 0 28px #3ddc8400}}
+#ryph .pnm{font-size:1.5em;font-weight:900}#ryph .pno{direction:ltr;opacity:.85}
+#ryph .pacts{display:flex;justify-content:space-around;margin-top:34px}
+#ry #ryph .pacts button{width:72px!important;height:72px;border-radius:50%!important;border:0!important;margin:0;padding:0;text-align:center;color:#fff!important;font-weight:800;background:#d93a34!important}
+#ry #ryph .pacts button.ok{background:#1fa855!important}
+#ry .team{display:flex;gap:10px;align-items:center;margin:12px 0;padding:10px 12px;border-radius:14px;border:1px solid #d9b45f55;background:#141a2e;color:#f4ead2;text-align:right}
+.team i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;background:#d9b45f;color:#14100a}
+@media(prefers-reduced-motion:reduce){#ryph.ryringing .pav{animation:none}}
+</style>
+<script>
+(()=>{
+// رقم وهمي (555-01xx محجوز للأفلام)
+let no='',ryd=false;
+const num=()=>`+1 (202) 555-01${String(Math.floor(Math.random()*100)).padStart(2,'0')}`;
+const SAY={doc:['عماد|رتّبتلك الورقة، اقرأ كل سطر منيح.','قيس|خلّي الأرقام والأوقات ببالك، بنرجعلها.'],pick:['قيس|لا تستعجل، كل جواب غلط بينقص من ثقتهم فينا.','عماد|ارجع بذاكرتك للأوراق قبل ما تختار.'],look:['عماد|أنا بصوّر، وإنت عاين. ما تترك إشي.'],code:['قيس|الوقت ماشي. ركّز، أنا معك.'],multi:['عماد|اختار الأقوى بس، الضعيف بيضرنا.'],seq:['قيس|رتّبها زي ما صارت، وحدة ورا التانية.']};
+let n=0;
+function run(){const r=document.getElementById('ry');if(!r)return;const root=r.firstElementChild;if(!root||root.dataset.ph)return;
+ const h=r.querySelector('h2');if(!h)return;root.dataset.ph=1;
+ const call=r.querySelector('.b.call'),btns=[...root.children].filter(x=>x.tagName==='BUTTON'&&x.id!=='x'&&x.id!=='bk'&&x.id!=='pp'),talking=btns.find(b=>b.textContent==='إنهاء المكالمة');
+ if(call||talking){const box=call||r.querySelector('.b');no=call?num():no||num();if(call)ryd=/من داخل|من العنبر/.test(box.textContent);
+  const ph=document.createElement('div');ph.id='ryph';if(call)ph.className='ryringing';
+  ph.innerHTML=`<div class="pbar"><span>03:12</span><span>Eslam's phone ▪ 41%</span></div><div class="pav">${ryd?'JR':'FBI'}</div><div class="pnm">${ryd?'السجن الفيدرالي · جون رايدر':'FBI · العميلة سارة كول'}</div><p class="pno">${no}</p><p>${call?'مكالمة واردة لإسلام…':'المكالمة جارية 00:07'}</p><p style="line-height:1.8">${box.innerHTML}</p><div class="pacts"></div>`;
+  h.style.display='none';box.replaceWith(ph);const acts=ph.querySelector('.pacts');
+  if(call){const no_=document.createElement('button');no_.textContent='رفض';no_.onclick=()=>{ph.querySelector('.pnm').textContent='قيس: رُد يا إسلام، هاي ما بتنرفض!'};acts.appendChild(no_);btns[0].classList.add('ok')}
+  acts.appendChild(btns[0]);return}
+ const title=h.textContent;
+ if(title==='ملف جون رايدر'){h.insertAdjacentHTML('afterend','<div class="team"><i>ع</i><div><b>عماد</b><br>مساعد المحقق إسلام، مسؤول الأدلة.</div></div><div class="team"><i>ق</i><div><b>قيس</b><br>مساعد المحقق إسلام، مسؤول التحريات.</div></div>');return}
+ if(r.querySelector('#bk'))return;
+ const kind=r.querySelector('#in')?'code':r.querySelector('.b.f')?'doc':btns.some(b=>b.textContent==='اعتماد')?(btns.some(b=>b.hasAttribute('aria-pressed'))||/رتّب|ترتيب|المرافعة/.test(title+root.textContent)?'seq':'multi'):r.querySelector('p:not(.s)')?(/معاينة|مكتبة/.test(title)?'look':'pick'):null;
+ if(!kind)return;const [who,txt]=SAY[kind][n++%SAY[kind].length].split('|');
+ h.insertAdjacentHTML('afterend',`<div class="team"><i>${who[0]}</i><div><b>${who}</b><br>${txt}</div></div>`)}
+new MutationObserver(()=>queueMicrotask(run)).observe(document.body,{childList:true,subtree:true});
+const prev=draw;draw=function(){prev.apply(this,arguments);const u=document.querySelector('#ryhelp ul');if(u&&!u.dataset.ph){u.dataset.ph=1;u.insertAdjacentHTML('beforeend','<li><b>المكالمات:</b> بيرن تلفون إسلام والـFBI على الشاشة. اكبس «الرد».</li><li><b>فريقك:</b> عماد وقيس معك طول القضية، بيعلّقوا على كل خطوة بدون ما يكشفوا الحل.</li>')}};draw();
+})();
+</script>
+<style>
+#ry .ryfaces~.fly{display:none}
+#ry .ryfaces{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:10px 0}
+.ryfaces figure{margin:0;width:86px;background:#efe6cf;padding:4px 4px 2px;box-shadow:0 8px 18px #000b;transform:rotate(-2deg)}
+.ryfaces figure:nth-child(even){transform:rotate(2deg)}
+.ryfaces svg{display:block;width:100%}.ryfaces figcaption{color:#231d12;font-size:12px;font-weight:800;text-align:center;line-height:1.7}
+#bigph{position:fixed;inset:0;z-index:2147483001;background:#000d;display:grid;place-items:center;direction:rtl;color:#fff;text-align:center;line-height:1.8}
+#bigph>div{width:min(330px,88vw);border:9px solid #05060a;outline:2px solid #444a5c;border-radius:42px;background:linear-gradient(170deg,#1c2b4a,#070a12);padding:30px 18px}
+#bigph i{display:grid;place-items:center;width:96px;height:96px;margin:0 auto 12px;border-radius:50%;border:3px solid #d9b45f;font:900 24px sans-serif;color:#f3d58a;animation:bg 1.2s ease-out infinite}
+@keyframes bg{from{box-shadow:0 0 0 0 #3ddc8499}to{box-shadow:0 0 0 28px #3ddc8400}}
+#bigph button{width:74px;height:74px;border-radius:50%;border:0;margin:14px 18px 0;background:#d93a34;color:#fff;font:inherit;font-weight:800;cursor:pointer}#bigph button.ok{background:#1fa855}
+</style>
+<script>
+(()=>{
+// رسومات أصلية لشخصيات ملف رايدر: [بشرة، شعر، قصة، لحية، نظارة، لبس]
+const P={'رايدر':['جون رايدر','#d9a982','#2a1d16','slick','stubble',0,'#14161d'],'كول':['العميلة سارة كول','#e6bc98','#5a2f1c','long','',0,'#1c2a4a'],'ريفز':['الضابط ريفز','#b98562','#17110d','crop','mustache',0,'#22324f'],'هيل':['المحامي هيل','#e2b592','#9a9a9e','side','',1,'#2d2a33'],'ميرسر':['دان ميرسر','#d7a47f','#7a5a35','side','',0,'#4a4238'],'كرين':['وليم كرين','#e0b697','#d8d8d8','bald','beard',1,'#b8621e'],'بويد':['تومي بويد','#c9926c','#2b1b10','crop','stubble',0,'#b8621e'],'رويز':['هكتور رويز','#a9744f','#1b1512','slick','mustache',0,'#b8621e']};
+const face=([n,sk,hr,cut,bd,gl,cl])=>`<figure><svg viewBox="0 0 60 72" role="img" aria-label="${n}"><rect width="60" height="72" fill="#39435c"/><path d="M0 10h60M0 24h60M0 38h60M0 52h60" stroke="#fff" stroke-opacity=".12"/>${cut==='long'?`<path d="M12 56C8 22 18 8 30 8s22 14 18 48z" fill="${hr}"/>`:''}<path d="M24 40h12v14H24z" fill="${sk}"/><path d="M4 72c2-17 12-20 20-22l6 7 6-7c8 2 18 5 20 22z" fill="${cl}"/><ellipse cx="30" cy="30" rx="13" ry="17" fill="${sk}"/>${{slick:`<path d="M16 28C13 8 45 5 45 27c-3-8-6-11-9-12-6 4-14 4-18 3z" fill="${hr}"/>`,crop:`<path d="M17 25c0-18 26-18 26 0-4-7-22-7-26 0z" fill="${hr}"/>`,side:`<path d="M16 29C14 9 46 9 44 29l-3-10c-9 2-16 0-20-3z" fill="${hr}"/>`,long:`<path d="M17 28c0-19 26-19 26 0-6-2-11-6-14-11-2 6-7 9-12 11z" fill="${hr}"/>`,bald:`<path d="M17 33c-3-6-2-12 1-14l1 9zM43 33c3-6 2-12-1-14l-1 9z" fill="${hr}"/>`}[cut]}<path d="M21 26l7 1M39 26l-7 1" stroke="${hr}" stroke-width="1.6"/><g fill="#1a1410"><circle cx="24.500" cy="30" r="1.5"/><circle cx="35.500" cy="30" r="1.5"/></g><path d="M30 30l-2 8h3" stroke="#0005" fill="none"/>${bd==='beard'?`<path d="M18 36c2 16 22 16 24 0-5 7-19 7-24 0z" fill="${hr}"/>`:bd==='stubble'?'<path d="M18 36c2 15 22 15 24 0-5 6-19 6-24 0z" fill="#0004"/>':bd==='mustache'?`<path d="M24 40q6-4 12 0-6-1-12 0z" fill="${hr}" stroke="${hr}" stroke-width="1.5"/>`:''}<path d="M25 42q5 1.5 10-.5" stroke="#6b2f27" stroke-width="1.4" fill="none"/>${gl?'<g fill="none" stroke="#20242e" stroke-width="1.2"><rect x="20" y="27" width="9" height="6" rx="2"/><rect x="31" y="27" width="9" height="6" rx="2"/><path d="M29 29h2"/></g>':''}<path d="M30 13c10 1 13 8 13 17 0 10-6 17-13 17z" fill="#000" opacity=".22"/></svg><figcaption>${n}</figcaption></figure>`;
+function faces(){const r=document.getElementById('ry');if(!r)return;const root=r.firstElementChild,h=root&&root.querySelector('h2');if(!h||root.dataset.fc||r.querySelector('#ryph'))return;root.dataset.fc=1;
+ const home=h.textContent==='ملف جون رايدر',t=root.textContent,keys=home?['رايدر','كول']:Object.keys(P).filter(k=>t.includes(k)||(k==='رايدر'&&t.includes('Ryder'))).slice(0,3);
+ if(keys.length)h.insertAdjacentHTML('afterend','<div class="ryfaces">'+keys.map(k=>face(P[k])).join('')+'</div>')}
+// التلفون بيرن بآخر القضايا الكبرى والتفاعلية
+function ring(){const h=[...document.querySelectorAll('main h2,#lab h2')].find(x=>/الحكم: مذنب|انحلت القضية/.test(x.textContent));if(!h||h.dataset.rang||document.getElementById('bigph'))return;h.dataset.rang=1;
+ const o=document.createElement('div');o.id='bigph';const no=`+1 (202) 555-01${String(Math.floor(Math.random()*100)).padStart(2,'0')}`;
+ let tm,ac;const beep=()=>{try{const s=JSON.parse(localStorage.getItem('dg_snd')||'{}');if(s.on===false)return;ac=ac||new AudioContext();[0,.45].forEach(t=>{const x=ac.createOscillator(),g=ac.createGain();x.frequency.value=440;g.gain.value=.05;x.connect(g);g.connect(ac.destination);x.start(ac.currentTime+t);x.stop(ac.currentTime+t+.3)})}catch(e){}};
+ o.innerHTML=`<div role="dialog" aria-label="مكالمة واردة"><i>FBI</i><b>FBI · العميلة سارة كول</b><p dir="ltr">${no}</p><p class="msg">مكالمة واردة لإسلام…</p><button>رفض</button><button class="ok">الرد</button></div>`;
+ document.body.appendChild(o);beep();tm=setInterval(beep,2600);
+ const[no_,yes]=o.querySelectorAll('button'),stop=()=>{clearInterval(tm);o.remove()};no_.onclick=stop;
+ yes.onclick=()=>{clearInterval(tm);o.querySelector('.msg').textContent='«مبروك يا إسلام، القضية تسكّرت. عماد وقيس بيسلّموا عليك. ارتاح شوي، في ملفات تانية بتستنى.»';yes.remove();no_.textContent='إنهاء'}}
+new MutationObserver(()=>queueMicrotask(()=>{faces();ring()})).observe(document.body,{childList:true,subtree:true});
+const prev=draw;draw=function(){prev.apply(this,arguments);const u=document.querySelector('#ryhelp ul');if(u&&!u.dataset.pt){u.dataset.pt=1;u.insertAdjacentHTML('beforeend','<li><b>صور الشخصيات:</b> بتظهر صورة كل شخص لما ينذكر بالملف.</li><li><b>القضايا الكبرى والتفاعلية:</b> لما تحلها بيرن تلفونك بمكالمة من الـFBI.</li>')}};draw();
 })();
 </script>
 </body>
