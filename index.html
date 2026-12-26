@@ -2326,6 +2326,17 @@ draw=function(){prev.apply(this,arguments);
 <li><b>القبض:</b> إذا اتهمت الفاعل الصح بتقبض عليه الشرطة، وإذا غلطت بيضل هربان.</li></ul>`;
   const after=[...m.querySelectorAll("h2")].find(h=>h.textContent.includes("خطوات اللعب"))?.nextElementSibling;
   after?after.after(d):m.appendChild(d)}
+ if(!$("newhelp")){const d=document.createElement("div");d.id="newhelp";
+  const sec=(t,a)=>`<h2 style="margin-top:18px">${t}</h2><ul style="padding-inline-start:20px">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  d.innerHTML=sec("الممنوعات",["100 قضية تهريب وممنوعات: سلاح ومخدرات ومتفجرات وغيرها. بتلاقيها بصفحة القضايا بزر «الممنوعات»، وكلها مفتوحة من البداية.",
+   "<b>الملف:</b> اقرأ البلاغ وأسماء المشتبهين والمطلوب منك قبل ما تبلّش.",
+   "<b>انتبه للتمويه:</b> مش كل دليل مشبوه بيعني مذنب. اربط دليلين أو أكتر، وشوف مين بيعرف إشي ما انحكى له.",
+   "<b>الإجراءات:</b> بأغلب القضايا محدودة، وعددها مكتوب بالملف، فاختار شو تفحص ومين تسأل.",
+   "<b>الحل:</b> اجمع الأدلة المطلوبة، وحدد الفاعل <b>ودافعه</b>."])+
+  sec("التاجر الكبير",["سلسلة من 3 قضايا ورا بعض: «أول خيط»، وبعدها «الصيدلية»، وبعدها «الراس».",
+   "كل حلقة بتنفتح بس لما تخلّص اللي قبلها، فابدأ من الأولى.",
+   "تابع <b>النجمة السوداء</b> من قضية لقضية لحتى تعرف مين «المعلّم»."]);
+  const h=m.querySelector("h2");h?h.after(d):m.prepend(d)}
  if(entering){const top=()=>window.scrollTo({top:0,behavior:"instant"});top();requestAnimationFrame(top);setTimeout(top,120)}
 };
 })();
