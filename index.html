@@ -628,7 +628,7 @@ coffee:{f:"ما في على الفنجان بصمات غريبة: على الأ�
 seal1:{f:"مقبض الباب الخلفي ممسوح.",d:"قطرة مي مطر وخيط صوف على كرسي المكتب.",p:"سجل الهاتف: الساعة 8:30 وصلت لمازن رسالة من رقم مجهول، وموقّعة بحرف «خ» (نفس الحرف اللي على ختم الشمع)."},
 seal2:{f:"الختم ما عليه بصمات.",d:"أثر دهان أزرق على مقبض باب المرسم من برا.",p:"هاتف وائل: آخر محاولة اتصال كانت بخبير التقييم 9:50."},
 seal3:{f:"على ظهر الختم بصمة إبهام بتطابق البصمات على دفتر الحارس.",d:"رماد اللوحات فيه ألياف من قماش زي الحراسة.",p:"الرقم اللي بعت رسالة «خ» لمازن اشتغل الليلة من جنب كابينة الحارس."}};
-function test(c,t){
+function test(c,t){if(c.id.startsWith("mkr_"))return t==="h"&&c.id==="mkr_ripper"?"بالملف: خط <b>ساتكليف</b> ما طابق رسائل «جاك».":"ما في نتيجة موثقة بالملف لهذا الفحص.";
  if(FOR[c.id])return FOR[c.id][t];
  const keys=Object.keys(c.S),k=[].concat(c.kill),free=keys.filter(x=>!k.includes(x)),n=c._n||0;
  const out1=free[n%free.length],other=free[(n+1)%free.length];
@@ -2946,7 +2946,7 @@ if(rain&&(i===0||i===3)){g.strokeStyle="#9fc4ff55";g.lineWidth=1;for(let k=0;k<6
 g.restore();for(let k=0;k<220;k++)box(Math.random()*W,Math.random()*H,1,1,"#ffffff22");box(0,0,W,3,"#000");g.fillStyle="#fff";g.font="11px monospace";g.textAlign="left";const tm=String(c.intro).match(/(\d{1,2}):(\d{2})/);g.fillText(`CAM ${1+items%4}  `+(/مش معروف/.test(c.intro)?"--:--":tm?`${tm[1]}:${tm[2]}`:`${String(hh).padStart(2,"0")}:${String(mm+i*3).padStart(2,"0")}`),8,16);if((now/600|0)%2){g.fillStyle="#f33";g.beginPath();g.arc(W-14,13,5,0,7);g.fill()}
 if(shown!==i){shown=i;P.textContent=[lines[0],lines[1]||`المكان: ${place}.`,lines[2]||c.t,last][i]||c.t}
 requestAnimationFrame(frame)})(t0)}
-document.addEventListener("click",e=>{const b=e.target.closest?.("#rebtn");if(!b||b.disabled||!st.cs)return;e.stopImmediatePropagation();e.preventDefault();play(st.cs)},true);
+document.addEventListener("click",e=>{const b=e.target.closest?.("#rebtn");if(!b||b.disabled||!st.cs)return;e.stopImmediatePropagation();e.preventDefault();if(st.cs.play)window.realShow(st.cs);else play(st.cs)},true);
 // بلّغ عن مشكلة
 const prev=draw;draw=function(){prev.apply(this,arguments);if(!st.cs||!["case","scene","talk","book","accuse"].includes(st.tab)||$("rep"))return;
 const d=document.createElement("details");d.id="rep";d.className="found";d.innerHTML=`<summary>🚩 بلّغ عن مشكلة</summary><textarea rows="3" placeholder="شو المشكلة؟" style="width:100%;font:inherit;padding:8px" aria-label="وصف المشكلة"></textarea><button class="chip">انسخ البلاغ وافتح انستغرام</button><p class="meta" role="status"></p>`;
@@ -3008,6 +3008,31 @@ const now=t+"|"+(m.querySelector(".say q")?.textContent||"")+"|"+(/الأخطا�
 if(now!==key){const first=!key;key=now;if(verdict){stop();bang()}else{crowd();if(!first){bang();if(/الأخطاء: [1-9]/.test(now))setTimeout(()=>{if(!quiet()&&window.speechSynthesis){const u=new SpeechSynthesisUtterance("هدوء بالقاعة.");u.lang="ar";speechSynthesis.speak(u)}},900)}}}};
 document.addEventListener("click",e=>{if(e.target.closest?.("#sum button"))setTimeout(()=>{crowd();bang()},200)},true);
 setInterval(()=>{if(quiet()||!document.getElementById("hall"))stop()},800);
+})();
+</script>
+<script id="realfiles">
+(()=>{
+const LOCK=true;
+const ICON='<svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="#f3d58a" stroke-width="3" stroke-linecap="round"><path d="M14 44c-6-16 4-32 18-32s22 12 18 28M21 50c-6-14-2-30 11-30s15 12 11 28M28 54c-4-12-4-26 4-26s6 14 3 26"/><path d="M2 40l60-14" stroke="#a3281f" stroke-width="9"/></svg>';
+const R=[];
+R.forEach(c=>{CASES.push(c);const A=getAll();if(!A.some(x=>x.id===c.id))A.push(c)});
+const el=()=>document.getElementById("main");
+function view(){const m=el();m.innerHTML="<h2>قصص حقيقية</h2>"+R.map((c,i)=>`<button class="item" data-c="${i}"><b>${c.t}</b><br>${c.sum}</button>`).join("");
+m.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>openCase(R[b.dataset.c]))}
+function show(c){let i=0;const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:99999;background:#07090f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center";
+const r=()=>{const [e,t]=c.play[i];o.innerHTML=`<small>تمثيل توضيحي ${i+1} / ${c.play.length}</small><div style="font-size:84px">${e}</div><p style="font-size:22px;max-width:30em">${t}</p><button class="go">${i<c.play.length-1?"التالي":"إغلاق"}</button>`;o.querySelector("button").onclick=()=>{if(++i<c.play.length)r();else o.remove()}};r();document.body.appendChild(o)}
+window.realShow=show;
+function clean(){const c=st.cs;if(!c||!c.id.startsWith("mkr_"))return;const rb=el().querySelector("#rebtn");if(rb&&!rb.disabled)rb.onclick=()=>show(c);el().querySelectorAll(".found").forEach(d=>{if(d.textContent.includes("الطبيب الشرعي")&&!d.dataset.r){d.dataset.r=1;d.innerHTML="<b>🩺 الطب الشرعي (من الملف)</b><p>"+c.path+"</p>"}});el().querySelectorAll(".idc,#warbox").forEach(n=>n.remove());[...el().children].forEach(n=>{if(n.textContent.trim().startsWith("دردش معه"))n.remove()});el().querySelectorAll('[data-x]').forEach(b=>{const w=b.closest(".row").parentElement;if(w!==el())w.remove()})}
+function tile(){const m=el();if(st.tab!=="home"||m.querySelector("#realbtn")||m.dataset.real)return;
+const b=document.createElement("button");b.id="realbtn";b.disabled=LOCK;
+b.style.cssText="display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;padding:14px;border-radius:14px;border:1px solid #d9b45f;background:#1d2440;color:#f3d58a;font:inherit;font-weight:800;text-align:start"+(LOCK?";opacity:.6":"");
+b.innerHTML=ICON+`<span>${LOCK?"🔒 قصص حقيقية — قريباً":"قصص حقيقية"}</span>`;
+if(!LOCK)b.onclick=()=>{st.tab="real";draw()};
+const r=m.querySelector("#rybtn");r?r.after(b):m.appendChild(b)}
+const prev=draw;draw=function(){if(st.tab==="real"){el().dataset.real=1;view();return}delete el().dataset.real;prev();clean();
+if(st.tab==="help"&&!el().querySelector("#realhelp")){const d=document.createElement("div");d.id="realhelp";d.className="found";d.innerHTML="<b>قصص حقيقية:</b> "+(LOCK?"قريباً.":"أيقونة بالرئيسية. القصة بتنلعب زي أي قضية: مسرح، دفتر، استجواب، طب شرعي واتهام. أجوبة المشتبهين ملخّص من الملف مش كلامهم الحرفي، وتمثيل المشهد توضيحي ومبني على أحداث القصة نفسها. بعض الأدلة بتنفتح بالترتيب، ومعك 24 إجراء.");el().appendChild(d)}tile()};
+new MutationObserver(()=>{if(st.tab==="home")tile();clean()}).observe(el(),{childList:true,subtree:true});
+draw();
 })();
 </script>
 </body>
