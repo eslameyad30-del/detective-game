@@ -68,7 +68,7 @@ p{margin:0 0 12px}
 const nz=s=>String(s).replace(/<svg[\s\S]*?<\/svg>/g," ").replace(/<[^>]+>/g," ").replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/(.)\1{2,}/g,"$1").replace(/[^\u0621-\u064A0-9a-z]+/gi," ").trim();
 const TOPIC=[
 [/دين|ديون|قرض|اقترض|استلف|سلف|مصاري|فلوس|مال|مادي|كمبيال|رهن|حجز|راتب/,"أيوه، وضعي المادي مش منيح، ما بنكر. بس مش كل واحد عليه دين بيعمل جريمة."],
-[/عمليه|مريض|مرض|مستشفي|علاج/,"هاد ظرف عيلتي وبوجعني أحكي فيه. بس ما بيثبت إني عملت إشي."],
+[/عمليه|مريض|مرض|مستشفي|علاج/,"الموضوع بيخص مرض وعلاج بعيلتي، وبوجعني أحكي فيه. بس ما بيثبت إني عملت إشي."],
 [/مشتري|يبيع|بيع|غالي/,"سألت عن السوق، صح. السؤال مش جريمة."],
 [/خلاف|خناق|تهديد|هدد|انتقام|طرد|غاضب|زعل/,"كان بينا خلاف، بس الخلاف بيصير بين كل الناس."],
 [/دخل|طلع|ساعه|كاميرا|بطاقه|سجل/,"أوقاتي زي ما هي. قارنها بأوقات الباقيين قبل ما تحكم."]];
@@ -91,7 +91,7 @@ const MORE=[
 [/متوتر|خايف|مرتبك|ليش هيك|ليش معصب/,()=>"طبعاً في توتر، مين بيرتاح بالتحقيق؟"],
 [/ساعدني|ساعدنا|تعاون|احكي الحقيقه|قول الحقيقه|احكي الصراحه/,()=>"أنا متعاون. اسألني عن وقتي، أو عن إشي شفته، أو فرجيني دليل."],
 [/مع مين|كان معك|معك حدا|مين شافك|شاهد|اثبات|يثبت/,s=>"مين كان معي؟ قارن كلامي بسجل المكان وأقوال الباقيين."]];
-function reply(c,w,text){const s=c.S[w],m=canon(nz(text)),a=(st.asked[w]=st.asked[w]||[]);
+function reply(c,w,text){const s=c.S[w],m=canon(nz(text)),a=(st.asked[w]=st.asked[w]||[]); if(/اسم (اي )?دليل/.test(m))return "أي دليل قصدك؟ اكتبلي اسمه زي ما هو مكتوب بدفترك، وبجاوبك عليه.";
 if(/قاتل|قتلت|سرقت|زورت|اعترف|كذاب|كذب|مجرم|انت اللي|انتي اللي/.test(m))return "أنا؟! هاد اتهام كبير. إذا معك دليل فرجيني ياه.";
 const names=Object.values(c.S).map(x=>nz(x.n)),stop=["تخص","دفتر","ورقه","سجل","تقرير","غرض","علي","الي","هاي","هاد"];
 const words=x=>nz(x).split(" ").map(y=>y.replace(/^ال/,"")).filter(y=>y.length>2&&!stop.includes(y)&&!names.some(n=>n.includes(y)));
@@ -99,7 +99,7 @@ let best,score=0;for(const k of st.found){const n=words(c.EV[k][0]).filter(x=>m.
 if(!best){const h=TOPIC.slice(0,4).find(x=>x[0].test(m));if(h)best=[...st.found].find(k=>{const t=nz(c.EV[k][1]);return t.includes(nz(s.n))&&h[0].test(t)})}
 if(!best&&/ورقه/.test(m))best=[...st.found].find(k=>{const t=nz(c.EV[k][0]);return t.includes("ورقه")&&t.includes(nz(s.n))});
 if(!best&&/ورقه|دليل/.test(m))best=[...st.found].find(k=>nz(c.EV[k][0]+" "+c.EV[k][1]).includes(nz(s.n)));
-if(best){const cf=(st.conf[w]=st.conf[w]||[]);if(!cf.includes(best))cf.push(best);return evReply(c,w,best)}
+if(best){const cf=(st.conf[w]=st.conf[w]||[]);if(!cf.includes(best))cf.push(best);return "بخصوص «"+c.EV[best][0]+"»: "+evReply(c,w,best)}
 const other=Object.values(c.S).find(x=>x!==s&&m.includes(nz(x.n)));
 if(other)return other.n+"؟ بعرفه من بعيد. ما بقدر أشهد عليه بإشي مش متأكد منه. اسأله وقارن كلامه بالأدلة.";
 const mo=MORE.find(x=>x[0].test(m));if(mo)return mo[1](s);
@@ -634,9 +634,9 @@ function test(c,t){if(c.id.startsWith("mkr_"))return t==="h"&&c.id==="mkr_ripper
  const out1=free[n%free.length],other=free[(n+1)%free.length];
  if(t==="f")return `البصمات ما بتربط <b>${c.S[out1].n}</b> بالحادثة.`;
  if(t==="d")return `العينة ناقصة، بتتطابق مع <b>${keys.filter(x=>x===k[0]||x===other).map(x=>c.S[x].n).join("</b> أو <b>")}</b>.`;
- return "سجل الاتصالات ما فيه إشي حاسم. مش كل فحص بيفيد!";
+ const nm=a=>a.map(x=>c.S[x].n);const pair=nm(keys.filter(x=>x===k[0]||x===other));return `سجل الأبراج: تلفون <b>${c.S[out1].n}</b> كان بعيد عن المكان وقت الحادثة. ${pair.length>1?`أما تلفون <b>${pair[0]}</b> وتلفون <b>${pair[1]}</b> فانطفوا حوالي نفس الوقت.`:`أما تلفون <b>${pair[0]}</b> فانطفى حوالي وقت الحادثة.`}`;
 }
-const done_=c=>{const a=LS.get("dg_for_v1")[c.id];return Array.isArray(a)?a:[]};
+window.TEST=(c,t)=>test(c,t); const done_=c=>{const a=LS.get("dg_for_v1")[c.id];return Array.isArray(a)?a:[]};
 const opened=c=>done_(c).length;
 const reportHTML=c=>TESTS.filter(([t])=>done_(c).includes(t)).map(([t,l])=>`<div class="found"><b>${l}</b><br>${test(c,t)}</div>`).join("");
 function forensic(){const c=C(),m=$("main"),cost=c.lim?2:0,no=c.lim&&c.lim-st.acts<cost;
@@ -671,7 +671,7 @@ function profile(){
 
 // وضع التحدي
 const T=()=>LS.get("dg_timer");
-const pill=document.createElement("div");pill.id="timer";pill.className="stamp";pill.style.cssText="position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;transform:none;padding:4px 14px";pill.hidden=true;document.body.appendChild(pill);
+const pill=document.createElement("div");pill.id="timer";pill.className="stamp";pill.style.cssText="position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;transform:none;margin-bottom:64px;padding:4px 14px";pill.hidden=true;document.body.appendChild(pill);
 function tick(){const e=st.cs&&T()[st.cs.id];pill.hidden=!e||e==="end";if(pill.hidden)return;const left=Math.ceil((e-Date.now())/1000);
  pill.textContent=left>0?`⏱️ ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`:"⏱️ خلص الوقت، كمّل على مهلك"}
 setInterval(tick,500);
@@ -739,7 +739,7 @@ function build(n){
   if(has(1).includes(i))c.trace=i===k?"...أكيد علق فيي لما مريت من هناك الصبح. أو... لا تسألني.":"هالأثر منتشر بكل مكان بشغلنا.";
   c.cam=i===k?"شايف؟ الكاميرا بتقول إني كنت بعيد!":"أيوه هاد أنا، بس احسب الوقت صح.";
   if(tw===2&&i===ac)c.msg="...ما كنت متوقع توصل لهون.";
-  S["s"+i]={n:nm[i],r:rl[i]+"، "+(24+Math.floor(r()*34))+" سنة",c,av:AV(n*10+i+7),q:[["وين كنت وقت الحادثة؟",i===k?"كنت بالاستراحة، اسألوا الكاميرا.":pk(SEC)+"، وكنت بالاستراحة."],["شو علاقتك بالموضوع؟",pk([`أنا ${rl[i]} وبعمل شغلي وبس.`,`أنا من سنين بشتغل هون، وعمره ما صار هيك.`,`${obj}؟ أول مرة بقرب منه من أسبوع.`])],["شو شفت أو سمعت؟",pk([f1+"، ما انتبهت لإشي تاني.",f2+"، كنت ملهي.","ولا إشي، صدقني."])]]}});
+  S["s"+i]={n:nm[i],r:rl[i]+"، "+(24+Math.floor(r()*34))+" سنة",c,av:AV(n*10+i+7),q:[["وين كنت وقت الحادثة؟",i===k?"كنت بالاستراحة، اسألوا الكاميرا.":pk(SEC)+"، وكنت بالاستراحة."],["شو علاقتك بالموضوع؟",pk([`أنا ${rl[i]} وبعمل شغلي وبس.`,`علاقتي شغل وبس: أنا هون من سنين، وما كان بيني وبين حدا مشاكل.`,`${obj}؟ أول مرة بقرب منه من أسبوع.`])],["شو شفت أو سمعت؟",pk([f1+"، ما انتبهت لإشي تاني.",f2+"، كنت ملهي.","ولا إشي، صدقني."])]]}});
  if(tw===0){S["s"+w].c.trace="طيب بغيّر كلامي: شفت "+rl[k]+" طالع من المكان مستعجل. خفت أحكي."+(S["s"+w].c.trace?" وأنا الأثر من شغلي.":"");twist="وشاهد غيّر أقواله لما انواجه."}
  const [kk,line]=KN[h.kd],v=pk(VC);
  return{id:"g"+n,k:kk,t:`قضية ${n}. ${kk} في ${place}`,lv,lim:h.lim,need:4,hints:null,sum:`${kk}. ${place}. 5 مشتبهين. ${h.lim?h.lim+" إجراء":"بلا حد للإجراءات"}.`,
@@ -787,7 +787,7 @@ const b=gen;gen=n=>mod(b(n),n);_qa.TW.forEach((c,i)=>mod(c,600+i*13+7));
 TESTS.push(["h","✍️ خط اليد"],["s","👟 آثار الأقدام"],["v","🎥 تحسين التسجيل"],["c","🧵 الألياف"]);
 const t0=test;test=(c,t)=>{if(!"hsvc".includes(t))return t0(c,t);
  const inn=Object.keys(c.S).filter(x=>![].concat(c.kill).includes(x)),q=(c._n||c.id.length*3)+t.charCodeAt(0),x=c.S[inn[q%inn.length]].n;
- return{h:`الخط بالأوراق مش خط <b>${x}</b>.`,s:`مقاس الأثر ما بيطابق <b>${x}</b>.`,v:"التسجيل بعد التحسين بيبين شخص واحد من ظهره، والوجه مش واضح.",c:`الألياف ما بتطابق أواعي <b>${x}</b>.`}[t]};
+ const V=[...c.id+(c.t||"")].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,q)%5; if(t==="v")return [`بعد التحسين بيبين شخص من ضهره، والوجه مش واضح.`,`الصورة وضحت: حدا حامل كيس وماشي بسرعة، والطاقية مغطية وجهه.`,`الكاميرا فيها فراغ دقيقتين. حدا فصلها أو انقطع التيار.`,`بيبين انعكاس شخص على الزجاج، وطوله متوسط. ما بيكفي للتعرف.`,`الملامح مش واضحة، بس الشخص اللي بالتسجيل مش <b>${x}</b>: المشية مختلفة.`][V]; if(t==="c")return [`الألياف ما بتطابق ملابس <b>${x}</b>.`,`ألياف صوف غامقة، مختلفة عن ملابس <b>${x}</b>.`,`ألياف قفاز شغل منتشر بالسوق. ملابس <b>${x}</b> ما بتطابق.`][V%3]; return{h:`الخط بالأوراق مش خط <b>${x}</b>.`,s:`مقاس الأثر ما بيطابق <b>${x}</b>.`,v:"التسجيل بعد التحسين بيبين شخص واحد من ظهره، والوجه مش واضح.",c:`الألياف ما بتطابق أواعي <b>${x}</b>.`}[t]};
 // الجيران والوحدة الخاصة
 const d0=draw;draw=function(){
  d0();const c=st.cs,m=$("main");if(!c||st.done)return;
@@ -952,13 +952,13 @@ function view(){
   `<h2>الأدلة</h2>`+ks.map(k=>s.f.includes(k)?found(k):btn("f:"+k,"افحص: "+P.ev[k][0])).join("")+`<h2>الاستجواب</h2>`+qs.map(([id,n,q,a])=>s.a.includes(id)?`<div class="say"><q>${n}: ${q}</q>${a}</div>`:btn("q:"+id,`${n}: ${q}`)).join("");
   if(ks.every(k=>s.f.includes(k))&&qs.every(x=>s.a.includes(x[0])))h+=`<h2>${s.p===1?"مين بتقبض عليه؟":"مين القاتل الحقيقي؟"}</h2>`+b.names.map((n,i)=>btn("c:"+i,n)).join("")}
  else if(s.p===2)h=`<h2>تم القبض على ${b.names[b.first]}</h2><p>${b.mid}</p>`+btn("n","كمّل للبارت 2");
- else if(s.p===4){h=`<h2>المحكمة</h2><p>${b.def} بالقفص. رد على كل اعتراض بالدليل الصح. الأخطاء: ${s.x} من 3.</p><div class="say"><q>${CT[s.i][0]}</q></div>`+Object.keys(P2.ev).map(k=>btn("e:"+k,P2.ev[k][0])).join("")}
+ else if(s.p===4){h=`<h2>المحكمة</h2><p>${b.def} بالقفص. رد على كل اعتراض بالدليل الصح. الأخطاء: ${s.x} من 3.</p><div class="say"><q>${CT[s.i][0]}</q></div>${s.msg?`<div class="found">${s.msg}</div>`:""}`+Object.keys(P2.ev).map(k=>btn("e:"+k,P2.ev[k][0])).join("")}
  else h=`<h2>${s.p===5?"الحكم: مذنب":"الحكم: براءة لنقص الأدلة"}</h2><p>${s.p===5?b.win+" (50 🪙 لأول فوز)":"المتهم طلع من القاعة حر. ارجع رتّب أدلتك."}</p>`+btn("r",s.p===5?"العب من الأول":"أعد المحاكمة");
  m.innerHTML=h;
  m.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const[t,v]=b.dataset.a.split(":");
   if(t==="f")s.f.push(v);if(t==="q")s.a.push(v);if(t==="n")s.p=3;
   if(t==="c"){if((s.p===1&&+v===BIG[B].first)||(s.p===3&&+v===BIG[B].last)){s.p=s.p===1?2:4}else alert("الأدلة ما بتدعم هالاتهام. راجعها.")}
-  if(t==="e"){if(v===CT[s.i][1]){s.i++;if(s.i===CT.length){s.p=5;const w=LS.get("dg_wallet");if(!LS.get("dg_bigwon")["v"+B]){w.c=(w.c||0)+50;LS.set("dg_wallet",w);LS.set("dg_bigwon",{...LS.get("dg_bigwon"),["v"+B]:1})}}}else{s.x++;alert("القاضي: هالدليل ما بيرد على الاعتراض.");if(s.x>=3)s.p=6}}
+  if(t==="e"){if(v===CT[s.i][1]){s.msg="";s.i++;if(s.i===CT.length){s.p=5;const w=LS.get("dg_wallet");if(!LS.get("dg_bigwon")["v"+B]){w.c=(w.c||0)+50;LS.set("dg_wallet",w);LS.set("dg_bigwon",{...LS.get("dg_bigwon"),["v"+B]:1})}}}else{s.x++;const H={book:"دليل بيبين دافع",card:"دليل عن البطاقة نفسها",taxi:"دليل بيحدد وين كان وقتها",glove:"دليل مادي",loss:"دليل عن وضع المصنع المالي",ins:"دليل عن التأمين",phone:"دليل من الاتصالات",hosp:"دليل بيثبت مكانه",ink:"دليل عن الحبر",hand:"دليل عن الخط",dose:"دليل عن الجرعة",car:"دليل عن السيارة"};s.msg="القاضي: هالدليل ما بيرد على الاعتراض. المطلوب "+(H[CT[s.i][1]]||"دليل بيرد على كلام المحامي نفسه")+".";if(s.x>=3)s.p=6}}
   if(t==="r"){if(s.p===6){s.p=4;s.i=0;s.x=0}else{LS.set(KEY(),{});draw();return}}
   put(s)})}
 const d0=draw;draw=function(){
@@ -1140,7 +1140,7 @@ let el,timer;const $=id=>document.getElementById(id);
 const stop=()=>{clearInterval(timer);timer=null};
 function page(title,html){stop();el.innerHTML=`<div><button id="lx">✕ رجوع للعبة</button><h2>${title}</h2>${html}</div>`;el.scrollTop=0;$('lx').onclick=()=>{stop();el.remove();el=null}}
 const next=()=>{S.step++;save();show()};
-const go=(msg)=>{const d=document.createElement('div');d.className='box';d.innerHTML=msg+'<br><button id="ln">تابع ←</button>';el.firstChild.appendChild(d);$('ln').onclick=next;d.scrollIntoView({block:'end'})};
+const go=(msg)=>{const d=document.createElement('div');d.className='box';d.innerHTML=msg+'<br><button id="ln">تابع ←</button>';$('lx').parentElement.appendChild(d);$('ln').onclick=next;d.scrollIntoView({block:'end'})};
 const steps=[
 ()=>{page('آخر ليلة','<div class="box">مروان، صاحب محل ساعات، انلقى فاقد الوعي بمحله الساعة 10 بالليل، والخزنة فاضية.<br>المشتبهين: <b>هاني</b> (شريكه)، <b>دانا</b> (الموظفة)، <b>سليم</b> (جاره).<br>ما تصدق حدا. دوّر بإيدك.</div><button id="s">ابدأ</button>');$('s').onclick=next},
 ()=>{page('المحل معتم','<p>حرّك إصبعك لتضوّي، واضغط على اللي بتلاقيه. المطلوب 3 أشياء.</p><div id="lroom"><button data-i="📱 تلفون مروان، مقفول برمز." style="left:12%;top:70%">📱</button><button data-i="🎂 كرت مكتوب عليه: «كل عام وإنتِ بخير يا سلمى، 14/7». ووراه بخط مروان: رمزي يوم ميلادك وبعده الشهر." style="left:72%;top:18%">🎂</button><button data-i="📄 قطع ورقة ممزقة تحت الطاولة." style="left:55%;top:80%">📄</button><span style="position:absolute;left:30%;top:25%;font-size:60px">🕰️</span><span style="position:absolute;left:65%;top:55%;font-size:60px">🪑</span><div id="ldark"></div></div><div id="lf"></div>');
@@ -1358,7 +1358,7 @@ const H=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 const pick=(a,h,k)=>a[(h>>>k)%a.length];
 const FA=['محمد','يوسف','حسن','إبراهيم','سليمان','خليل','عيسى','محمود'],FM=['العبداللات','النجار','الحداد','الخطيب','المصري','العمري','الزعبي','القيسي'],PL=['جبل الحسين','الهاشمي','الزرقاء','إربد','السلط','مادبا','العقبة','طبربور'],BL=['A+','B+','O+','AB+','O-'];
 const age=(r,h)=>+((r||'').match(/(\d+) سنة/)||[])[1]||24+h%36;
-function card(name,job,a,h,title){
+function card(name,job,a,h,title){ if(/^(المفقود|المفقودة|الضحية|صاحب البلاغ|صاحبة البلاغ)$/.test(job.trim()))job=a>=60?"متقاعد":["موظف","تاجر","معلّم","محاسب","سائق"][h%5];
 const n=name.includes(' ')?name:`${name} ${pick(FA,h,2)} ${pick(FM,h,5)}`;
 const id='0000'+String(h%1000000).padStart(6,'0');
 const rows=[['الاسم الكامل',n],['العمر',a+' سنة'],['الشغل',job],['السكن',pick(PL,h,7)],['عدد الأولاد',a<25?0:(h>>>9)%5],['فصيلة الدم',`<bdi dir="ltr">${pick(BL,h,11)}</bdi>`],['الرقم الوطني',id]];
@@ -1888,7 +1888,7 @@ const mkBtn=id=>{const b=document.createElement("button");b.id=id;b.type="button
 
 // المايك: كل واحد مايكه شغّال بيتصل بالباقي مباشرة. السماعة: بتشغّل أو بتكتم صوت الباقيين
 let mic=null,micBusy=false,spk=true,blocked=false;const out=new Map(),heard=new Map();
-const micBtn=mkBtn("micbtn"),sndBtn=mkBtn("sndbtn"),bar=mkBtn("roombar");bar.onclick=()=>show();
+const micBtn=mkBtn("micbtn"),sndBtn=mkBtn("sndbtn"),bar=mkBtn("roombar");const toCase=()=>{if(!R||!R.cid||R.players[me].res)return false;const same=st.cs&&st.cs.id===R.cid;if(same&&!["home","menu","real","big"].includes(st.tab))return false;ov.hidden=true;if(same){st.tab="case";draw()}else play();return true}; bar.onclick=()=>{if(!toCase())show()};
 function paintSnd(){const on=spk&&!blocked;sndBtn.textContent=blocked?"🔈 اضغط للسماع":spk?"🔊 السماعة":"🔇 السماعة";sndBtn.setAttribute("aria-pressed",on);sndBtn.classList.toggle("warn",blocked)}
 function playAll(){heard.forEach(h=>{h.a.muted=!spk;h.a.play().then(()=>{blocked=false;paintSnd()}).catch(e=>{if(e&&e.name==="NotAllowedError"){blocked=true;paintSnd()}})})}
 sndBtn.onclick=()=>{spk=blocked?true:!spk;blocked=false;paintSnd();playAll()};
@@ -2014,7 +2014,7 @@ function render(){
 }
 ov.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
  if(a==="create")create();else if(a==="join")join($("rcode").value.trim());else if(a==="leave")leave();
- else if(a==="mode"){R.mode=b.dataset.m;Object.values(R.players).forEach(p=>p.ready=false);send()}else if(a==="team")mine({team:+b.dataset.t});else if(a==="ready")mine({ready:!R.players[me].ready});else if(a==="start")start(b.dataset.lv);else if(a==="close"){ov.hidden=true;updateBar()}
+ else if(a==="mode"){R.mode=b.dataset.m;Object.values(R.players).forEach(p=>p.ready=false);send()}else if(a==="team")mine({team:+b.dataset.t});else if(a==="ready")mine({ready:!R.players[me].ready});else if(a==="start")start(b.dataset.lv);else if(a==="close"){ov.hidden=true;updateBar();toCase()}
  else if(a==="share"){const url=location.origin+location.pathname+"?room="+R.code,text=`تعال العب معي بتحقيقات إسلام! رمز الغرفة: ${R.code}`;
   if(navigator.share)navigator.share({text,url}).catch(()=>{});else navigator.clipboard.writeText(text+"\n"+url).then(()=>{b.textContent="انتسخت الدعوة ✓"})}};
 const prevDraw=draw;
@@ -2610,8 +2610,8 @@ const how=/طعن|سكين/.test(all)?'طعن':/(^|\s)(ال)?سم(\s|،|\.)|تس
 return{all,time,how,death:/قتل|مقتول|جثة|الوفاة/.test((c.k||'')+all),first:plain(c.intro).split(/\.(\s|$)/)[0]}};
 const report=c=>{const x=info(c);let h=0;for(const ch of c.id+c.t)h=(h*31+ch.charCodeAt(0))>>>0;const pick=(a,n)=>a[(h>>n)%a.length];
 if(x.death){const L=[{'طعن':'الجرح ضيق ومدخله واحد، وعمقه بيدل على دفعة وحدة قوية بدون تردد.','سم':'لاحظت زرقة خفيفة بالشفايف وتشنج بأصابع الإيد. المادة بلّشت تأثر خلال دقايق، مش ساعات.','خنق':'في نقط نزيف صغيرة بالعينين، وكدمات سطحية على جانبي الرقبة.','ضرب':'الإصابة ضربة وحدة، والجلد حواليها متورم، يعني القلب كان لسا شغال وقتها.','':'ما في علامة وحدة بتحسم السبب. طلبت فحص سموم وأنسجة.'}[x.how]];
-L.push(pick(['ما في جروح دفاعية على الإيدين: الضحية غالبًا تفاجأ.','في خدوش خفيفة على الساعد: الضحية حاول يدافع عن حاله للحظات.'],0));
-L.push(pick(['تصلب الجثة كان ببدايته وقت المعاينة، وحرارتها لسا ما نزلت كتير.','الزرقة الرمية متوافقة مع وضعية الجثة: ما انتقلت من مكانها.'],3));
+L.push(pick(['ما في جروح دفاعية على الإيدين: الضحية غالبًا تفاجأ.','في خدوش خفيفة على الساعد: الضحية حاول يدافع عن حاله للحظات.','ظفر مكسور بالإيد اليمين، يعني صار شد ومسك.','الملابس مرتبة وما في علامات عراك.','في كدمة قديمة ما إلها علاقة بالحادثة.'],0));
+L.push(pick(['تصلب الجثة كان ببدايته وقت المعاينة، وحرارتها لسا ما نزلت كتير.','الزرقة الرمية متوافقة مع وضعية الجثة: ما انتقلت من مكانها.','الزرقة الرمية مش مطابقة للوضعية: احتمال الجثة انقلبت بعد الوفاة.','برودة المكان أثرت، فتقدير وقت الوفاة فيه هامش أوسع.','ساعة الإيد سليمة وشغالة، ما بتساعد بتحديد الوقت.'],3));
 L.push(pick(['المعدة فيها بقايا وجبة خفيفة ما انهضمت.','تحت الأظافر ألياف قماش دقيقة، بعتها للمختبر.','على الكم بقعة مشروب لسا ما نشفت تمامًا وقت الوصول.'],6));return L}
 return[pick(['سطح المكان المستهدف ممسوح بعناية: اللي عملها فكر بالبصمات.','في لطخات قفاز على السطح، واتجاهها من فوق لتحت.'],0),pick(['ما في إشي تاني مبعثر: راح على هدفه مباشرة.','الأغراض القريبة انزاحت شوي وانرجعت، بس خط الغبار فضحها.'],3),pick(['رفعت ألياف دقيقة عن الحافة، بعتها للمختبر.','على الأرض ذرات طين ناشف، مش من أرضية المكان.','في أثر خدش حديث وصغير على الحافة.'],6),'تقديري إن العملية ما طولت أكتر من دقايق قليلة.']};
 function play(c){const txt=(c.k||'')+' '+c.t,type=['قتل','اختلاس','تزوير','اختفاء','سرقة'].find(x=>txt.includes(x))||(info(c).death?'قتل':'سرقة');
@@ -3017,8 +3017,8 @@ const ICON='<svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true" f
 const R=[];
 R.forEach(c=>{CASES.push(c);const A=getAll();if(!A.some(x=>x.id===c.id))A.push(c)});
 const el=()=>document.getElementById("main");
-function view(){const m=el();m.innerHTML="<h2>قصص حقيقية</h2>"+R.map((c,i)=>`<button class="item" data-c="${i}"><b>${c.t}</b><br>${c.sum}</button>`).join("");
-m.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>openCase(R[b.dataset.c]))}
+function view(){const m=el();m.innerHTML="<button class=\"chip\" id=\"rback\">→ رجوع</button><h2>قصص حقيقية</h2>"+R.map((c,i)=>`<button class="item" data-c="${i}"><b>${c.t}</b><br>${c.sum}</button>`).join("");
+m.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>openCase(R[b.dataset.c]));m.querySelector("#rback").onclick=()=>{st.tab="home";draw()}}
 function show(c){let i=0;const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:99999;background:#07090f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center";
 const r=()=>{const [e,t]=c.play[i];o.innerHTML=`<small>تمثيل توضيحي ${i+1} / ${c.play.length}</small><div style="font-size:84px">${e}</div><p style="font-size:22px;max-width:30em">${t}</p><button class="go">${i<c.play.length-1?"التالي":"إغلاق"}</button>`;o.querySelector("button").onclick=()=>{if(++i<c.play.length)r();else o.remove()}};r();document.body.appendChild(o)}
 window.realShow=show;
@@ -3034,6 +3034,43 @@ if(st.tab==="help"&&!el().querySelector("#realhelp")){const d=document.createEle
 new MutationObserver(()=>{if(st.tab==="home")tile();clean()}).observe(el(),{childList:true,subtree:true});
 draw();
 })();
+</script>
+<script>
+(()=>{const L={f:"البصمات",p:"الاتصالات",d:"العينة",s:"آثار الأقدام",h:"خط اليد",c:"الألياف"},seen={};
+const prev=draw;draw=function(){prev.apply(this,arguments);const m=document.getElementById("main"),c=st.cs,w=st.who;if(st.tab!=="talk"||!c||!w||!c.S[w]||c.id.startsWith("mkr_")||m.querySelector("#fx"))return;
+const a=LS.get("dg_for_v1")[c.id],done=(Array.isArray(a)?a:[]).filter(t=>L[t]);const s=c.S[w],d=document.createElement("div");d.id="fx";d.innerHTML='<p class="meta">واجهه بالطب الشرعي:</p>';
+if(!done.length){d.innerHTML+='<p class="meta">اعمل فحص بتبويب «الطب الشرعي» وبعدين ارجع واجهه.</p>'}
+done.forEach(t=>{const k=c.id+w+t,res=window.TEST(c,t),txt=res.replace(/<[^>]+>/g,"");
+const ans=t==="p"&&txt.includes(s.n)?(txt.split(".")[0].includes(s.n+" كان بعيد")?"شفت؟ تلفوني بيبعدني عن المكان.":"في إشي بخص تلفوني، بس هاد لحاله ما بيثبت إني عملت إشي."):!txt.includes(s.n)?"هالفحص ما جاب سيرتي. اسأل صاحب الشأن.":/ما بتربط|مش خط|ما بيطابق|ما بتطابق|مختلف|ما هي/.test(txt)?"شفت؟ الفحص بيبعدني أنا.":"مطابقة ناقصة وممكن تكون لغيري كمان. هاد لحاله ما بيثبت إشي.";
+const e=document.createElement("div");if(seen[k]){e.className="say";e.innerHTML=`<q>${L[t]}: ${res}</q>${ans}`}else{e.innerHTML=`<button class="chip">واجهه بنتيجة ${L[t]}</button>`;e.firstChild.onclick=()=>{seen[k]=1;draw()}}d.appendChild(e)});const h=[...m.querySelectorAll("p.meta")].find(x=>x.textContent.startsWith("واجهه بدليل"));h&&h.nextElementSibling?h.nextElementSibling.after(d):m.appendChild(d)};})();
+</script>
+<script id="vary">
+(()=>{const H=t=>{let h=2166136261;for(const ch of t)h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;return h};
+const pick=(a,k)=>a[H(k)%a.length],S=t=>t.split("|");
+const open_=S("بصراحة يا محقق، |شوف، |زي ما حكيت للدورية: |اسمعني منيح: |والله |على حد علمي، |خليني أكون واضح: |طيب، |من دون لف ودوران، |اللي بتذكره إنه |يا سيدي، |رح أحكيلك متل ما صار: ||||");
+const close_=S(" وإذا مش مصدق اسأل غيري.| هاد كل اللي عندي.| وما عندي إشي أخبيه.| دوّنها عندك.| وتأكد منها بنفسك.| ولا تحمّلني أكتر من هيك.| وأنا جاهز أعيدها قدام القاضي.| بس ما تاخدني بذنب غيري.||||||");
+const view=S("الشغلة كبيرة، وكل واحد صار يشك بالتاني.|من يومها وأنا ما بنام منيح.|حدا بيعرف المكان منيح هو اللي عملها.|في ناس صارت تغيّر كلامها من لما وصلتوا.|ما توقعت إشي زي هيك يصير عنا.|لو سألتني، التوقيت مش صدفة.|في تفاصيل صغيرة ما حدا منتبه إلها.|أنا بهمني تنحل أكتر منك، اسمي بالموضوع.|سمعت حكي كتير، بس ما بقدر أأكد ولا إشي منه.|المكان ما كان مرتب زي العادة ذاك اليوم.|الناس بتحكي قبل ما تعرف.|دوّر على الأوقات، الحكي لحاله ما بيكفي.|يمكن اللي عملها مخطط من زمان.|أو يمكن لحظة طيش، ما بعرف.|أكتر إشي مضايقني إنكم بتطلعوا علينا كلنا.|خليني أرتاح وافحصوا الأوراق.");
+const habit=S("بحب أخلص شغلي وأمشي.|عادةً بكون آخر واحد بيطلع.|ما بتدخل بشغل حدا.|بسجّل كل إشي بدفتري.|بطلع كل ساعة أشرب قهوة.|تلفوني دايماً على الصامت بالشغل.|بعرف مين بيجي ومين بيروح تقريباً.|صار لي فترة مضغوط ومش مركز.");
+const note=S("صوّرها الفريق قبل ما تنلمس.|انحطت بكيس أدلة مرقّم.|المناوب سجّلها بمحضر أول.|انتبهلها المحقق بالجولة التانية.|انطلب من المختبر يحفظ نسخة منها.|وقّع عليها شاهدين من الفريق.|كانت ممكن تضيع لو تأخر الفريق.|لسا ما انعرض على المشتبهين.|انقارنت مبدئياً وبدها تدقيق.|مكتوب جنبها: تتأكد من التوقيت.|الفريق حاطط عليها علامة صفرا.|ملاحظة المناوب: لا تبني عليها لحالها.");
+function vary(c){if(!c||c._v||!/^(g\d|sm|mm|mx)/.test(c.id))return;c._v=1;
+Object.entries(c.S).forEach(([k,s],n)=>{const id=c.id+k;s.q=s.q.map(([q,a],i)=>{if(q==="شو رأيك بالموضوع؟")a=pick(view,id+i+"v");return[q,(/^[.…؟]/.test(a)?"":pick(open_,id+i+"o"))+a+pick(close_,id+i+"c")]});s.q.push(["احكيلي عن عادتك بالمكان",pick(habit,c.id+n*7)])});
+Object.entries(c.EV).forEach(([k,e])=>{c.EV[k]=[e[0],e[1]+" <small>"+pick(note,c.id+k)+"</small>"]})}
+const o=openCase;openCase=c=>{o(c);if(st.cs&&!st.cs._v){vary(st.cs);draw()}};
+const prev=draw;draw=function(){vary(st.cs);prev.apply(this,arguments)};
+const say=(re,list)=>MORE.push([re,s=>pick(S(list),s.n+st.cs.id+re.source)]);
+say(/اخر مره|متي شفت|ايمت شفت/,"آخر مرة كانت بنفس اليوم، وما حسيت بإشي غريب.|من كم يوم تقريباً، وكان حكي شغل.|ما بتذكر الساعة بالضبط، دوّر بالسجل.");
+say(/من متي|كم سنه|من زمان|صرلك/,"صارلي هون سنين.|مش من زمان كتير.|من قبل ما يجوا أغلب الموجودين.");
+say(/مشاكل|عداوه|زعلان|بتكره|بتحب/,"ما في عداوة، في مناكفات شغل وبس.|زعلنا مرة ومشت الأمور.|أنا ما بحمل بقلبي على حدا.");
+say(/بعد الحادثه|بعدين شو|لما صار|متي عرفت|كيف عرفت|مين خبرك/,"عرفت لما صارت الجلبة، وضليت مكاني.|حدا اتصل وخبرني، وإجيت فوراً.|سمعت الحكي من الموجودين قبل ما توصلوا.");
+say(/بتخبي|مخبي|سر|كل شي بتعرفه/,"ما بخبي إشي إله علاقة بالقضية.|عندي إشيا خاصة، بس ما بتفيدك.|اسألني سؤال محدد وبجاوبك.");
+say(/سيارتك|سياره|كيف روحت|كيف اجيت/,"إجيت وروحت متل كل يوم.|المواصلات بتشهد، ما في إشي مخفي.|ما تحركت غير لشغلي.");
+say(/تلفونك|موبايلك|اتصلت|مكالمه/,"تلفوني معي، واطلبوا سجل الاتصالات.|يمكن كان فاصل شحن.|حكيت كم مكالمة عادية.");
+say(/عيلتك|اهلك|ولادك|متزوج|ساكن/,"خلي أهلي برا الموضوع لو سمحت.|عيلتي ما إلها علاقة.|ساكن قريب، والكل بيعرفني.");
+say(/مفتاح|مين بيقدر يدخل/,"المفتاح مش معي لحالي.|في أكتر من حدا بيقدر يدخل.|شوفوا سجل الدخول، هو بيحكي.");
+say(/لابس|اواعي|ملابس/,"لابس أواعي الشغل العادية.|ما بتذكر، اسألوا الكاميرا.|نفس اللي بلبسه كل يوم تقريباً.");
+say(/اهدا|لا تخاف|خذ راحتك|ما تقلق/,"مشكور. اسأل وأنا بجاوب.|هيك الحكي أحسن، تفضل.|طيب، بس لا تكتبني متهم.");
+say(/رح تنسجن|بدي احبسك|بحبسك|المحكمه/,"ما بتقدر تحبسني بدون دليل.|إذا معك إثبات حطه قدامي.|التهديد ما بيغيّر كلامي.");
+draw();})();
 </script>
 </body>
 </html>
