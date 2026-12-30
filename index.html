@@ -2721,7 +2721,7 @@ g.save();const z=.55+.55*Math.min(1,t/18);g.translate(240,300);g.scale(z,z);g.tr
 if(t>3&&(t%4)>.2){g.shadowColor='#ff1208';g.shadowBlur=30;g.fillStyle='#ff2a1a';for(const x of[212,268]){g.beginPath();g.ellipse(x,232,14,t>15?8:4,x<240?.25:-.25,0,7);g.fill()}g.shadowBlur=0}if(t>15){g.strokeStyle='#e8ddc4';g.lineWidth=3;g.beginPath();for(let n=0;n<=12;n++)g.lineTo(198+n*7,285+(n%2)*10-Math.abs(n-6)*2.5);g.stroke()}g.restore();
 for(let n=0;n<90;n++){const x=(n*131)%480,y=(n*71+t*520)%560;g.strokeStyle='#9fb0d855';g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(x-5,y+18);g.stroke()}requestAnimationFrame(f)};o.querySelector('button').onclick=()=>o.remove();f()}
 if(!PUB){let was=false;new MutationObserver(()=>{const r=document.getElementById('ry'),h=r&&[...r.querySelectorAll('h2')].find(e=>e.textContent==='ملف جون رايدر');if(h&&!r.querySelector('#rvb')){const b=document.createElement('button');b.id='rvb';b.textContent='🎬 مين جون رايدر؟';b.onclick=raider;h.after(b);if(!was){was=true;raider()}}if(!r)was=false}).observe(document.body,{childList:true,subtree:true})}
-const help=m=>{if(m.querySelector('#newh'))return;const d=document.createElement('div');d.id='newh';d.className='found';d.innerHTML='<b>الجديد باللعبة</b><ul>'+['<b>تقرير الطبيب الشرعي:</b> بتبويب «الطب الشرعي» فوق الفحوصات، وفيه ملاحظات من الفحص مش موجودة بملف القضية. ما بيحدد الفاعل لحاله.','<b>تمثيل مشهد الجريمة:</b> الزر تحت بتبويب «المسرح». للقتل والسرقة والاختلاس والتزوير والاختفاء مشهد خاص بكل نوع، لشخص مجهول.','<b>ملفك:</b> اكبس على بطاقتك بالرئيسية أو على اسمك فوق.',PUB?'':'<b>التلفون:</b> بقضية جون رايدر بس. بتتصل بالـFBI وقيس وعماد، وهم كمان بيتصلوا فيك.','<b>قضية رايدر صارت 3 مواسم (24 يوم):</b> «البداية»، «الهروب»، «وجهاً لوجه».'+(PUB?' قريباً.':' بنمسكه، وبعدين بيهرب، وبتطارده.'),PUB?'':'<b>مين جون رايدر؟</b> أول ما تفتح ملفه بيطلع فيديو مع شرح، وبتقدر تعيده من زر داخل الملف.'].filter(Boolean).map(t=>'<li>'+t+'</li>').join('')+'</ul>';m.appendChild(d)};
+const help=m=>{if(m.querySelector('#newh'))return;const d=document.createElement('div');d.id='newh';d.className='found';d.innerHTML='<b>الجديد باللعبة</b><ul>'+['<b>رسمة الطبيب الشرعي:</b> بتبويب «الطب الشرعي» في رسمة حسب نوع القضية، اكبس على الأرقام. الطبيب بيحكيلك موعد الوفاة وسببها، وكل رقم بالرسمة بيشرح فحص مكانه. وبعد فحص البصمات أو DNA بتقدر تقارن. المطابقة معناها إن الشخص لمس الغرض، ومش شرط يكون الفاعل.','<b>تقرير الطبيب الشرعي:</b> بتبويب «الطب الشرعي» فوق الفحوصات، وفيه ملاحظات من الفحص مش موجودة بملف القضية. ما بيحدد الفاعل لحاله.','<b>تمثيل مشهد الجريمة:</b> الزر تحت بتبويب «المسرح». للقتل والسرقة والاختلاس والتزوير والاختفاء مشهد خاص بكل نوع، لشخص مجهول.','<b>ملفك:</b> اكبس على بطاقتك بالرئيسية أو على اسمك فوق.',PUB?'':'<b>التلفون:</b> بقضية جون رايدر بس. بتتصل بالـFBI وقيس وعماد، وهم كمان بيتصلوا فيك.','<b>قضية رايدر صارت 3 مواسم (24 يوم):</b> «البداية»، «الهروب»، «وجهاً لوجه».'+(PUB?' قريباً.':' بنمسكه، وبعدين بيهرب، وبتطارده.'),PUB?'':'<b>مين جون رايدر؟</b> أول ما تفتح ملفه بيطلع فيديو مع شرح، وبتقدر تعيده من زر داخل الملف.'].filter(Boolean).map(t=>'<li>'+t+'</li>').join('')+'</ul>';m.appendChild(d)};
 const prev=draw;draw=function(){prev.apply(this,arguments);const m=$('main'),c=st.cs;if(st.tab==='help')help(m);if(!c)return;
 if(st.tab==='forensic'&&!m.querySelector('#frep')){const h=[...m.querySelectorAll('h2,h3')].find(e=>e.textContent.includes('الطب الشرعي')),d=document.createElement('div');d.id='frep';d.className='found';d.innerHTML='<b>🩺 تقرير الطبيب الشرعي</b>';report(c).forEach(t=>{const q=document.createElement('p');q.textContent=t;d.appendChild(q)});h?h.after(d):m.prepend(d)}
 if(st.tab==='scene'&&!m.querySelector('#rebtn')){const b=document.createElement('button');b.id='rebtn';b.className='go';b.textContent='🎬 تمثيل مشهد الجريمة';b.onclick=()=>play(c);m.appendChild(b)}};
@@ -3475,6 +3475,97 @@ d.innerHTML=`<h2 style="margin-top:18px">🆕 أوضاع الروم الجديد
 <p><b>⚔️ فريق ضد فريق:</b> الفريقين بياخدوا نفس الألغاز، والأسرع بيسبق.</p>
 <p><b>🕵️ محقق ومتهم (من 4):</b> واحد القاتل بالسر وبيزوّر دليل. المحققين بيتناقشوا، ومعهم فحص واحد يعرفوا إذا دليل مزوّر، وبعدين الكل بيصوّت.</p>`;
 const m=$("main"),b=m.querySelector("button");b?m.insertBefore(d,b):m.appendChild(d)}})();
+</script>
+<script id="autopsy">
+(()=>{
+const css=document.createElement('style');css.textContent=`.au{background:#f2ead3;color:#2b2216;border-radius:14px;padding:12px;margin:10px 0;text-align:right}.au h4{margin:0 0 6px;font-size:17px;color:#2b2216}.au svg{display:block;width:100%;max-width:300px;margin:auto;height:auto}.au .pt{cursor:pointer}.au .why{border-top:1px dashed #8a7a55;padding-top:8px;margin:8px 0 0;min-height:2em;color:#2b2216}.au .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.au .g button{background:#fff8e8;color:#2b2216;border:1px solid #8a7a55;border-radius:10px;padding:6px;font:inherit;margin:0;width:auto}.au .g button svg{max-width:90px}`;document.head.appendChild(css);
+
+const mc=document.createElement('style');mc.textContent=['#labbtn','#f9','#rybtn','#mpbtn','#gmbtn'].map(i=>`html body main ${i},html body.hm main ${i}`).join(',')+`{display:flex!important;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;width:100%!important;max-width:100%!important;min-height:58px;margin:8px 0!important;padding:12px 16px!important;border-radius:14px!important;border:1px solid #d9b45f!important;background:#1d2440!important;color:#f3d58a!important;box-shadow:none!important;transform:none!important;font:800 17px/1.5 inherit;font-family:inherit!important}html body main #rybtn,html body.hm main #rybtn{border-color:#b3261e!important;background:#22090c!important;color:#ff8a7d!important}`;document.head.appendChild(mc);
+const rng=s=>{let a=[...String(s)].reduce((x,c)=>(x*31+c.charCodeAt(0))%2147483646,7)+1;return n=>{a=(a*48271)%2147483647;return a%n}};
+const L='fill="none" stroke="#5b4c36" stroke-width="3" stroke-linejoin="round"';
+// لكل نوع قضية رسمة ونقاط خاصة فيها
+const SC={
+ body:['تقرير التشريح',`<path ${L} d="M134 66V76L100 86Q88 90 85 108L68 188L81 192L106 126V188L100 310H122L138 206H148L166 310H188L182 188V126L207 192L220 188L203 108Q200 90 188 86L154 76V66"/><circle ${L} cx="144" cy="42" r="25"/>`,[[160,118],[76,178],[144,40],[144,160],[112,290],[208,178],[144,74]]],
+ safe:['فحص الخزنة والمكان',`<rect ${L} x="50" y="50" width="200" height="220" rx="10"/><rect ${L} x="70" y="70" width="160" height="180"/><circle ${L} cx="150" cy="150" r="34"/><path ${L} d="M150 116V184M116 150H184M70 270V295M230 270V295"/><rect ${L} x="198" y="130" width="18" height="44"/>`,[[150,150],[207,150],[72,100],[228,246],[150,272],[72,240],[150,62]]],
+ doc:['فحص المستند',`<path ${L} d="M70 24H200L235 60V300H70ZM200 24V60H235"/><path ${L} d="M95 90H210M95 115H210M95 140H180M95 165H210M95 250q12-24 22-2t22-4t30 6"/><circle ${L} cx="190" cy="215" r="28"/>`,[[130,90],[190,215],[125,248],[218,42],[180,140],[75,190],[205,290]]],
+ crate:['فحص الشحنة',`<path ${L} d="M40 110L150 70L260 110V240L150 290L40 240ZM40 110L150 155L260 110M150 155V290"/><path ${L} d="M95 90L205 133V170M70 170l40 16v34l-40-16z"/>`,[[150,110],[92,195],[210,200],[150,240],[55,115],[245,115],[150,285]]],
+ room:['مخطط المكان',`<path ${L} d="M30 40H270V285H190M140 285H30V40M140 285q0-45 45-45V285"/><rect ${L} x="50" y="60" width="80" height="50"/><rect ${L} x="180" y="60" width="70" height="30"/><circle ${L} cx="215" cy="160" r="26"/><rect ${L} x="50" y="190" width="40" height="70"/>`,[[90,85],[215,160],[165,265],[215,75],[70,225],[150,170],[250,240]]]};
+const kind=t=>/قتل|مقتل|وفاة|جثة|اغتيال|طعن|التشريح/.test(t)?'body':/سرقة|سطو|خزنة|اختلاس|سرق/.test(t)?'safe':/تزوير|مزور|وصية|ختم|خط/.test(t)?'doc':/تهريب|ممنوعات|شحنة|مخدرات|سلاح|التاجر/.test(t)?'crate':'room';
+const parts=t=>{let a=t.match(/[^.!؟\n]+[.!؟]?/g)||[];if(a.length<3)a=a.flatMap(x=>x.split('،'));return a.map(x=>x.trim()).filter(x=>x.length>8).slice(0,7)};
+function figure(seed,k,texts){
+ const [title,art,pos]=SC[k],r=rng(seed+k),flip=r(2),order=pos.map((_,i)=>[r(1000),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+ if(k==='body'){const KW=[[2,/رأس|الراس|جمجمة|وجه|دماغ/],[6,/رقبة|الرقبة|خنق|العنق/],[0,/صدر|قلب|رئة|طعن/],[1,/إيد|يد|كف|أظافر|ظفر|أصابع|معصم/],[4,/رجل|قدم|ركبة|حذاء/],[3,/معدة|بطن|سم|دم|منوّم|أكل/]],used=new Set(),at=texts.map(t=>{const h=KW.find(([i,re])=>re.test(t)&&!used.has(i));if(h){used.add(h[0]);return h[0]}return null});const free=[3,5,0,1,4,6,2].filter(i=>!used.has(i));at.forEach((v,i)=>order[i]=v===null?free.shift():v)}
+ const d=document.createElement('div');d.className='au';
+ d.innerHTML=`<h4>${title}: اكبس على كل رقم</h4><svg viewBox="0 0 300 330" role="img" aria-label="${title}"><g ${flip?'transform="translate(300 0) scale(-1 1)"':''}>${art}</g>${texts.map((_,i)=>{const [x,y]=pos[order[i]];return `<g class="pt" data-i="${i}" tabindex="0" role="button" aria-label="نقطة ${i+1}"><circle cx="${flip?300-x:x}" cy="${y}" r="14" fill="#b3261e"/><text x="${flip?300-x:x}" y="${y+5}" text-anchor="middle" fill="#fff" font-size="15">${i+1}</text></g>`}).join('')}</svg><p class="why">النقاط من فحص المكان. بتساعدك تربط، وما بتحدد الفاعل.</p>`;
+ d.querySelectorAll('.pt').forEach(g=>g.onclick=g.onkeydown=()=>{d.querySelector('.why').textContent=(+g.dataset.i+1)+'. '+texts[g.dataset.i]});
+ return d}
+// كلام الطبيب (سرد)، ونقاط الرسمة (كل عضو إله فحصه المنطقي)
+function doctor(c){
+ const txt=h=>{const d=document.createElement('div');d.innerHTML=h||'';return d.textContent},all=`${c.k||''} ${c.t||''} ${txt(c.intro)} ${txt(c.sum)}`.split('📁')[0];
+ const death=/قتل|مقتول|جثة|الوفاة|اغتيال|مقتل|ميت/.test(all),t=(all.match(/\b([01]?\d|2[0-3]):[0-5]\d\b/)||[])[0];
+ const hm=m=>{m=(m+1440)%1440;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')},mins=t?+t.split(':')[0]*60+ +t.split(':')[1]:0;
+ if(death){
+  const how=/طعن|سكين/.test(all)?'طعن':/رصاص|طلق|مسدس/.test(all)?'رصاص':/خنق|مخنوق/.test(all)?'خنق':/غرق/.test(all)?'غرق':/تسمم|مسموم|(^|\s)(ال)?سم(\s|،|\.)/.test(all)?'سم':/سقط|سقوط|وقع من/.test(all)?'سقوط':/ضرب|ضربة/.test(all)?'ضرب':'';
+  const why={'طعن':'سبب الوفاة نزيف حاد من طعنة بالصدر.','رصاص':'سبب الوفاة إصابة بطلق ناري بالصدر.','خنق':'سبب الوفاة اختناق من ضغط على الرقبة.','غرق':'سبب الوفاة غرق، ورح أأكده بفحص الرئتين.','سم':'المؤشرات بتقول تسمم، وفحص السموم هو اللي بيحدد المادة.','سقوط':'سبب الوفاة إصابات من سقوط.','ضرب':'سبب الوفاة إصابة بالراس من جسم صلب.','':'سبب الوفاة لسا ما انحسم من الفحص الظاهري، وما بدي أخمّن قبل ما يطلع فحص السموم والأنسجة.'}[how];
+  const when=t?`موعد الوفاة: تقديري بين ${hm(mins-30)} و${hm(mins+15)}، يعني قريب من الساعة ${t} المذكورة بالبلاغ. هاد تقدير مش دقيقة بدقيقة.`:'موعد الوفاة: قبل ما أفحصه بحوالي ساعتين لأربع ساعات. ما بقدر أعطيك دقيقة محددة.';
+  const say=['«تعال يا محقق، اقعد وخليني أحكيلك شو طلع معي.',when,why,t?'بنيت الوقت على حرارة الجسم وتيبس العضلات وتجمّع الدم، وكلهم قراب من بعض.':'التيبس بادي بالفك والرقبة وما وصل الرجلين، والحرارة لسا ما نزلت كتير. من هون طلع التقدير.','نصيحتي: أي واحد بيقول إنه آخر مرة شافه بوقت برا هالمجال، دقق بكلامه. بس لا تتهم حدا على كلامي لحاله، أنا بحكيلك كيف مات ومتى، مش مين.»'];
+  const hit=(k,y,n)=>how===k?y:n;
+  const pts=[['head',hit('ضرب','الراس: تورم وكدمة بفروة الراس، وفي نزف حواليها، يعني القلب كان لسا شغال وقت الضربة.',hit('سقوط','الراس: كدمة واسعة من ارتطام بسطح مستوي.','الراس: فحصت فروة الراس والجمجمة، ما في كسر ولا تورم.'))],
+   ['neck',hit('خنق','الرقبة: كدمات ضغط على الجانبين، ونقط نزيف صغيرة بالعينين.','الرقبة: ما في علامات ضغط ولا كدمات.')],
+   ['chest',hit('طعن','الصدر: مدخل طعنة واحد، حوافه نظيفة، وهي الإصابة القاتلة.',hit('رصاص','الصدر: مدخل طلق ناري، ورفعت المقذوف للمختبر.',hit('غرق','الصدر: الرئتين منفوختين وفيهم سائل، وأخدت عينة.','الصدر: ما في جروح ولا كسور بالأضلاع.')))],
+   ['belly',hit('سم','المعدة: بطانتها متهيجة بشكل واضح. بعتت محتواها لفحص السموم.','المعدة: أخدت عينة من محتواها للمختبر، عشان نعرف آخر إشي أكله أو شربه.')],
+   ['hand','الإيدين: قصيت عينات من تحت الأظافر للـDNA، وأخدت بصمات الضحية عشان نستثنيها من بصمات المكان.'],
+   ['leg',hit('سقوط','الرجلين: كسر بيتماشى مع السقوط.','الرجلين: ما في كسور ولا جروح.')]];
+  return{kind:'body',say,pts}}
+ const k=/تهريب|ممنوعات|التاجر/.test(`${c.k||''} ${c.t||''}`)?'crate':/سرقة|سطو|خزنة|اختلاس|سرق/.test(all)?'safe':/تزوير|مزور|وصية/.test(all)?'doc':/تهريب|ممنوعات|شحنة|مخدرات|سلاح|التاجر/.test(all)?'crate':'room';
+ const P={safe:[['القفل: أخذت مسحة عن الأزرار. لمين البصمة؟ هاد بيطلع مع فحص البصمات.',150,62],['القرص: صورته بالضوء المائل عشان أشوف أي خدش.',150,150],['المقبض: رفعت عنه عينة DNA، وأكيد في ناس بتلمسه بحكم شغلها.',207,150],['حافة الباب: فحصتها بالعدسة بحثاً عن أثر أداة.',72,100],['الأرض قدام الخزنة: رفعت أثر الأقدام والغبار.',150,285]],
+  doc:[['رأس الورقة: قارنت الترويسة بنماذج رسمية.',140,50],['سطور الكتابة: بدها مقارنة خط قبل ما أحكم.',150,115],['التوقيع: صورته مكبّر عشان أشوف ضغط القلم والتوقفات.',125,250],['الختم: فحصت حبره تحت الضوء فوق البنفسجي.',190,215],['حواف الورقة: أخدت عنها بصمات، ولمسها لحاله مش تهمة.',215,290]],
+  crate:[['الغطا: فحصت المسامير والقفل لأعرف إذا انفتح وانسكر من جديد.',150,110],['الجنب: رفعت بصمات. عمال كتير بيلمسوا الصندوق.',92,195],['اللصاقة: صورت الأرقام لمطابقتها مع أوراق الشحن.',92,178],['المحتوى: أخدت عينة للمختبر لتأكيد نوعه.',210,200],['القاعدة: كشطت التراب العالق، ممكن يدل وين انحط الصندوق.',150,285]],
+  room:[['المكتب: رفعت البصمات عن السطح والأدراج.',90,85],['الكرسي: أخدت عينة ألياف عنه.',215,160],['الباب: فحصت القفل والمقبض.',165,285],['الشباك: دورت على أثر على الإطار.',215,75],['الأرض: صورت آثار الأقدام قبل ما حدا يدوسها.',150,200]]}[k];
+ const say=['«خليني أحكيلك شو عملت يا محقق.',t?`البلاغ بيحكي عن الساعة ${t}. فحصي للأثر ما بيعطي دقيقة محددة، فالوقت لازم تثبّته من الكاميرات والشهود.`:'الأثر المادي ما بيحكي متى صار بالزبط، فالوقت لازم تثبّته من الكاميرات والشهود.','اشتغلت على المكان من المدخل لجوّا، ورفعت مسحات وعينات من كل سطح ممكن يكون انلمس.','اكبس على الأرقام بالرسمة وبحكيلك عن كل نقطة. وانتبه: اللي لمس غرض مش بالضرورة هو الفاعل.»'];
+ return{kind:k,say,pts:P.map(([s,x,y])=>[null,s,x,y])}}
+window.AU_DOCTOR=doctor;
+const BODY={head:[144,36],neck:[144,74],chest:[160,116],belly:[144,166],hand:[76,188],leg:[166,270]};
+function chart(c,d){
+ const [title,art]=SC[d.kind],el=document.createElement('div');el.className='au';
+ const at=d.pts.map(([part,s,x,y])=>part?BODY[part]:[x,y]);
+ el.innerHTML=`<h4>${title}: اكبس على كل رقم</h4><svg viewBox="0 0 300 330" role="img" aria-label="${title}">${art}${at.map(([x,y],i)=>`<g class="pt" data-i="${i}" tabindex="0" role="button" aria-label="نقطة ${i+1}"><circle cx="${x}" cy="${y}" r="13" fill="#b3261e"/><text x="${x}" y="${y+5}" text-anchor="middle" fill="#fff" font-size="14">${i+1}</text></g>`).join('')}</svg><p class="why">كل رقم فحص لمكانه.</p>`;
+ el.querySelectorAll('.pt').forEach(g=>g.onclick=g.onkeydown=()=>{el.querySelector('.why').textContent=(+g.dataset.i+1)+'. '+d.pts[g.dataset.i][1]});
+ return el}
+const print=s=>{const r=rng(s),t=r(3),gap=8+r(3),dx=r(9)-4;let p='';for(let i=1;i<=6;i++)p+=t===0?`<ellipse cx="${50+dx*i/6}" cy="55" rx="${i*gap*.72}" ry="${i*gap*.95}"/>`:t===1?`<path d="M${50-i*gap*.75} 105V${62-i*6}Q50 ${30-i*13+dx} ${50+i*gap*.75} ${62-i*6}q0 ${18+dx*2} 9 ${28+i*3}"/>`:`<path d="M10 ${20+i*13}Q${50+dx*6} ${i*13-22} 90 ${20+i*13}"/>`;return `<svg viewBox="0 0 100 110" fill="none" stroke="#2b2216" stroke-width="2.6">${p}</svg>`};
+const dna=s=>{const r=rng(s);let p='';for(let y=8;y<106;y+=9)if(r(3))p+=`<rect x="${28+r(4)*3}" y="${y}" width="${30+r(3)*8}" height="${3+r(3)}"/>`;return `<svg viewBox="0 0 100 110" fill="#2b2216">${p}</svg>`};
+// بصمة أو عينة من غرض بالمكان: صاحبها لمسه، ومش شرط يكون الفاعل
+function compare(c,type){
+ const S=Object.values(c.S),kill=[].concat(c.kill),ids=Object.keys(c.S),r=rng(c.id+type);
+ const inn=ids.filter(i=>!kill.includes(i)),pool=c.lv==='سهل'&&!c.chain?ids:(inn.length?inn:ids),m=pool[r(pool.length)],draw_=type==='f'?print:dna,name=type==='f'?'البصمة':'العينة';
+ const d=document.createElement('div');d.className='au';
+ d.innerHTML=`<h4>${type==='f'?'بصمة':'عينة DNA'} من غرض بالمكان</h4><div style="max-width:120px;margin:auto">${draw_(c.id+type+m)}</div><p>مين من المشتبهين ${name} تبعته نفسها؟ اكبس وقارن.</p><div class="g">${ids.map(i=>`<button type="button" data-s="${i}">${draw_(c.id+type+i)}<br>${c.S[i].n}</button>`).join('')}</div><p class="why"></p>`;
+ d.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{d.querySelector('.why').textContent=b.dataset.s===m?`متطابقة مع ${c.S[m].n}. معناها إنه لمس الغرض بوقت ما، ومش دليل لحاله إنه الفاعل. اربطها بالوقت والرواية.`:'مش متطابقة، دقق بالخطوط.'});
+ return d}
+function scan(){
+ const m=document.getElementById('main')||document.querySelector('main'),c=typeof st!=='undefined'&&st.cs;
+ if(m&&c&&st.tab==='forensic'){
+  const rep=m.querySelector('#frep')||[...m.querySelectorAll('.found')].find(x=>/الطبيب الشرعي|الطب الشرعي/.test((x.querySelector('b')||{}).textContent||''));
+  if(rep&&!m.querySelector('#aubox')){
+   const box=document.createElement('div');box.id='aubox';
+   if(!c.id.startsWith('mkr_')){const d=doctor(c);
+    rep.innerHTML='<b>🩺 تقرير الطبيب الشرعي</b>'+d.say.map(x=>'<p></p>').join('');rep.querySelectorAll('p').forEach((p,i)=>p.textContent=d.say[i]);
+    box.appendChild(chart(c,d))}
+   rep.after(box)}
+  const box=m.querySelector('#aubox');
+  if(box&&c.S&&!c.id.startsWith('mkr_')){const a=LS.get('dg_for_v1')[c.id];['f','d'].forEach(t=>{if(Array.isArray(a)&&a.includes(t)&&!box.querySelector('[data-cmp="'+t+'"]')){const x=compare(c,t);x.dataset.cmp=t;box.appendChild(x)}})}
+ }
+ // أي تقرير طبيب شرعي ثاني باللعبة (رايدر وغيره)
+ document.querySelectorAll('h2,h3').forEach(h=>{
+  if(!/الطبيب الشرعي|التشريح/.test(h.textContent)||h.dataset.au||h.closest('#newh,#ryhelp,#realhelp,#frep,.au'))return;
+  if(c&&st.tab==='forensic'&&m.contains(h))return;
+  const body=h.nextElementSibling;if(!body||body.tagName==='BUTTON')return;
+  const KW=[['head',/رأس|الراس|جمجمة/],['neck',/رقبة|خنق|العنق/],['chest',/صدر|قلب|رئة/],['belly',/معدة|بطن/],['hand',/إيد|اليد|أظافر|معصم|أصابع/],['leg',/رجل(ه|يه| )|قدم|ركبة/]];
+  const pts=parts(body.innerText).map(s=>{const k=KW.find(([,re])=>re.test(s));return k&&[k[0],s]}).filter(Boolean);if(!pts.length)return;
+  h.dataset.au=1;body.after(chart(null,{kind:'body',pts}))});
+}
+let q=0;new MutationObserver(()=>{if(!q){q=1;setTimeout(()=>{q=0;try{scan()}catch(e){console.error(e)}},60)}}).observe(document.body,{childList:true,subtree:true});
+})();
 </script>
 </body>
 </html>
