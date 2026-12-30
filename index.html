@@ -433,7 +433,7 @@ $("rnd").onclick=()=>{const nw=all.filter(c=>!dn[c.id]&&!pg[c.id]);const L=nw.le
 $("gon").onclick=()=>{const c=A.find(x=>x.id==="g"+$("num").value);if(c)go(c)};
 $("pp").onclick=()=>{PG--;draw()};$("pn").onclick=()=>{PG++;draw()};
 m.querySelectorAll(".item").forEach(x=>x.onclick=()=>go(A.find(c=>c.id===x.dataset.id)))}
-else if(st.tab==="case"){const c=C();m.innerHTML=`<h2>ملف القضية<span class="lv">${c.lv}</span></h2><div class="art">${c.art||""}</div><p>${c.intro}</p>${c.rule?`<p class="meta"><b>نوع اللغز (${c.ar}):</b> ${c.rule}</p>`:""}`+bar()+
+else if(st.tab==="case"){const c=C();m.innerHTML=`<h2>ملف القضية<span class="lv">${c.lv}</span></h2><div class="art">${c.art||""}</div><p>${c.intro}</p>${c.rule?`<p class="meta"><b>نوع اللغز${c.ar?` (${c.ar})`:""}:</b> ${c.rule}</p>`:""}`+bar()+
 (c.hints?`<div id="hs">${c.hints.slice(0,st.hint).map(h=>`<div class="hint">${h}</div>`).join("")}</div><p>${st.hint<c.hints.length?`<button class="chip" id="hb">أحتاج تلميح</button>`:`<span class="meta">انتهت التلميحات.</span>`}</p>`:"")+(st.acts>0?`<p><button class="chip" id="rs">ابدأ القضية من جديد</button></p>`:"")+`<button class="go" id="start">${st.acts>0?"تابع التحقيق":"ابدأ التحقيق"}</button>`;
 $("start").onclick=()=>{st.tab="scene";draw()};if($("hb"))$("hb").onclick=()=>{st.hint++;draw()};if($("rs"))$("rs").onclick=()=>{const p=LS.get("dg_prog_v2");delete p[st.cs.id];LS.set("dg_prog_v2",p);const c=st.cs;st=fresh();st.cs=c;st.tab="case";draw()}}
 else if(st.tab==="scene"){const c=C();m.innerHTML=`<h2>مسرح الجريمة</h2>`+bar()+`<p class="meta">اضغط على كل مكان لتفحصه. فحصت ${st.found.size} من ${c.SC.length}.</p>`+c.SC.map(([k,l])=>st.found.has(k)?`<div class="found"><b>${c.EV[k][0]}</b>${c.EV[k][1]}</div>`:`<button class="item" data-k="${k}" ${out()?"disabled":""}><b>${l}</b></button>`).join("");
@@ -1403,9 +1403,20 @@ if(c.lv!=='سهل'){const has=k=>keys.includes(k),hard=c.lv==='صعب',h=f?'ة':
  Q[0]=[`كيف ${was} يفكر آخر فترة؟`,f?habit.replace(/كان /g,'كانت ').replace('يقول','تقول').replace('يدقق','تدقق').replace('يصدق','تصدق').replace('يتأكد','تتأكد').replace('ويقول','وتقول'):habit];
  Q[1]=[`تغيّر عليه${f?'ا':''} إشي؟`.replace('عليها','عليها').replace('عليه؟','عليه؟'),hard?`صار${f?'ت':''} ساكت${h} أكتر من العادة، وما بعرف ليش.`:`صار${f?'ت':''} يقارن كلام الناس ببعضه، كأنه في إشي مش راكب معه.`];
  if(hard)Q[2][1]='في ناس بتبين قريبة، ومصلحتها بإشي تاني.';}
+// تنويع كلام الأهل: كل قريب إله أسلوبه، وكل قضية صياغة
+{const A=(L,n)=>L[((h>>>n)+n)%L.length];
+const SWAP={[vagueT]:['في إشي تغيّر، بس مش قادر ألاقيله اسم. قارن اللي بتسمعه باللي بتشوفه.','قلبي مش مرتاح من كم يوم. ما تاخد أول جواب وتمشي.','الصورة اللي الناس بتحكيها مرتّبة زيادة عن اللزوم.','ما بدي أظلم حدا. دوّر على التفصيلة اللي ما حدا انتبهلها.','صار في سكوت غريب من ناس كانوا يحكوا كتير.'],
+'ما بتهم حدا، بس المصاري أحياناً بتغيّر الناس.':['لاحق المصاري، يمكن تلاقي أول الخيط.','في ناس بتبيع كل إشي لما تضيق عليها.','ما بعرف مين، بس مين محتاج هالأيام؟ اسأل حالك.'],
+'في زعل قديم ما بينتسى... بس ما بقدر أحكي أكتر.':['في ناس بتسكت سنين وبعدين بتنفجر.','صار كلام تقيل من فترة، وما حدا اعتذر.','مش كل اللي بيبتسم بوجهك ناسي.'],
+'بحس إنه في حدا إله مصلحة، بس مش واضحة إلي.':['مين بيستفيد من اللي صار؟ من هون ابدأ.','السبب أصغر أو أكبر من اللي مبيّن.','ما عندي جواب، بس الصدفة ما بتقنعني.']};
+const OPEN={أم:['يمّا، ','قلب الأم ما بيغلط: ','والله ما نمت من يومها. '],أخ:['من الآخر، ','إحنا ببيت واحد ربينا، و','بيني وبينك، '],أخت:['كنت أقرب وحدة، و','حكيلي قبل بفترة إنه ','ما حدا سألني قبلك. '],صاحب:['إحنا عِشرة عمر. ','ما كنا نخبي عن بعض كتير، بس ','بآخر قعدة بيناتنا حسّيت. '],شغل:['أنا بعرف بس اللي بيصير بالشغل: ','ما إلي دخل بأمور البيت، بس ','على الدوام لاحظت. '],عم:['العيلة بتعرف أكتر مما بتحكي. ','أنا ما بحب أفتح سيرة، بس ','من يوم ما كنا صغار، ']};
+const kind=w=>/أم/.test(w)?'أم':/أخت/.test(w)?'أخت':/أخو/.test(w)?'أخ':/صاحب|شريك/.test(w)?'صاحب':/زميل/.test(w)?'شغل':'عم';
+Q.forEach((x,i)=>{let a=x[1];if(SWAP[a])a=A([a,...SWAP[a]],3+i*5);
+a=a.replace('لو أنا محلّك بدوّر هناك منيح.',A(['لو أنا محلّك بدوّر هناك منيح.','ابدأ من هناك قبل ما حدا يرتّب المكان.','روح شوف بعينك.','أنا ما قرّبت على إشي، شوفه إنت.'],9)).replace('وما فهمت ليش. يمكن إلها معنى.',A(['وما فهمت ليش. يمكن إلها معنى.','وسكت فجأة لما سألت.','وكان صوت الحكي مش طبيعي.','وقتها ما انتبهت، هلأ عم بفكّر فيها.'],13));
+x[1]=(i===0?A(OPEN[kind(who[i])],7):i===1?A(['','آه، ','خليني أتذكر.. ','هلأ لما سألت، '],11):A(['','صراحة، ','شوف، ','إذا بدك رأيي، '],17))+a;});}
 const PIC='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#d9b45f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>';
 // حياته اليومية: للتعرّف عليه، بدون تلميحات للحل
-const g=(m,w)=>f?w:m,v=own?'':g('كان ','كانت '),pickL=(A,n)=>A[(h>>>n)%A.length];
+const g=(m,w)=>f?w:m,v=own?'':g('كان ','كانت ');const pickL=(A,n)=>{A=A.concat({2:['لعب الطاولة مع الجيران.','صيد السمك أيام العطلة.','ريحة الخبز الطازة الصبح.','الأفلام القديمة.'],7:['الانتظار بالدور.','حدا يقاطع الحكي.','الوعود اللي ما بتتنفذ.','ريحة الدخان بالبيت.'],11:['نص اليوم برّا، ونصه على التلفون مع القرايب.','ما في يوم زي التاني، حسب الشغل.','الصبح دوام، والعصر مشاوير البيت.'],15:['ترتيب الصور القديمة.','تصليح الراديو القديم.','القعدة على الدرج مع كاسة شاي.','حل الكلمات المتقاطعة.']}[n]||[]);return A[(h>>>n)%A.length]};
 const LIFE=[[`شو ${v}${g('بيحب','بتحب')}؟`,pickL(['القهوة على البلكونة مع أغاني الصبح.','المنسف يوم الجمعة ولمّة العيلة.','زراعة النعنع والورد قدام البيت.','مباريات الكورة، وصوت'+g('ه',' ضحكتها')+' بيوصل لآخر الحارة.','قراءة الجرايد القديمة وجمعها.','المشي بعد المغرب لحاله'+g('',' وسماعة بإذنها')+'.'],2)],
 [`شو ${v}${g('بيكره','بتكره')}؟`,pickL(['التأخير على المواعيد.','الصوت العالي وقت الأكل.','حدا يمسك أغراض'+g('ه','ها')+' بدون ما يستأذن.','الكذب، حتى الصغير منه.','الفوضى على الطاولة.','القهوة الباردة.'],7)],
 [`كيف ${v}${g('بيقضي يومه','بتقضي يومها')}؟`,pickL([g('بيصحى','بتصحى')+' مع الفجر، و'+g('بيمر','بتمر')+' على الفرن قبل الشغل.',g('بيطلع','بتطلع')+' على الشغل بدري وما '+g('بيرجع','بترجع')+' إلا المغرب.',g('بيبلّش','بتبلّش')+' بقهوة، وبعدين شغل، وبالليل '+g('بيسهر','بتسهر')+' مع الأهل.','يوم'+g('ه','ها')+' مرتّب بالساعة، وكل إشي إله وقت.'],11)],
@@ -1872,7 +1883,7 @@ window.nextTeam=()=>{const s=LS.get("dg_team_seen"),a=TEAM.filter(c=>!s[c.id]);c
 const LIB="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js",PRE="eslam-det-room-",MAX=10,TN=["🔴 الأحمر","🔵 الأزرق"],MIN={"خارقة":20,"سهل":5,"متوسط":7,"صعب":10,"جماعي":10};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 window.inRoom=()=>!!R;
-window.ROOM_RULES=`<b>🌐 قواعد الروم (لحد 10 لاعبين)</b><br>1. واحد بيعمل الغرفة وبيصير الليدر، وبيبعت الرمز (5 أرقام) أو الدعوة.<br>2. الباقي بيدخلوا بالرمز.<br>3. الليدر بيختار طريقة اللعب، وكل لاعب بيكبس «أنا جاهز».<br>4. ما حدا بيبلّش غير الليدر، وبس لما الكل يجهز.<br><br><b>🤝 لعب جماعي</b><br>كلكم على نفس القضية، وكل واحد بيتهم لحاله. الترتيب بالنجوم وبعدين بالوقت.<br>«القضية الجماعية» (بالطريقتين): كل واحد بيفحص جزء من الأماكن، فاحكوا لبعض شو لقيتوا.<br><br><b>⚔️ فريق ضد فريق</b><br>• فريقين، أحمر وأزرق، من 2 لـ5 بكل فريق.<br>• الفريقين بتيجيهم نفس القضية: عشوائية من اللعبة، أو قضية جماعية بأدلة موزّعة على أفراد الفريق.<br>• أول اتهام من أي لاعب بينحسب لفريقه كله، فاتفقوا قبل ما تتهموا.<br>• الفايز الفريق صاحب النجوم الأكثر، وإذا تعادلوا فالأسرع.<br>• المايك أثناء الجولة بيوصل لفريقك بس.<br><br>⏱ المؤقت حسب صعوبة القضية (5 أو 7 أو 10 دقايق)، وإذا خلص اللعبة بتكمل.<br>🛒 ما في شرا ولا مساعدات مشتراة داخل الغرفة.<br>🎤 زر المايك لتحكي و🔊 زر السماعة لتسمع.<br>⚠️ لازم نت، وإذا الليدر طلع بتنتهي الغرفة.`;
+window.ROOM_RULES=`<b>🌐 قواعد الروم (لحد 10 لاعبين)</b><br>1. واحد بيعمل الغرفة وبيصير الليدر، وبيبعت الرمز (5 أرقام) أو الدعوة.<br>2. الباقي بيدخلوا بالرمز.<br>3. الليدر بيختار طريقة اللعب، وكل لاعب بيكبس «أنا جاهز».<br>4. ما حدا بيبلّش غير الليدر، وبس لما الكل يجهز.<br><br><b>🤝 لعب جماعي</b><br>كلكم على نفس القضية، وكل واحد بيتهم لحاله. الترتيب بالنجوم وبعدين بالوقت.<br><b>🧩 ألغاز الخزنة</b>: كل جولة 3 ألغاز، والمعلومات مقسّمة عليكم. تعاوني أو فريق ضد فريق، ومعكم 10 دقايق.<br><b>🕵️ محقق ومتهم</b> (من 4): واحد منكم القاتل بالسر وبيزوّر دليل، والباقي بيحققوا، ومعهم فحص واحد، وبعدين الكل بيصوّت.<br>⏱ رمز خزنة غلط بيزيد 30 ثانية. الليدر بس بيبلّش الوضع وبيرجّعكم للغرفة.<br>«القضية الجماعية» (بالطريقتين): كل واحد بيفحص جزء من الأماكن، فاحكوا لبعض شو لقيتوا.<br><br><b>⚔️ فريق ضد فريق</b><br>• فريقين، أحمر وأزرق، من 2 لـ5 بكل فريق.<br>• الفريقين بتيجيهم نفس القضية: عشوائية من اللعبة، أو قضية جماعية بأدلة موزّعة على أفراد الفريق.<br>• أول اتهام من أي لاعب بينحسب لفريقه كله، فاتفقوا قبل ما تتهموا.<br>• الفايز الفريق صاحب النجوم الأكثر، وإذا تعادلوا فالأسرع.<br>• المايك أثناء الجولة بيوصل لفريقك بس.<br><br>⏱ المؤقت حسب صعوبة القضية (5 أو 7 أو 10 دقايق)، وإذا خلص اللعبة بتكمل.<br>🛒 ما في شرا ولا مساعدات مشتراة داخل الغرفة.<br>🎤 زر المايك لتحكي و🔊 زر السماعة لتسمع.<br>⚠️ لازم نت، وإذا الليدر طلع بتنتهي الغرفة.`;
 const myName=()=>(LS.get("dg_name").n||"محقق").slice(0,20)+(window.myTitle?.()?" · "+window.myTitle():"");
 let peer=null,hostConn=null,conns=new Map(),R=null,me=null,t0=0,msg="",busy=false;
 const css=document.createElement("style");
@@ -1927,7 +1938,55 @@ function voiceSync(){
 const lib=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src=LIB;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
 const make=id=>new Peer(id,window.PEER_OPTS||{});
 function leave(text){const p=peer;peer=null;hostConn=null;conns.clear();R=null;me=null;msg=text||"";busy=false;bar.hidden=true;if(p)p.destroy();render()}
-const send=()=>{conns.forEach((v,c)=>c.open&&c.send({type:"state",room:R}));render()};
+// ===== ألغاز الخزنة + محقق ومتهم أونلاين =====
+const pzRng=s=>{let x=(s%2147483646)+1;const f=n=>(x=x*48271%2147483647)%n;f(9);f(9);return f};
+const shuf=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=r(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const PERM=(function P(a){return a.length?a.flatMap((x,i)=>P(a.filter((_,j)=>j!==i)).map(p=>[x,...p])):[[]]})([0,1,2,3,4]);
+const NAMES=["سليم","دانا","رامي","هبة","فادي"],EVS=["المكالمة","انقطاع الكهربا","دخول السيارة","فتح الخزنة","وصول الحارس"];
+// أقل مجموعة تلميحات بتعطي حل واحد
+function minimal(all,r){let pick=[],sols=PERM;for(const c of shuf(all,r)){const n=sols.filter(c.f);if(n.length<sols.length){pick.push(c);sols=n}if(sols.length===1)break}for(let i=pick.length-1;i>=0;i--){const rest=pick.filter((_,j)=>j!==i);if(PERM.filter(p=>rest.every(c=>c.f(p))).length===1)pick=rest}return pick}
+const GEN=[
+function cipher(r){const W={2:"اثنين",3:"ثلاثه",4:"اربعه",5:"خمسه",6:"سته",7:"سبعه",8:"ثمانيه",9:"تسعه"},d=2+r(8),L=shuf([..."ابتثحخدرسطعمنهيخ".replace(/(.)(?=.*\1)/g,"")],r),all=[...new Set([...W[d],...L])].slice(0,12),sy=shuf([..."★●▲■◆♣♠♥☀☂♫✚"],r),m=Object.fromEntries(all.map((c,i)=>[c,sy[i]])),key=shuf(all,r).map(c=>`${m[c]} = ${c}`);
+return{t:"🔐 الشيفرة",d,q:"رسالة من رايدر بتخبي رقم. اجمعوا المفتاح وفكّوها.",bits:[`الرسالة: <b style="font-size:32px">${[...W[d]].map(c=>m[c]).join(" ")}</b> (اقرأها من اليمين)`,"نص المفتاح الأول:<br>"+key.slice(0,6).join(" ، "),"نص المفتاح التاني:<br>"+key.slice(6).join(" ، ")]}},
+function rooms(r){const sol=shuf([0,1,2,3,4],r),all=[];for(let a=0;a<5;a++){for(let b=0;b<5;b++){if(a===b)continue;const x=sol[a],y=sol[b];if(x<y)all.push({s:`${NAMES[a]} بغرفة رقمها أصغر من غرفة ${NAMES[b]}`,f:p=>p[a]<p[b]});if(x+1===y)all.push({s:`${NAMES[b]} بالغرفة اللي رقمها بعد ${NAMES[a]} مباشرة`,f:p=>p[a]+1===p[b]});if(a<b&&Math.abs(x-y)>1)all.push({s:`${NAMES[a]} و${NAMES[b]} مش بغرفتين جنب بعض`,f:p=>Math.abs(p[a]-p[b])>1})}for(let n=0;n<5;n++)if(sol[a]!==n)all.push({s:`${NAMES[a]} مش بالغرفة ${n+1}`,f:p=>p[a]!==n})}const z=r(5);
+return{t:"🚪 مين قاعد وين",d:sol[z]+1,q:`خمس أشخاص بخمس غرف من 1 لـ5، كل واحد بغرفة. الرقم: <b>غرفة ${NAMES[z]}</b>.`,bits:minimal(all,r).map(c=>c.s)}},
+function will(r,k){const n=Math.max(3,Math.min(k,5)),bad=r(n),base={v:"ثلاثين ألف دينار",d:"الرابع عشر من آذار",h:"البيت القديم",w:"شاهدين"},alt={v:"ثلاثون ألف دينار ونصف",d:"الرابع والعشرين من آذار",h:"البيت القديم والدكان",w:"شاهد واحد"},f=["v","d","h","w"][r(4)];
+return{t:"📜 المستند المزوّر",d:bad+1,q:"كل نسخة من الوصية إلها رقم. وحدة بس مزورة. وصّفوا نسخكم لبعض. الرقم: <b>رقم النسخة المزورة</b>.",bits:Array.from({length:n},(_,i)=>{const x=i===bad?{...base,[f]:alt[f]}:base,sep=i%2?"،":" و";return`<b>نسخة رقم ${i+1}</b><br>أوصي بمبلغ ${x.v} لابني${sep} ${x.h} لابنتي. حُررت في ${x.d} بحضور ${x.w}.`})}},
+function line(r){const sol=shuf([0,1,2,3,4],r),all=[];for(let a=0;a<5;a++){for(let b=0;b<5;b++){if(a===b)continue;if(sol[a]<sol[b])all.push({s:`«${EVS[a]}» صار قبل «${EVS[b]}»`,f:p=>p[a]<p[b]});if(sol[a]+1===sol[b])all.push({s:`«${EVS[b]}» صار مباشرة بعد «${EVS[a]}»`,f:p=>p[a]+1===p[b]})}if(sol[a])all.push({s:`«${EVS[a]}» ما كان أول حدث`,f:p=>p[a]!==0})}const z=r(5);
+return{t:"⏱ خط الزمن",d:sol[z]+1,q:`رتّبوا الأحداث الخمسة. الرقم: <b>ترتيب «${EVS[z]}»</b> (الأول = 1).`,bits:minimal(all,r).map(c=>c.s)}},
+function liar(r){for(;;){const S=[0,1,2,3,4].map(i=>{const j=(i+1+r(4))%5,v=r(2);return{j,v}}),sols=[0,1,2,3,4].filter(t=>S.every((s,i)=>{const says=s.v?s.j===t:s.j!==t;return says===(i===t)}));if(sols.length===1)return{t:"🤥 مين الصادق",d:sols[0]+1,q:"خمس شهود، <b>واحد بس صادق</b> والأربعة كذابين. الرقم: <b>رقم الصادق</b>.",bits:S.map((s,i)=>`الشاهد ${i+1} (${NAMES[i]}): «${NAMES[s.j]} ${s.v?"صادق":"كذاب"}».`)}}},
+function bomb(r){const C=["أحمر","أزرق","أصفر","أخضر"],w=Array.from({length:5},()=>C[r(4)]),cnt=c=>w.filter(x=>x===c).length,last=c=>w.lastIndexOf(c)+1;const rules=shuf([[`إذا في سلكين حمر أو أكثر، اقطع آخر سلك أحمر`,()=>cnt("أحمر")>1&&last("أحمر")],[`إذا ما في ولا سلك أصفر، اقطع السلك التاني`,()=>!cnt("أصفر")&&2],[`إذا أول سلك وآخر سلك نفس اللون، اقطع التالت`,()=>w[0]===w[4]&&3],[`إذا في سلك أزرق واحد بالزبط، اقطعه`,()=>cnt("أزرق")===1&&last("أزرق")],[`إذا في أخضر أكتر من الأحمر، اقطع أول أخضر`,()=>cnt("أخضر")>cnt("أحمر")&&w.indexOf("أخضر")+1]],r);let d=5;for(const x of rules){const v=x[1]();if(v){d=v;break}}
+return{t:"💣 القنبلة",d,q:"واحد شايف الأسلاك والباقي معهم التعليمات. طبّقوا <b>أول قاعدة بتنطبق</b> حسب ترتيبها. الرقم: <b>رقم السلك</b>.",bits:["الأسلاك:<br>"+w.map((c,i)=>`${i+1}. سلك ${c}`).join("<br>"),...rules.map((x,i)=>`القاعدة ${i+1}: ${x[0]}.`),"القاعدة 6: إذا ما انطبق إشي، اقطع السلك الخامس."]}}];
+const pzGroup=()=>{const ids=Object.keys(R.players);return R.mode==="vs"?ids.filter(i=>R.players[i].team===R.players[me].team):ids};
+const pzKey=()=>R.mode==="vs"?String(R.players[me].team):"all";
+const pzRound=(seed,k)=>{const r=pzRng(seed),pick=shuf([0,1,2,3,4,5],r).slice(0,3);return pick.map((g,i)=>GEN[g](pzRng(seed+7919*(i+1)),k))};
+const TR=[["فصيلة الدم",["O","A","B"]],["لون الشعر",["أسود","بني","أشقر"]],["مقاس الحذاء",["41","43","45"]],["اليد",["يمين","يسار"]]];
+function mafia(){const ids=Object.keys(R.players),r=pzRng(R.maf.seed),k=r(ids.length),tr=ids.map(()=>TR.map(t=>t[1][r(t[1].length)])),truth=[...tr[k]],f=R.maf.forge;if(f!=null){const o=TR[f][1].filter(v=>v!==truth[f]);truth[f]=o[R.maf.seed%o.length]}return{ids,k,tr,truth,det:ids.filter((_,i)=>i!==k)}}
+function pzStart(kind){if(me!=="host"||notReady())return;const n=Object.keys(R.players).length;if(kind==="maf"){if(n<4){msg="محقق ومتهم بدها 4 لاعبين على الأقل.";return render()}R.maf={seed:1+Math.floor(Math.random()*1e8),forge:null,check:null,votes:{}};R.puz=null}else{if(R.mode==="vs"&&!teamsOk()){msg="وازنوا الفريقين أول.";return render()}R.puz={seed:1+Math.floor(Math.random()*1e8),end:Date.now()+600000,done:{},miss:{}};R.maf=null}send()}
+function pzHost(id,d){if(!R||!R.players[id])return;if(d.a==="close"){if(id!=="host")return;R.puz=R.maf=null}
+else if(d.a==="code"&&R.puz){const vs=R.mode==="vs",g=vs?String(R.players[id].team):"all",k=vs?Object.values(R.players).filter(p=>p.team===R.players[id].team).length:Object.keys(R.players).length;if(R.puz.done[g]||Date.now()>R.puz.end)return;const code=pzRound(R.puz.seed,k).map(x=>x.d).join("");if(String(d.v)===code)R.puz.done[g]={t:Math.round((Date.now()-(R.puz.end-600000))/1000)+30*(R.puz.miss[g]||0),by:R.players[id].n};else R.puz.miss[g]=(R.puz.miss[g]||0)+1}
+else if(R.maf){const M=mafia(),killer=M.ids.indexOf(id)===M.k;if(d.a==="forge"&&killer&&R.maf.forge==null)R.maf.forge=Math.max(0,Math.min(3,d.v|0));else if(d.a==="check"&&!killer&&R.maf.check==null&&R.maf.forge!=null)R.maf.check=d.v|0;else if(d.a==="vote"&&R.maf.forge!=null&&M.ids.includes(d.v))R.maf.votes[id]=d.v}send()}
+const pzAct=(a,v)=>{if(me==="host")pzHost("host",{a,v});else hostConn&&hostConn.send({type:"puz",a,v})};
+let pzBox=null,pzSig="",pzCode="",pzAsk=null;
+function pzSync(){if(!pzBox){pzBox=document.createElement("div");pzBox.id="pz";pzBox.style.cssText="position:fixed;inset:0;z-index:2147483000;background:#0b0d18;color:#f4ead2;overflow:auto;direction:rtl;text-align:center;padding:calc(16px + env(safe-area-inset-top,0px)) 14px 90px;line-height:1.9";document.body.appendChild(pzBox)}
+if(!R||!R.players[me]||(!R.puz&&!R.maf)){pzBox.hidden=true;pzSig="";pzCode="";return}
+const sig=JSON.stringify([R.puz,R.maf,Object.keys(R.players)]);if(sig===pzSig)return;pzSig=sig;pzBox.hidden=false;
+const card=(h,c="")=>`<div style="background:#171b2e;border:1px solid #c9a24e66;border-radius:14px;padding:12px;margin:10px auto;max-width:460px;${c}">${h}</div>`,btn=(a,v,t)=>`<button data-p="${a}" data-v="${v}" style="font:700 16px Tajawal,sans-serif;margin:4px;padding:10px 16px;border-radius:12px;border:1px solid #c9a24e;background:#222845;color:#f6e7bd">${t}</button>`;let h="";
+if(R.puz){const G=pzGroup(),mine=G.indexOf(me),P=pzRound(R.puz.seed,G.length),vs=R.mode==="vs",done=R.puz.done[pzKey()];h=`<h2>🧩 خزنة رايدر ${vs?"· فريق ضد فريق":"· تعاوني"}</h2><p id="pzt" style="font-size:26px;font-weight:800"></p><p>كل واحد معه جزء من المعلومات. <b>احكوا مع بعض</b>، وكل لغز بيعطي خانة من الرمز.</p>`;
+P.forEach((x,i)=>{const bits=x.bits.filter((_,j)=>(j+i)%G.length===mine);h+=card(`<b>${i+1}. ${x.t}</b><br>${x.q}<hr style="border-color:#c9a24e33">${bits.length?bits.join("<br>"):"ما معك معلومة بهاد اللغز. ساعد الباقيين بالتفكير."}`)});
+if(vs)Object.entries(R.puz.done).forEach(([g,v])=>h+=card(`الفريق ${g==="0"?"الأحمر":"الأزرق"} فتح الخزنة بـ${v.t} ثانية`));
+h+=done?card(`🔓 انفتحت الخزنة! الوقت ${done.t} ثانية.`,"border-color:#4caf6a"):card(`رمز الخزنة (3 خانات)<br><input id="pzc" inputmode="numeric" maxlength="3" value="${pzCode.replace(/\D/g,"")}" style="font-size:30px;width:130px;text-align:center;direction:ltr"><br>${btn("code","","افتح الخزنة")}<br>محاولات غلط: ${R.puz.miss[pzKey()]||0} (كل وحدة +30 ثانية)`)}
+else{const M=mafia(),i=M.ids.indexOf(me),killer=i===M.k,nm=id=>esc(R.players[id]?.n||"");h=`<h2>🕵️ محقق ومتهم</h2>`+card(killer?"<b style='color:#ff6a5e'>إنت القاتل.</b> لا تحكي لحدا.":"<b>إنت محقق.</b> القاتل واحد منكم.");
+h+=card("<b>بطاقات الكل</b><br>"+M.ids.map((id,j)=>`${nm(id)}: ${TR.map((t,x)=>t[0]+" "+M.tr[j][x]).join("، ")}`).join("<br>"));
+if(R.maf.forge==null)h+=card(killer?"اختار دليل تزوّره:<br>"+TR.map((t,x)=>btn("forge",x,t[0])).join(""):"استنوا... في حدا عم يعبث بالأدلة.");
+else{const di=M.det.indexOf(me),got=TR.map((t,x)=>x).filter(x=>!killer&&x%M.det.length===di);h+=card(killer?"اقنعهم إنه حدا تاني.":"<b>تقريرك:</b><br>"+(got.map(x=>`من مسرح الجريمة، ${TR[x][0]}: <b>${M.truth[x]}</b>`).join("<br>")||"ما وصلك تقرير، اسأل الباقيين."));
+h+=card(R.maf.check!=null?`نتيجة الفحص: دليل «${TR[R.maf.check][0]}» <b>${R.maf.check===R.maf.forge?"مزوّر":"سليم"}</b>`:killer?"المحققين إلهم فحص واحد.":"فحص واحد بس للكل، اتفقوا:<br>"+TR.map((t,x)=>btn("check",x,t[0])).join(""));
+const v=R.maf.votes,all=Object.keys(v).length>=M.ids.length;if(all){const c={};Object.values(v).forEach(x=>c[x]=(c[x]||0)+1);const top=Object.entries(c).sort((a,b)=>b[1]-a[1]),win=top[0][0]===M.ids[M.k]&&(top.length<2||top[0][1]>top[1][1]);h+=card(`<h3>${win?"المحققين فازوا":"القاتل فلت!"}</h3>القاتل: <b>${nm(M.ids[M.k])}</b>`)}else h+=card(`مين القاتل؟ (صوّت ${Object.keys(v).length}/${M.ids.length})<br>`+M.ids.filter(x=>x!==me).map(x=>btn("vote",x,(v[me]===x?"✓ ":"")+nm(x))).join(""))}}
+h+=me==="host"?btn("close","","رجوع للغرفة"):"<p>الليدر بيقدر يرجّعكم للغرفة.</p>";pzBox.innerHTML=h;
+const inp=pzBox.querySelector("#pzc");if(inp)inp.oninput=()=>pzCode=inp.value;
+pzBox.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const a=b.dataset.p;if(a==="code"){if(pzCode.length===3)pzAct(a,pzCode)}else pzAct(a,a==="vote"?b.dataset.v:+b.dataset.v)})}
+setInterval(()=>{const t=document.getElementById("pzt");if(!t||!R||!R.puz)return pzSync();if(R.puz.done[pzKey()]){t.textContent="";return}const s=Math.max(0,Math.ceil((R.puz.end-Date.now())/1000));t.textContent=s?`⏳ ${s/60|0}:${String(s%60).padStart(2,"0")}`:"💥 خلص الوقت! انفجرت."},1000);
+const send=()=>{conns.forEach((v,c)=>c.open&&c.send({type:"state",room:R}));render();pzSync()};
 
 async function create(){
  if(busy)return;busy=true;msg="لحظة…";render();
@@ -1940,7 +1999,7 @@ async function create(){
   c.on("data",d=>{if(!R||!d)return;
    if(d.type==="join"){if(Object.keys(R.players).length>=MAX){c.send({type:"full"});return}
     conns.set(c,c.peer);const P=Object.values(R.players);R.players[c.peer]={n:String(d.n).slice(0,40),total:0,res:null,team:P.filter(x=>x.team===1).length<P.filter(x=>x.team===0).length?1:0,ready:false};send()}
-   if(d.type==="set")setP(conns.get(c),d);
+   if(d.type==="puz")pzHost(conns.get(c),d);if(d.type==="set")setP(conns.get(c),d);
    if(d.type==="done")record(conns.get(c),d)});
   c.on("close",()=>{const id=conns.get(c);conns.delete(c);if(R&&id){delete R.players[id];send()}})});
  peer.on("error",()=>{if(!R)leave("صار خطأ بالاتصال، جرّب كمان مرة.")});
@@ -1956,7 +2015,7 @@ async function join(code){
   hostConn.on("open",()=>hostConn.send({type:"join",n:myName()}));
   hostConn.on("data",d=>{
    if(d.type==="full"){clearTimeout(to);return leave("الغرفة مليانة.")}
-   if(d.type!=="state")return;clearTimeout(to);const fresh_=d.room.cid&&(!R||R.round!==d.room.round),ended=R&&R.tv&&R.players[me]&&!R.players[me].res&&d.room.players[me].res;R=d.room;busy=false;msg="";
+   if(d.type!=="state")return;clearTimeout(to);const fresh_=d.room.cid&&(!R||R.round!==d.room.round),ended=R&&R.tv&&R.players[me]&&!R.players[me].res&&d.room.players[me].res;R=d.room;setTimeout(pzSync,0);busy=false;msg="";
    if(fresh_)play();else if(ended)show();else render()});
   hostConn.on("close",()=>leave("صاحب الغرفة طلع، وانتهت الغرفة."))});
  peer.on("error",()=>{if(R&&hostConn&&hostConn.open)return;clearTimeout(to);leave("ما لقينا غرفة بهاد الرمز.")});
@@ -2007,7 +2066,7 @@ function render(){
   if(R.tv&&over()&&R.cid){const w=[0,1].map(t=>Object.values(R.players).find(p=>p.team===t)?.res||{stars:0,secs:1e9}),d=w[1].stars-w[0].stars||w[0].secs-w[1].secs;h+=`<h3>${d?"🏆 فاز الفريق "+TN[d>0?1:0]:"تعادل"}</h3>`}
   if(over()){const vs=R.mode==="vs",lead=me==="host",off=notReady()?"disabled":"";
    h+=lead?`<p>اختار طريقة اللعب:</p>`+[["g","🤝 لعب جماعي"],["vs","⚔️ فريق ضد فريق"]].map(([m,t])=>`<button data-a="mode" data-m="${m}" class="${(R.mode||"g")===m?"g":""}">${t}</button>`).join(""):`<p>طريقة اللعب: <b>${vs?"⚔️ فريق ضد فريق":"🤝 لعب جماعي"}</b></p>`;
-   if(vs)h+=`<p>من 2 لـ5 بكل فريق</p>`+[0,1].map(t=>`<div><b>${TN[t]}</b>: ${Object.values(R.players).filter(p=>p.team===t).map(p=>esc(p.n)).join("، ")||"فاضي"}<br><button data-a="team" data-t="${t}" ${R.players[me].team===t?"disabled":""}>انضم</button></div>`).join("");
+   if(lead)h+=`<p><button class="g" data-a="pz" ${off}>🧩 ألغاز الخزنة</button><button class="g" data-a="mafia" ${off}>🕵️ محقق ومتهم</button></p>`;    if(vs)h+=`<p>من 2 لـ5 بكل فريق</p>`+[0,1].map(t=>`<div><b>${TN[t]}</b>: ${Object.values(R.players).filter(p=>p.team===t).map(p=>esc(p.n)).join("، ")||"فاضي"}<br><button data-a="team" data-t="${t}" ${R.players[me].team===t?"disabled":""}>انضم</button></div>`).join("");
    else if(Object.keys(R.players).length<2)h+=`<p>لسا ما دخل حدا</p>`;
    if(!lead)h+=`<button class="g" data-a="ready">${R.players[me].ready?"إلغاء الجاهزية":"أنا جاهز"}</button><p>الليدر هو اللي ببلّش.</p>`;
    else{h+=`<p>${notReady()?`بانتظار استعداد ${notReady()}`:"الكل جاهز"}</p>`;
@@ -2018,7 +2077,7 @@ function render(){
 }
 ov.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
  if(a==="create")create();else if(a==="join")join($("rcode").value.trim());else if(a==="leave")leave();
- else if(a==="mode"){R.mode=b.dataset.m;Object.values(R.players).forEach(p=>p.ready=false);send()}else if(a==="team")mine({team:+b.dataset.t});else if(a==="ready")mine({ready:!R.players[me].ready});else if(a==="start")start(b.dataset.lv);else if(a==="close"){ov.hidden=true;updateBar();toCase()}
+ else if(a==="mode"){R.mode=b.dataset.m;Object.values(R.players).forEach(p=>p.ready=false);send()}else if(a==="team")mine({team:+b.dataset.t});else if(a==="ready")mine({ready:!R.players[me].ready});else if(a==="start")start(b.dataset.lv);else if(a==="pz")pzStart("puz");else if(a==="mafia")pzStart("maf");else if(a==="close"){ov.hidden=true;updateBar();toCase()}
  else if(a==="share"){const url=location.origin+location.pathname+"?room="+R.code,text=`تعال العب معي بتحقيقات إسلام! رمز الغرفة: ${R.code}`;
   if(navigator.share)navigator.share({text,url}).catch(()=>{});else navigator.clipboard.writeText(text+"\n"+url).then(()=>{b.textContent="انتسخت الدعوة ✓"})}};
 const prevDraw=draw;
@@ -3399,6 +3458,23 @@ function clean(){const m=document.getElementById('main')||document.querySelector
   const b=m.querySelector(':scope>button:last-of-type');b?m.insertBefore(x,b):m.appendChild(x)}
 }
 })();
+</script>
+<style>/* أزرار الصوت بالروم: صغيرة على الجنب */
+#vbar{top:auto!important;right:auto!important;left:8px!important;bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;flex-direction:column;gap:6px;background:none!important;border:0!important;padding:0!important}
+#vbar button{width:38px!important;min-width:38px!important;height:38px!important;border-radius:50%!important;padding:0!important;font-size:0!important;opacity:.92}
+#vbar button>*{display:none!important}#vbar button::before{font-size:17px}
+#vbar #micbtn::before{content:"🎤"}#vbar #micbtn[aria-pressed="false"]{opacity:.55}
+#vbar #sndbtn::before{content:"🔊"}#vbar #sndbtn[aria-pressed="false"]::before{content:"🔇"}
+#vbar #roombar::before{content:"👥"}#vbar #roombar{margin:0!important}
+body.inroom{padding-top:env(safe-area-inset-top,0px)!important}#roomov{padding-top:calc(16px + env(safe-area-inset-top,0px))!important}</style>
+<script>
+(()=>{const prev=draw;draw=function(){prev.apply(this,arguments);if(st.tab!=="help"||document.getElementById("g3help"))return;const d=document.createElement("div");d.id="g3help";d.style.lineHeight="1.9";
+d.innerHTML=`<h2 style="margin-top:18px">🆕 أوضاع الروم الجديدة</h2>
+<p><b>البداية:</b> الليدر بيعمل غرفة وبيبعت الرمز، والكل بيكبس «أنا جاهز»، وبعدين الليدر بيختار الوضع.</p>
+<p><b>🧩 ألغاز الخزنة:</b> كل جولة 3 ألغاز عشوائية من 6: الشيفرة، مين قاعد وين، المستند المزوّر، خط الزمن، مين الصادق، والقنبلة. المعلومات مقسّمة عليكم، فاحكوا مع بعض. كل لغز بيعطي خانة من رمز الخزنة. معكم 10 دقايق، وكل رمز غلط +30 ثانية.</p>
+<p><b>⚔️ فريق ضد فريق:</b> الفريقين بياخدوا نفس الألغاز، والأسرع بيسبق.</p>
+<p><b>🕵️ محقق ومتهم (من 4):</b> واحد القاتل بالسر وبيزوّر دليل. المحققين بيتناقشوا، ومعهم فحص واحد يعرفوا إذا دليل مزوّر، وبعدين الكل بيصوّت.</p>`;
+const m=$("main"),b=m.querySelector("button");b?m.insertBefore(d,b):m.appendChild(d)}})();
 </script>
 </body>
 </html>
