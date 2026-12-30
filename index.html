@@ -2466,11 +2466,11 @@ const close=()=>{clearInterval(tm);el.remove();el=null};
 function page(t,h){clearInterval(tm);el.innerHTML=`<div><button id="x">خروج من الملف</button><p class="s">${DAYS[S.d]?DAYS[S.d][0]+' · المصداقية '+S.c+' من 2':'أُغلق الملف'}</p><h2>${t}</h2>${h}</div>`;el.scrollTop=0;$('#x').onclick=close}
 function btn(t,f,cls){const b=document.createElement('button');b.textContent=t;b.className=cls||'';b.onclick=()=>f(b);$('div').appendChild(b);return b}
 const say=h=>{const x=document.createElement('div');x.className='b';x.innerHTML=h;$('div').appendChild(x);x.scrollIntoView({block:'nearest'})};
-function next(){S.n++;if(S.n>=DAYS[S.d][1].length){S.d++;S.n=0;S.c=2;S.wait=window.RY_TEST||S.d>=DAYS.length?null:today();save();page(S.d<DAYS.length?'توقف التحقيق لهذا اليوم':'انتهت القضية',S.d<DAYS.length?'<div class="b">رُفعت الجلسة. تُستأنف التحقيقات غدًا.</div>':'<div class="b">أُغلق الملفان.</div>');return btn(S.d<DAYS.length&&window.RY_TEST?'اليوم التالي (نسخة تجريبية)':'إغلاق',()=>window.RY_TEST&&S.d<DAYS.length?show():close(),'g')}save();show()}
+function next(){S.n++;if(S.n>=DAYS[S.d][1].length){S.d++;S.n=0;S.c=2;S.wait=window.RY_TEST||S.d>=DAYS.length?null:Date.now()+432e5;save();if(S.wait)return show();page(S.d<DAYS.length?'توقف التحقيق لهذا اليوم':'انتهت القضية',S.d<DAYS.length?'<div class="b">رُفعت الجلسة. تُستأنف التحقيقات بعد 12 ساعة.</div>':'<div class="b">أُغلق الملفان.</div>');return btn(S.d<DAYS.length&&window.RY_TEST?'اليوم التالي (نسخة تجريبية)':'إغلاق',()=>window.RY_TEST&&S.d<DAYS.length?show():close(),'g')}save();show()}
 function miss(w){S.c--;save();if(S.c<=0){S.c=2;S.n=0;save();page('سُحب منك الملف','<div class="b">فقدت ثقة المحكمة. يعاد هذا اليوم من أوله.</div>');btn('إعادة اليوم',show,'g');return true}say(w);$('.s').textContent=DAYS[S.d][0]+' · المصداقية '+S.c+' من 2';return false}
 function show(){
 if(S.d>=DAYS.length){page('الملف مغلق','<div class="b">حُكم على رايدر.</div>');return btn('إعادة القضية من أولها',()=>{S={d:0,n:0,c:2};save();show()})}
-if(S.wait===today()&&!window.RY_TEST){page('الملف معلّق','<div class="b">انتهى دوام اليوم. ارجع غدًا لتكمل.</div>');return}
+if(S.wait>Date.now()&&!window.RY_TEST){page('الملف معلّق','<div class="b">انتهى دوام اليوم. بيفتح اليوم الجاي بعد:<br><b id="cd" dir="ltr" style="display:block;text-align:center;font-size:40px"></b></div>');const tick=()=>{const l=Math.ceil((S.wait-Date.now())/1000);if(l<=0){S.wait=null;save();return show()}$('#cd').textContent=[l/3600|0,l/60%60|0,l%60].map(v=>String(v).padStart(2,'0')).join(':')};tm=setInterval(tick,1000);tick();return}
 const[k,h,a,b,e,f]=DAYS[S.d][1][S.n];
 if(k==='call'){page('مكالمة واردة',`<div class="b call">${h}</div>`);beep();tm=setInterval(beep,2600);return btn('الرد',()=>{page(h,`<div class="b">${a}</div>`);btn('إنهاء المكالمة',next,'g')},'g')}
 if(window.RYX&&RYX[k])return RYX[k](h,a,{page,btn,say,miss,next,el,$});
@@ -2483,10 +2483,10 @@ const sel=[];const need=k==='seq'?b.length:e,why=k==='seq'?e:f,right=k==='seq'?b
 const list=mix(b).map(x=>[x,btn(x,()=>{const i=sel.indexOf(x);if(i>=0)sel.splice(i,1);else if(sel.length<need)sel.push(x);list.forEach(([y,z])=>{const j=sel.indexOf(y);z.setAttribute('aria-pressed',j>=0);z.textContent=(k==='seq'&&j>=0?j+1+'. ':'')+y})})]);
 btn('اعتماد',()=>{if(sel.length<need)return;if(right.every((x,i)=>k==='seq'?sel[i]===x:sel.includes(x)))next();else miss(why)},'g')}
 function open(){el=document.createElement('div');el.id='ry';document.body.appendChild(el);S=get('dg_ry6')||{d:0,n:0,c:2};
-page('ملف جون رايدر',`<div class="b">قضية فيدرالية من 3 مواسم و24 يوم، يُستدعى إليها المحقق الأردني إسلام. معاينة ومذكرات واستجواب ومحكمة.<br>يتوقف التحقيق بعد كل يوم، ويُستأنف في اليوم التالي.</div>`);
+page('ملف جون رايدر',`<div class="b">قضية فيدرالية من 3 مواسم و24 يوم، يُستدعى إليها المحقق الأردني إسلام. معاينة ومذكرات واستجواب ومحكمة.<br>يتوقف التحقيق بعد كل يوم، ويُستأنف بعد 12 ساعة.</div>`);
 if(can())btn(S.d||S.n?'استئناف التحقيق':'فتح الملف',show,'g');else say(`<b>الملف مقفل.</b> يُفتح برتبة أسطورة التحقيق (${NEED} نجمة). رصيدك ${stars()}.`)}
 const prev=draw;draw=function(){prev.apply(this,arguments);const mn=document.querySelector('main');
-if(st.tab==='help'&&!document.getElementById('ryhelp')){const x=document.createElement('div');x.id='ryhelp';x.innerHTML='<h2 style="margin-top:18px">ملف جون رايدر</h2><ul style="padding-inline-start:20px"><li>قضية من 3 مواسم و24 يوم، تُفتح برتبة أسطورة التحقيق (300 نجمة).</li><li>بعد كل يوم يتوقف التحقيق، وتكمل في اليوم التالي.</li><li>لكل يوم درجتين مصداقية بس. إذا خلصت يعاد اليوم من أوله.</li><li>الحل من ربط المستندات ببعضها، فاقرأها بدقة.</li></ul>';mn.insertBefore(x,mn.querySelector('button'))}
+if(st.tab==='help'&&!document.getElementById('ryhelp')){const x=document.createElement('div');x.id='ryhelp';x.innerHTML='<h2 style="margin-top:18px">ملف جون رايدر</h2><ul style="padding-inline-start:20px"><li>قضية من 3 مواسم و24 يوم، تُفتح برتبة أسطورة التحقيق (300 نجمة).</li><li>بعد كل يوم يتوقف التحقيق، وتكمل بعد 12 ساعة.</li><li>لكل يوم درجتين مصداقية بس. إذا خلصت يعاد اليوم من أوله.</li><li>الحل من ربط المستندات ببعضها، فاقرأها بدقة.</li></ul>';mn.insertBefore(x,mn.querySelector('button'))}
 if((st.tab==='home'||st.tab==='menu')&&!document.getElementById('rybtn')){const b=document.createElement('button');b.id='rybtn';b.type='button';b.textContent='ملف FBI: جون رايدر'+(can()?'':' (مقفل)');b.onclick=open;const a=document.getElementById('mpbtn');a?a.before(b):mn.prepend(b)}
 if(false&&st.tab==='home'&&!get('dg_ry_seen')){put('dg_ry_seen',1);const t=document.createElement('button');t.textContent='وصلت رتبة أسطورة التحقيق: فُتح ملف جون رايدر.';t.style.cssText='position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:9998;padding:14px;border-radius:12px;border:1px solid #ff6b5e;background:#2a0708;color:#fff;font:inherit';t.onclick=()=>{t.remove();open()};document.body.appendChild(t)}};
 window.RY_DAYS=DAYS;draw();
@@ -2535,7 +2535,7 @@ new MutationObserver(()=>{const r=document.getElementById('ry');if(!r)return;
  const h=r.querySelector('h2');if(h&&h.textContent==='ملف جون رايدر'&&!r.querySelector('#pp')){const b=document.createElement('button');b.id='pp';b.textContent='تقليب أوراق الملف';b.onclick=()=>papers(r);r.querySelector('div').appendChild(b)}
  const f=r.querySelector('.b.f');if(f&&!f.dataset.sw){f.dataset.sw=1;if(!r.querySelector('.fly'))f.insertAdjacentHTML('beforebegin','<div class="fly">'+man+man+man+'</div>')}
 }).observe(document.body,{childList:true,subtree:true});
-const prev=draw;draw=function(){prev.apply(this,arguments);const h=document.querySelector('#ryhelp ul');if(h&&!h.dataset.f2){h.dataset.f2=1;h.innerHTML='<li>يُفتح بآخر رتبة: أسطورة التحقيق (300 نجمة).</li><li><b>الملف الأول</b> (5 أيام): قضية جون رايدر من الاستدعاء للحكم.</li><li><b>الملف الثاني</b> (3 أيام): رايدر دخل السجن بإرادته. اكتشف مين بدو، واحمِ الشاهد، واعرف مين أمر بالحريق. بينفتح لحاله بعد الأول.</li><li>بعد كل يوم يتوقف التحقيق، وتكمل في اليوم التالي.</li><li>لكل يوم درجتين مصداقية بس. إذا خلصت يعاد اليوم من أوله.</li><li><b>تقليب أوراق الملف:</b> من أول شاشة بالملف، بتراجع المستندات اللي مرّت عليك. اسحب الورقة بإصبعك.</li><li><b>الجديد:</b> ملف تاني من 3 أيام، وأوراق بتتقلّب مع صور المشتبهين، والملف صار يفتح بآخر رتبة.</li>'}};draw();
+const prev=draw;draw=function(){prev.apply(this,arguments);const h=document.querySelector('#ryhelp ul');if(h&&!h.dataset.f2){h.dataset.f2=1;h.innerHTML='<li>يُفتح بآخر رتبة: أسطورة التحقيق (300 نجمة).</li><li><b>الملف الأول</b> (5 أيام): قضية جون رايدر من الاستدعاء للحكم.</li><li><b>الملف الثاني</b> (3 أيام): رايدر دخل السجن بإرادته. اكتشف مين بدو، واحمِ الشاهد، واعرف مين أمر بالحريق. بينفتح لحاله بعد الأول.</li><li>بعد كل يوم يتوقف التحقيق، وتكمل بعد 12 ساعة.</li><li>لكل يوم درجتين مصداقية بس. إذا خلصت يعاد اليوم من أوله.</li><li><b>تقليب أوراق الملف:</b> من أول شاشة بالملف، بتراجع المستندات اللي مرّت عليك. اسحب الورقة بإصبعك.</li><li><b>الجديد:</b> ملف تاني من 3 أيام، وأوراق بتتقلّب مع صور المشتبهين، والملف صار يفتح بآخر رتبة.</li>'}};draw();
 })();
 </script>
 <style>
@@ -2656,7 +2656,7 @@ const h=()=>{const u=document.querySelector('#ryhelp ul');if(u&&!u.dataset.f3){u
 const pv=draw;draw=function(){pv.apply(this,arguments);h()};draw()})();
 </script>
 <script>
-(()=>{const run=()=>{const e=document.querySelector('main button#rybtn:not([data-soon])');if(!e)return;const b=e.cloneNode();b.dataset.soon=1;b.disabled=true;b.style.opacity='.6';b.textContent='🔒 قضية رايدر: 3 مواسم — قريباً';e.replaceWith(b)};new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run()})();
+(()=>{const run=()=>{const e=document.querySelector('main button#rybtn:not([data-soon])');if(!e)return;const b=e.cloneNode();b.dataset.soon=1;b.disabled=true;b.style.opacity='.6';b.textContent='🔒 قضية رايدر: 3 مواسم — قريباً في رمضان';e.replaceWith(b)};new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run()})();
 </script>
 <script>
 (()=>{const PUB=true;
@@ -3083,11 +3083,11 @@ function clean(){const c=st.cs;if(!c||!c.id.startsWith("mkr_"))return;const rb=e
 function tile(){const m=el();if(st.tab!=="home"||m.querySelector("#realbtn")||m.dataset.real)return;
 const b=document.createElement("button");b.id="realbtn";b.disabled=LOCK;
 b.style.cssText="display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;padding:14px;border-radius:14px;border:1px solid #d9b45f;background:#1d2440;color:#f3d58a;font:inherit;font-weight:800;text-align:start"+(LOCK?";opacity:.6":"");
-b.innerHTML=ICON+`<span>${LOCK?"🔒 قصص حقيقية — قريباً":"قصص حقيقية"}</span>`;
+b.innerHTML=ICON+`<span>${LOCK?"🔒 قصص حقيقية — قريباً في رمضان":"قصص حقيقية"}</span>`;
 if(!LOCK)b.onclick=()=>{st.tab="real";draw()};
 const r=m.querySelector("#rybtn");r?r.after(b):m.appendChild(b)}
 const prev=draw;draw=function(){if(st.tab==="real"){el().dataset.real=1;view();return}delete el().dataset.real;prev();clean();
-if(st.tab==="help"&&!el().querySelector("#realhelp")){const d=document.createElement("div");d.id="realhelp";d.className="found";d.innerHTML="<b>قصص حقيقية:</b> "+(LOCK?"قريباً.":"أيقونة بالرئيسية. القصة بتنلعب زي أي قضية: مسرح، دفتر، استجواب، طب شرعي واتهام. أجوبة المشتبهين ملخّص من الملف مش كلامهم الحرفي، وتمثيل المشهد توضيحي ومبني على أحداث القصة نفسها. بعض الأدلة بتنفتح بالترتيب، ومعك 24 إجراء.");el().appendChild(d)}tile()};
+if(st.tab==="help"&&!el().querySelector("#realhelp")){const d=document.createElement("div");d.id="realhelp";d.className="found";d.innerHTML="<b>قصص حقيقية:</b> "+(LOCK?"قريباً في رمضان.":"أيقونة بالرئيسية. القصة بتنلعب زي أي قضية: مسرح، دفتر، استجواب، طب شرعي واتهام. أجوبة المشتبهين ملخّص من الملف مش كلامهم الحرفي، وتمثيل المشهد توضيحي ومبني على أحداث القصة نفسها. بعض الأدلة بتنفتح بالترتيب، ومعك 24 إجراء.");el().appendChild(d)}tile()};
 new MutationObserver(()=>{if(st.tab==="home")tile();clean()}).observe(el(),{childList:true,subtree:true});
 draw();
 })();
@@ -3454,7 +3454,7 @@ function clean(){const m=document.getElementById('main')||document.querySelector
   if(t.includes('قضية رايدر صارت')||t.startsWith('التلفون: بقضية جون'))e.remove();
   else if(t.includes('التلميح بـ10'))e.textContent=t.replace('التلميح بـ10 عملات','التلميح بـ30 عملة')});
  m.querySelectorAll('span,b,small,div,em').forEach(e=>{if(!e.children.length&&e.textContent.trim()==='جديد')e.remove()});
- if(!document.getElementById('ry1')){const x=document.createElement('div');x.id='ry1';x.style.lineHeight='1.9';x.innerHTML='<h2>🛒 المتجر</h2><ul><li>زره بالرئيسية والقائمة والبروفايل، والشرا بعملات اللعب بس.</li><li>مساعدات القضية: تلميح 30، و5 إجراءات زيادة 60، واستبعاد بريء 150. كل وحدة مرة بالقضية.</li><li>ألقاب وإطارات وشكل للملف. وما في شرا وإنت بالغرفة.</li></ul><h2>ملف جون رايدر</h2><ul><li>بينفتح برتبة أسطورة التحقيق (300 نجمة).</li>'+(pub()?'<li>قضية من 3 مواسم، قريباً.</li>':'<li>3 مواسم، 24 يوم: «البداية» 12 يوم، «الهروب» 6 أيام، «وجهاً لوجه» 6 أيام.</li>')+'<li>بعد كل يوم بيتوقف التحقيق وبتكمل تاني يوم.</li><li>معك مصداقية 2 باليوم، وإذا خلصت بترجع لأول اليوم.</li><li>الأيام فيها رسائل ومسرح جريمة وكاميرات وشهود ومتاهة. صحّح ساعة كل كاميرا قبل ما تقارن.</li><li>بتقدر تراجع أوراق الملف اللي مرّت عليك، وتتصل بالـFBI وقيس وعماد.</li></ul>';
+ if(!document.getElementById('ry1')){const x=document.createElement('div');x.id='ry1';x.style.lineHeight='1.9';x.innerHTML='<h2>🛒 المتجر</h2><ul><li>زره بالرئيسية والقائمة والبروفايل، والشرا بعملات اللعب بس.</li><li>مساعدات القضية: تلميح 30، و5 إجراءات زيادة 60، واستبعاد بريء 150. كل وحدة مرة بالقضية.</li><li>ألقاب وإطارات وشكل للملف. وما في شرا وإنت بالغرفة.</li></ul><h2>ملف جون رايدر</h2><ul><li>بينفتح برتبة أسطورة التحقيق (300 نجمة).</li>'+(pub()?'<li>قضية من 3 مواسم، قريباً في رمضان.</li>':'<li>3 مواسم، 24 يوم: «البداية» 12 يوم، «الهروب» 6 أيام، «وجهاً لوجه» 6 أيام.</li>')+'<li>بعد كل يوم بيتوقف التحقيق وبتكمل تاني يوم.</li><li>معك مصداقية 2 باليوم، وإذا خلصت بترجع لأول اليوم.</li><li>الأيام فيها رسائل ومسرح جريمة وكاميرات وشهود ومتاهة. صحّح ساعة كل كاميرا قبل ما تقارن.</li><li>بتقدر تراجع أوراق الملف اللي مرّت عليك، وتتصل بالـFBI وقيس وعماد.</li></ul>';
   const b=m.querySelector(':scope>button:last-of-type');b?m.insertBefore(x,b):m.appendChild(x)}
 }
 })();
@@ -3566,6 +3566,163 @@ function scan(){
 }
 let q=0;new MutationObserver(()=>{if(!q){q=1;setTimeout(()=>{q=0;try{scan()}catch(e){console.error(e)}},60)}}).observe(document.body,{childList:true,subtree:true});
 })();
+</script>
+<script id="ryinv">
+(()=>{const D=window.RY_DAYS;if(!D||D.inv||!window.RYX)return;D.inv=1;
+const old=D[0][1],keep=old.filter(q=>!['look','pick','multi'].includes(q[0])&&!(q[0]==='doc'&&q[1].includes('الطبيب الشرعي')));
+let at=keep.findIndex(q=>q[0]==='doc'&&q[1]==='محضر البلاغ')+1;keep.splice(at,0,['inv','التحقيق: المستودع 9',0]);D[0][1]=keep;
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const sv=get('dg_ry6');if(sv&&sv.d===0&&!get('dg_ryinv_m')){if(sv.n>at)sv.n=at;put('dg_ry6',sv)}put('dg_ryinv_m',1);
+const E={msg:['رسالة على هاتف ميرسر','آخر رسالة واردة 22:10: «تعال وحدك. المستودع 9». المرسل رقم مدفوع مسبقاً.'],
+watch:['ساعة الضحية','زجاجها مكسور وعقاربها على 23:41. تاجها مسحوب للخارج.'],
+lamp:['بصمة على المصباح','بصمة جزئية على غطاء المصباح المعلق. لسا ما انعرف صاحبها.'],
+floor:['آثار الأحذية','مقاس 44، وأثر ثاني مقاس 41 مش للضحية.'],
+butt:['عقب سيجارة','نوع شائع، بينباع بكل مكان.'],
+door:['قفل الباب','مش مكسور. انفتح بمفتاح.'],
+receipt:['وصل وقود','من ساحة المستودع. محطة على بعد دقيقتين، مطبوع عليه 23:05، دفع كاش.'],
+paper:['ورقة بجيب رايدر','مكتوب عليها اسم المحقق إسلام.'],
+temp:['تقرير حرارة الجثة','«قِستُ الحرارة لما كانت ساعة المسعف 00:00. الوفاة قبل القياس بـ35 إلى 55 دقيقة.»'],
+gps:['سجل GPS الإسعاف','وصول السيارة 23:54. وبنفس اللحظة المسعف كتب بدفتره: «وصلنا 23:57».'],
+call:['تسجيل الطوارئ','23:52، صوت رجل: «في واحد بالمستودع تسعة». وراه صوت ذراع بوابة بيرتفع.'],
+prior:['سوابق رايدر','مشتبه بقضايا كثيرة، والإدانات صفر. ولا وحدة منها إلها علاقة بالميناء.'],
+safe:['ملف حماية ميرسر','شاهد محمي. عنوانه ما بيعرفه غير فريق الحماية.'],
+cam:['كاميرا المحطة','الكاشير: «الكاميرا شغالة ومصوّبة على المضخات والكاشير.» التسجيل ما بيطلع إلا بمذكرة.'],
+gate:['اعتراف حارس البوابة','«تركت البوابة من قبل الإحدى عشرة لنص ساعة وأكتر. دفتر الدخول عبّيته من راسي.»'],
+log:['دفتر البوابة','«22:00 – 00:00: ما دخل ولا طلع حدا.» موقّع من الحارس.'],
+l_watch:['استنتاج: العقارب محركة','وقت الساعة ما بيتماشى مع الجثة، وتاجها مسحوب. ما بتنفع دليل على وقت الوفاة.'],
+l_clock:['استنتاج: ساعة المسعف','ساعة المسعف مش مطابقة للوقت الحقيقي. أي وقت مأخوذ منها لازم يتصحح.'],
+l_key:['استنتاج: استدراج','رسالة وباب بمفتاح: حدا رتّب اللقاء وكان معه طريقة يفتح.'],
+l_gate:['استنتاج: دفتر البوابة ساقط','المتصل مرق من بوابة، والدفتر بيقول ما حدا مرق.']};
+const LINKS=[['watch','temp','l_watch'],['temp','gps','l_clock'],['msg','door','l_key'],['call','log','l_gate']];
+const PL={wh:['المستودع 9',['msg','watch','lamp','floor','butt','door','receipt']],morg:['الطب الشرعي والإسعاف',['temp','gps']],gas:['محطة الوقود',[]],gate:['بوابة الميناء',['log']],fbi:['مكتب الـFBI',['prior','safe','paper','call']]};
+const NM={msg:'الهاتف',watch:'ساعة اليد',lamp:'المصباح',floor:'الأرضية',butt:'عقب السيجارة',door:'الباب',receipt:'ورقة مرمية بالساحة',temp:'تقرير الطبيب',gps:'سجلات سيارة الإسعاف',log:'دفتر البوابة',prior:'أرشيف رايدر',safe:'ملف الضحية',paper:'أمانات الموقوف',call:'غرفة عمليات الطوارئ'};
+const P={cashier:['كاشير المحطة','gas',[['مين كان هون حوالي الإحدى عشرة؟','«زباين كتير بيمرقوا. ما بحفظ وجوه.»'],['كيف بيدفعوا بالليل؟','«أغلبهم كاش.»']],'receipt','«هاد من عنا. بتذكر واحد دفع كاش وما استنى الباقي. ما بقدر أحلف مين هو، بس الكاميرا بتعرف.»','cam'],
+guard:['حارس البوابة','gate',[['شفت حدا الليلة؟','«ولا نملة. كله بالدفتر.»'],['تركت مكانك؟','«ولا دقيقة.»']],'call','سكت شوي. «هاد صوت بوابتي... طيب، ما كنت موجود.»','gate'],
+medic:['المسعف','morg',[['متى وصلتوا؟','«23:57، مكتوبة بدفتري.»'],['لمست الساعة أو الجثة؟','«أخدت الحرارة وبس. ما لمست الساعة.»']],'gps','«إذا الجهاز بيقول هيك، فالجهاز أدق مني. ساعتي ما ضبطتها من زمان.»',null],
+ryder:['جون رايدر (موقوف)','fbi',[['وين كنت ليلة الحادثة؟','«بحكي لما يوصل المحامي. بس إنت مستعجل ليش؟»'],['بتعرف دان ميرسر؟','ابتسم. «الأسماء كتير يا محقق.»']],null,'',null]};
+const fresh=()=>({a:12,v:[],e:[],q:[],c:[],w:0,at:null,tab:'go',msg:''});
+RYX.inv=(h,_,u)=>{let s=get('dg_ryinv')||fresh();u.page(h,'');const root=document.createElement('div');u.$('div').appendChild(root);
+const save=()=>put('dg_ryinv',s);
+const el=(t,txt,cls)=>{const x=document.createElement(t);if(txt!=null)x.textContent=txt;if(cls)x.className=cls;root.appendChild(x);return x};
+const B=(t,f,on)=>{const b=el('button',t);if(on!=null)b.setAttribute('aria-pressed',on);b.onclick=f;return b};
+const card=id=>el('div',null,'b f').innerHTML='<b>'+E[id][0]+'</b><br>'+E[id][1];
+const add=id=>{if(id&&!s.e.includes(id))s.e.push(id)};
+const spend=()=>{if(s.a<=0){s.msg='خلص وقتك. اطلب وقت إضافي أو قدّم تقريرك.';draw();return false}s.a--;return true};
+const fail=t=>{if(u.miss(t)){put('dg_ryinv',null);return true}const c=u.$('.s').textContent;s.msg=t;draw();return false};
+let sel=[],rep=[],who=null,t1='',t2='';
+function draw(){save();root.innerHTML='';
+el('p','الوقت المتبقي: '+s.a+' خطوة','s');
+[['go','الأماكن'],['ask','الاستجواب'],['board','لوحة الأدلة ('+s.e.length+')'],['rep','التقرير']].forEach(([k,t])=>B(t,()=>{s.tab=k;s.msg='';sel=[];who=null;draw()},s.tab===k));
+if(s.msg)el('div',s.msg,'b');
+if(s.tab==='go'){el('p','وين بدك تروح؟ كل انتقال وكل فحص بياخد خطوة.');
+ Object.entries(PL).forEach(([k,p])=>B('📍 '+p[0],()=>{if(s.at===k)return;if(!spend())return;s.at=k;if(!s.v.includes(k))s.v.push(k);s.msg='';draw()},s.at===k));
+ if(s.at){el('h3',PL[s.at][0]);if(!PL[s.at][1].length)el('p','ما في إشي تفحصه هون. في ناس تسألهم.');
+  PL[s.at][1].forEach(id=>s.e.includes(id)?card(id):B('🔍 '+NM[id],()=>{if(!spend())return;add(id);s.msg='';draw()}))}
+ if(!s.a)B('طلب وقت إضافي (بيكلفك من مصداقيتك)',()=>{s.a=6;fail('المديرة أعطتك وقت إضافي، وسجّلتها عليك.')})}
+if(s.tab==='ask'){const L=Object.entries(P).filter(([k,p])=>k==='ryder'||s.v.includes(p[1]));el('p',L.length>1?'مين بدك تستجوب؟':'روح على الأماكن حتى يطلعلك ناس تستجوبهم.');
+ L.forEach(([k,p])=>B('👤 '+p[0],()=>{who=k;s.msg='';draw()},who===k));
+ if(who){const p=P[who];p[2].forEach(([q,a],i)=>{const id=who+i;if(s.q.includes(id))el('div',q+' — '+a,'b');else B(q,()=>{if(!spend())return;s.q.push(id);draw()})});
+  if(s.q.includes(who+'x'))el('div',p[4],'b');
+  else if(s.e.length){el('p','واجهه بدليل. الدليل الغلط بيضيع وقتك.');s.e.forEach(id=>B('📎 '+E[id][0],()=>{if(!spend())return;if(id===p[3]){s.q.push(who+'x');add(p[5]);s.msg=''}else s.msg='ما تأثر. «وشو دخلني بهاد؟»';draw()}))}}}
+if(s.tab==='board'){el('p','اختر دليلين واربطهم. كل ربطتين غلط بيروح عليك خطوة.');
+ s.e.forEach(id=>B(E[id][0],()=>{const i=sel.indexOf(id);i<0?sel.push(id):sel.splice(i,1);if(sel.length>2)sel.shift();s.msg='';draw()},sel.includes(id)));
+ B('🔗 اربط',()=>{if(sel.length<2)return;const l=LINKS.find(x=>sel.includes(x[0])&&sel.includes(x[1]));if(l){add(l[2]);s.msg=E[l[2]][0]+': '+E[l[2]][1]}else{s.w++;if(s.w%2===0&&s.a>0)s.a--;s.msg='ما في رابط واضح.'}sel=[];draw()});
+ sel.forEach(card)}
+if(s.tab==='rep'){el('p','تقريرك للقاضي موريسون. ولا خيار جاهز: اكتب وأثبت.');el('div','القاضي ما بيقبل تقرير ما بيشرح ليش ساعة الضحية ما بتنفع، ولا بيعتمد وصل ما في إشي تاني بيأكد إنه بيوصّل لشخص.','b');
+ el('p','الوفاة صارت بالتوقيت الحقيقي، من:');const a=el('input');el('p','إلى:');const b=el('input');
+ [[a,t1,v=>t1=v],[b,t2,v=>t2=v]].forEach(([x,v,f])=>{x.value=v;x.maxLength=4;x.inputMode='numeric';x.placeholder='----';x.style.cssText='font-size:24px;width:100%;text-align:center';x.oninput=()=>f(x.value)});
+ el('p','السبب المحتمل لمذكرة التفتيش: اختر دليلين بالضبط.');
+ s.e.filter(id=>!id.startsWith('l_')).forEach(id=>B(E[id][0],()=>{const i=rep.indexOf(id);if(i>=0)rep.splice(i,1);else if(rep.length<2)rep.push(id);draw()},rep.includes(id)));
+ B('⚖️ قدّم التقرير',()=>{if(t1.length!==4||t2.length!==4||rep.length!==2){s.msg='التقرير ناقص.';draw();return}
+  const ok=t1==='2302'&&t2==='2322'&&rep.includes('lamp')&&(rep.includes('receipt')||rep.includes('cam'))&&s.e.includes('cam')&&s.e.includes('l_watch');
+  if(ok){put('dg_ryinv',null);u.next()}else fail('القاضي رد التقرير: «في ثغرة.» وما حكى وين.')})}
+}
+draw()};
+})();
+</script>
+<script id="ryhard3">
+(()=>{const D=window.RY_DAYS;if(!D||D.h3||!window.RYX)return;D.h3=1;
+D.forEach((d,i)=>{const s=d[1];s.splice(s[s.length-1][0]==='call'?s.length-1:s.length,0,['mega','التحليل الكبير: جريمة غرفة الأرشيف رقم '+(i+1),i])});
+const NAMES=['بروكس','هاربر','فوستر','غرانت','هايز','بينيت','كوبر','ديكسون','إليس','فليتشر','غيبسون','هولت','جينينغز','نولان','أورتيز','بيرس','كوين','ستون'];
+const PLACES=['البوابة الرئيسية','الكراج','المصعد','الكافتيريا','السلم الخلفي','غرفة البريد','رصيف التحميل','الاستقبال'];
+const COAT=['أسود','رمادي','كحلي','بني'],BLOOD=['O+','A+','B+','AB-'],K=4;
+const hm=t=>String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+function build(i){let a=(i+1)*48611+977;const r=m=>{a=(a*48271)%2147483647;return a%m};
+const mix=x=>x.map(v=>[r(1e6),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]);
+const lv=Math.min(2,i/8|0),nS=14+2*lv,nC=6+lv,nW=6+lv;
+const off=()=>(r(2)?1:-1)*(4+r(26));
+const cam=mix(PLACES).slice(0,nC).map(n=>({n,off:off(),d:1+r(6)}));
+const amb=off(),M=1345+r(25),lo=12+r(8),hi=lo+18+r(8),L=M-hi,R=M-lo;
+const shoe=41+r(5),blood=BLOOD[r(4)];let coat,say,k;
+do{coat=r(4);say=[...Array(nW)].map(()=>[r(4),r(2)]);const T=c=>say.filter(([w,g])=>g?w===c:w!==c).length;k=T(coat);if([0,1,2,3].filter(c=>T(c)===k).length===1)break}while(true);
+const other=(n,v)=>(v+1+r(n-1))%n;
+const why=mix([...Array(nS-1)].map((_,j)=>['time','time','shoe','blood','coat'][j%5]).concat('ok'));
+const names=mix(NAMES).slice(0,nS),log=[];
+const sus=names.map((name,j)=>{const w=why[j],av=w==='time'?1+r(3):K+r(4);
+ const c1=r(nC),c2=other(nC,c1),shape=r(3);let s,e;
+ if(shape===0){s=L+r(R-L-av);e=s+av}else if(shape===1){e=L+av;s=L-3-r(9)}else{s=R-av;e=R+3+r(9)}
+ const tb=s-cam[c1].d,ta=e+cam[c2].d;
+ [[tb-1-r(3),other(nC,c1)],[tb,c1],[ta,c2],[ta+1+r(3),other(nC,c2)]].forEach(([t,c])=>log.push({name,c,shown:t+cam[c].off}));
+ return{name,ok:w==='ok',arrive:s,shoe:w==='shoe'?41+other(5,shoe-41):shoe,blood:w==='blood'?BLOOD[other(4,BLOOD.indexOf(blood))]:blood,coat:w==='coat'?other(4,coat):coat}});
+const clock=[];const t0=1200+r(60);clock.push(`${cam[0].n}: لما كانت الساعة الحقيقية ${hm(t0)}، كانت شاشتها ${hm(t0+cam[0].off)}.`);
+for(let c=1;c<nC;c++){const p=r(c),t=1200+r(90);clock.push(`لما كانت شاشة «${cam[p].n}» تعرض ${hm(t+cam[p].off)}، كانت شاشة «${cam[c].n}» تعرض ${hm(t+cam[c].off)}.`)}
+const ac=r(nC),at=1200+r(90),amClock=`لما كانت شاشة «${cam[ac].n}» تعرض ${hm(at+cam[ac].off)}، كانت ساعة المسعف تعرض ${hm(at+amb)}.`;
+const culprit=sus.find(x=>x.ok);
+log.sort((x,y)=>x.shown-y.shown||x.c-y.c);
+return{cam,clock:mix(clock),amClock,amShown:M+amb,lo,hi,shoe,say,k,log,sus,culprit,ans:hm(culprit.arrive).replace(':','')}}
+RYX.mega=(h,i,u)=>{const p=build(i),box=(t,x)=>`<p class="s">${t}</p><div class="b f">${x}</div>`;
+const blood=p.culprit.blood;
+u.page(h,`<p>قتيل بغرفة الأرشيف، ورجال رايدر كلهم كانوا بالمبنى. <b>مشتبه واحد بس</b> بتنطبق عليه كل الشروط. حدده، واكتب أبكر ساعة <b>حقيقية</b> كان ممكن يوصل فيها الغرفة بالفترة اللي ارتكب فيها الجريمة (أربع خانات).</p>`
++box('قواعد المحقق',`• القتل بده ${K} دقايق متواصلة على الأقل داخل الغرفة، وكلها ضمن فترة الوفاة.<br>• ما حدا بيتحرك أسرع من أوقات المشي المكتوبة.<br>• أول ظهور للشخص هو دخوله المبنى وآخر ظهور هو خروجه.<br>• بين أي ظهورين ورا بعض ممكن يكون راح لأي مكان.<br>• ولا ساعة بالمبنى مضبوطة إلا إذا أثبتّها.`)
++box('الطب الشرعي',`${p.amClock}<br>الطبيب فحص الجثة لما كانت ساعة المسعف ${hm(p.amShown)}، والوفاة كانت قبل الفحص بـ${p.lo} إلى ${p.hi} دقيقة.`)
++box('ضبط الكاميرات',p.clock.join('<br>'))
++box('المشي لغرفة الأرشيف (بالدقايق، ذهاب أو رجوع)',p.cam.map(c=>`${c.n}: ${c.d}`).join('<br>'))
++box('المختبر',`أثر حذاء الجاني طوله ${p.shoe-15} سم، والمقاس = الطول + 15.<br>دم تحت أظافر الضحية مش إله: فصيلة ${blood}، وهو دم الجاني.`)
++box(`الشهود عن لون معطف الجاني (بالضبط ${p.k} منهم صادقين). الألوان الممكنة: ${COAT.join('، ')}`,p.say.map(([c,g],j)=>`شاهد ${j+1}: «معطفه ${g?'':'مش '}${COAT[c]}»`).join('<br>'))
++box('المشتبهين',p.sus.map(x=>`<b>${x.name}</b>: حذاء ${x.shoe}، دم ${x.blood}، معطف ${COAT[x.coat]}`).join('<br>'))
++box('سجل الكاميرات (بوقت الشاشة، زي ما طلع من الأجهزة)',p.log.map(e=>`<span dir="ltr">${hm(e.shown)}</span> · ${p.cam[e.c].n} · ${e.name}`).join('<br>')));
+u.el.querySelector('div').insertAdjacentHTML('beforeend',`<select id="who" aria-label="المشتبه" style="width:100%;font:inherit;font-size:18px;padding:10px;margin:8px 0"><option value="">مين الجاني؟</option>${p.sus.map(x=>`<option>${x.name}</option>`).join('')}</select><input id="when" aria-label="ساعة الوصول" inputmode="numeric" maxlength="4" placeholder="----" style="font-size:24px;width:100%;text-align:center">`);
+u.btn('توجيه الاتهام',()=>{const w=u.$('#who').value,t=u.$('#when').value;if(!w||t.length!==4)return;if(w===p.culprit.name&&t===p.ans)u.next();else u.miss('الاتهام سقط بالمحكمة. ما رح نحكيلك وين الغلط.')},'g')};
+})();
+</script>
+<script id="ryplot">
+(()=>{const D=window.RY_DAYS;if(!D||D.plot||!window.RYX)return;D.plot=1;
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const tail=d=>{const s=D[d][1];return s[s.length-1][0]==='call'?s.length-1:s.length};
+const ins=(d,...x)=>D[d][1].splice(D[d][1].findIndex(q=>q[0]==='mega'),0,...x);
+// الحبكة: مين اتصل باسم الضحية
+ins(1,['doc','مقسم المكتب الفيدرالي','«راجعنا السجل: ما طلعت من عنا ولا مكالمة لرقمك قبل مكالمة العميلة كول. والاسم اللي عرّف فيه المتصل الأول عن حاله، ما إله ملف موظف عنا.»']);
+ins(2,['doc','فاتورة من دفاتر Harbor Clean','«خدمة رسائل صوتية مجدولة، مدفوعة مسبقاً.»<br>تاريخ الدفع: أسبوع قبل ليلة المستودع.<br>رقم المستلم: رقمك.']);
+ins(4,['doc','مختبر الصوت: مكالمة 03:12 الأولى','«ما في ضجيج خط حي، ولا رد على كلامك. هاد تسجيل.<br>الصوت مركّب من أكتر من عينة.<br>تاريخ إنشاء الملف: ستة أيام قبل وفاة ميرسر.»<br><small>ملاحظة: الموقوف كان بالتوقيف من قبل المكالمة بساعة.</small>'],
+['pick','المكالمة الأولى','مين رتّب المكالمة اللي باسم ميرسر؟',['رايدر، جهّزها قبل ما يموت ميرسر عشان يجيبك','ميرسر نفسه، سجّلها قبل موته لأنه خايف وبده حماية','ريفز لحاله، ليورطك ويبعد الشبهة عن حاله','العميلة كول، لتستعين فيك بدون موافقة رسمية','هيل، ليحضّر ثغرة إجرائية يطعن فيها بالقضية','المتصل المجهول بالطوارئ، لأنه شاف الجريمة وبده محقق من برا'],'']);
+// الأجوبة بتتسجل بدون حكم، والحكم مرة وحدة بآخر اليوم
+const KINDS=['pick','multi','seq'];
+D.forEach((d,i)=>{if(d[1].some(q=>KINDS.includes(q[0])))d[1].splice(tail(i),0,['court','جلسة الحكم على أجوبة اليوم',i])});
+D[4][1].splice(tail(4),0,['doc','المتصل','ميرسر ما اتصل فيك. اللي اتصل <b>رايدر</b>، بتسجيل جهّزه باسم رجل كان عارف إنه رح يموت.<br>اسمك بجيبه ما كان صدفة، وتوقيفه ما كان غلطة منه. هو اللي جابك.']);
+const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const key=q=>q[1]+'|'+q[2];
+const need=q=>q[0]==='pick'?1:q[0]==='multi'?q[4]:q[3].length;
+function widget(u,q,sel){const box=document.createElement('div');u.$('div').appendChild(box);
+const list=mix(q[3]).map(x=>{const b=document.createElement('button');box.appendChild(b);b.onclick=()=>{const j=sel.indexOf(x);if(j>=0)sel.splice(j,1);else{if(need(q)===1)sel.length=0;if(sel.length<need(q))sel.push(x)}paint()};return[x,b]});
+const paint=()=>list.forEach(([x,b])=>{const j=sel.indexOf(x);b.setAttribute('aria-pressed',j>=0);b.textContent=(q[0]==='seq'&&j>=0?j+1+'. ':'')+x});paint()}
+const hint=q=>q[0]==='pick'?'':q[0]==='multi'?' (اختر '+q[4]+')':' (رتّبهم كلهم)';
+const record=(h,a,u)=>{const q=D.flatMap(d=>d[1]).find(q=>KINDS.includes(q[0])&&q[1]===h&&q[2]===a),all=get('dg_rycourt')||{},sel=(all[key(q)]||[]).slice();
+u.page(h,'<p>'+a+hint(q)+'</p><p class="s">جوابك بيتسجل، والحكم بآخر اليوم.</p>');widget(u,q,sel);
+u.btn('سجّل وتابع',()=>{if(sel.length<need(q))return;const n=get('dg_rycourt')||{};n[key(q)]=sel;put('dg_rycourt',n);u.next()},'g')};
+KINDS.forEach(k=>RYX[k]=record);
+RYX.court=(h,i,u)=>{const Q=D[i][1].filter(q=>KINDS.includes(q[0])),all=get('dg_rycourt')||{};
+u.page(h,'<p>هاي أجوبتك لليوم. راجعها وعدّل اللي بدك. إذا في <b>ولا غلطة وحدة</b> بتعدي، وإذا في غلط ما رح نحكيلك وين.</p>');
+const S=Q.map(q=>{const sel=(all[key(q)]||[]).slice(),t=document.createElement('h3');t.textContent=q[2]+hint(q);u.$('div').appendChild(t);widget(u,q,sel);return[q,sel]});
+u.btn('قدّم للمحكمة',()=>{if(S.some(([q,s])=>s.length<need(q)))return;const n=get('dg_rycourt')||{};S.forEach(([q,s])=>n[key(q)]=s);put('dg_rycourt',n);
+const ok=S.every(([q,s])=>q[0]==='pick'?s[0]===q[3][0]:q[0]==='multi'?q[3].slice(0,q[4]).every(x=>s.includes(x)):q[3].every((x,j)=>s[j]===x));
+ok?u.next():u.miss('في جواب غلط على الأقل. ما رح نحكيلك أي واحد.')},'g')};
+const sv=get('dg_ry6');if(sv&&D[sv.d]&&sv.n>=D[sv.d][1].length){sv.n=D[sv.d][1].length-1;put('dg_ry6',sv)}
+})();
+</script>
+<script id="ryhelp149">
+(()=>{const items=["يُفتح برتبة أسطورة التحقيق (300 نجمة). 3 مواسم، 24 يوم.","<b>التحقيق (اليوم الأول):</b> إنت بتقرر وين تروح وشو تفحص. خطواتك محدودة.","<b>الاستجواب:</b> اسأل، وواجه الشخص بدليل. الدليل الغلط بيضيّع خطوة.","<b>لوحة الأدلة:</b> اربط دليلين ببعض. كل ربطتين غلط بيروح عليك خطوة.","<b>جلسة الحكم:</b> أجوبتك بتتسجل بدون ما نحكيلك صح أو غلط، والحكم مرة وحدة بآخر اليوم.","<b>التحليل الكبير:</b> مشتبه واحد من بين كتير. ساعات الكاميرات مش مضبوطة، ولازم الاسم والساعة بالدقيقة.","<b>المصداقية:</b> درجتين باليوم. إذا خلصت بيعاد اليوم من أوله.","<b>العداد:</b> بعد ما تخلّص اليوم، اللي بعده بيفتح بعد 12 ساعة.","<b>تقليب أوراق الملف:</b> من أول شاشة بالملف بتراجع المستندات. اقرأها منيح."];
+const run=()=>document.querySelectorAll('main h2').forEach(e=>{const u=e.textContent.trim()==='ملف جون رايدر'&&e.nextElementSibling;if(!u||u.tagName!=='UL')return;const h=(true?['<b>قريباً في رمضان.</b>']:[]).concat(items).map(x=>'<li>'+x+'</li>').join(''),t=document.createElement('ul');t.innerHTML=h;if(u.textContent!==t.textContent)u.innerHTML=h});
+new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run()})();
 </script>
 </body>
 </html>
