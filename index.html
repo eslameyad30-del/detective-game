@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta charset="utf-8"><style id="boot">html{background:#0b0e1a}body{visibility:hidden!important}</style><script>(()=>{const s=()=>{const b=document.getElementById("boot");if(b)b.remove()};addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>requestAnimationFrame(s)));setTimeout(s,6000)})();</script>
+<head><meta charset="utf-8"><style id="boot">html{background:#0b0e1a}body{visibility:hidden!important}</style><script>
+/* كتم شامل: زر السماعة بيطفي كل أصوات اللعبة */
+(()=>{const q=()=>{try{return localStorage.getItem("dg_mute")==="1"}catch(e){return false}},G=new Set(),oc=window.AudioNode&&AudioNode.prototype.connect;
+if(oc)AudioNode.prototype.connect=function(d,...a){const c=this.context;if(d&&d===c.destination&&c.createGain){if(!c._m){c._m=c.createGain();c._m.gain.value=q()?0:1;oc.call(c._m,d);G.add(c._m)}return oc.call(this,c._m)}return oc.call(this,d,...a)};
+const sync=()=>{const m=q();G.forEach(g=>g.gain.value=m?0:1);if(m)window.speechSynthesis?.cancel();document.querySelectorAll("audio,video").forEach(x=>{if(!x.srcObject)x.muted=m})};
+if(window.speechSynthesis){const sp=speechSynthesis.speak.bind(speechSynthesis);try{speechSynthesis.speak=u=>{if(!q())sp(u)}}catch(e){}}
+addEventListener("click",()=>setTimeout(sync,0));setInterval(sync,500)})();
+</script>
+<script>(()=>{const s=()=>{const b=document.getElementById("boot");if(b)b.remove()};addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>requestAnimationFrame(s)));setTimeout(s,6000)})();</script>
 <title>تحقيقات إسلام: أكثر من 1000 قضية</title>
 <meta name="claude:search" content="تحقيقات إسلام: لعبة تحقيق نصية بالعربية فيها أكثر من 1000 قضية سرقة وقتل واختفاء واختلاس وتزوير، بمستويات سهل ومتوسط وصعب. أدلة وتحليل واستجواب واتهام. افحص المسرح، استجوب المشتبهين، واجههم بالأدلة ثم اتهم الفاعل. شكلها ملف شرطة ورقي على مكتب.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3664,9 +3672,9 @@ function scan(){
   const rep=m.querySelector('#frep')||[...m.querySelectorAll('.found')].find(x=>/الطبيب الشرعي|الطب الشرعي/.test((x.querySelector('b')||{}).textContent||''));
   if(rep&&!m.querySelector('#aubox')){
    const box=document.createElement('div');box.id='aubox';
-   if(!c.id.startsWith('mkr_')){const d=doctor(c);
+   if(!c.id.startsWith('mkr_')){const d=window.AUV?window.AUV(c,doctor(c)):doctor(c);
     rep.innerHTML='<b>🩺 تقرير الطبيب الشرعي</b>'+d.say.map(x=>'<p></p>').join('');rep.querySelectorAll('p').forEach((p,i)=>p.textContent=d.say[i]);
-    box.appendChild(chart(c,d))}
+    box.appendChild(d.el||chart(c,d))}
    rep.after(box)}
   const box=m.querySelector('#aubox');
   if(box&&c.S&&!c.id.startsWith('mkr_')){const a=LS.get('dg_for_v1')[c.id];['f','d'].forEach(t=>{if(Array.isArray(a)&&a.includes(t)&&!box.querySelector('[data-cmp="'+t+'"]')){const x=compare(c,t);x.dataset.cmp=t;box.appendChild(x)}})}
@@ -3840,5 +3848,189 @@ const sv=get('dg_ry6');if(sv&&D[sv.d]&&sv.n>=D[sv.d][1].length){sv.n=D[sv.d][1].
 const run=()=>document.querySelectorAll('main h2').forEach(e=>{const u=e.textContent.trim()==='ملف جون رايدر'&&e.nextElementSibling;if(!u||u.tagName!=='UL')return;const h=(true?['<b>قريباً في رمضان.</b>']:[]).concat(items).map(x=>'<li>'+x+'</li>').join(''),t=document.createElement('ul');t.innerHTML=h;if(u.textContent!==t.textContent)u.innerHTML=h});
 new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run()})();
 </script>
+<style>#nxt{display:block;width:100%;margin:18px 0 8px;padding:14px;font:800 18px Tajawal,sans-serif;border-radius:40px;border:0;background:linear-gradient(135deg,#fbeab0,#d4a94f 50%,#a57a2e);color:#15100a;cursor:pointer}
+.hg>h3{margin:20px 0 8px;color:#e7c06a}.hg details{border:1px solid #c9a24e55;border-radius:12px;margin:8px 0;padding:4px 12px;background:#0003}.hg summary{cursor:pointer;font-weight:800;padding:8px 0;line-height:1.7}.hg details h2,.hg details h3{font-size:17px;margin:10px 0}</style>
+<script>
+(()=>{
+const NIGHT=[["ليلة بلا خروج (لحالك)",`<p>من الصفحة الرئيسية. الثلج قطع الطريق، وثمانية محبوسين باستراحة، وواحد فيهم قاتل.</p><ul><li>كل ليلة إلك تفتيشين: ادخل مكان، ودوّر بالكشاف على الأرقام المخفية.</li><li>الآثار (بصمة، حذاء، دم) كلها صحيحة إلا <b>واحد مزوّر</b>.</li><li>ما في دفتر، فاحفظ اللي بتلاقيه.</li><li>بعدين نام. بيموت واحد، فادخل المشرحة: ارفع الغطا، اختار أداة، وافحص الأرقام. كل ضحية طريقة موتها مختلفة، وفيها مناظر دم.</li><li>اشطب المشتبهين بالكبس على وجوههم. إلك <b>اتهام واحد</b> قبل ما يضلوا 3.</li></ul>`],
+["ليلة بلا خروج (بالروم، من 5 لـ8)",`<ul><li>الليدر بيعمل غرفة، والكل بيكبس «أنا جاهز»، وبعدين الليدر بيختار «ليلة بلا خروج».</li><li>كل لاعب بياخد شخصية، وواحد منكم <b>القاتل</b> بالسر.</li><li>القدرات بتستعمل مرة وحدة: <b>المفتاح</b> بيحميك ليلة، و<b>العدسة</b> بتكشف إذا أثرك مزوّر، و<b>الصوت العالي</b> بيتحسب بصوتين.</li><li>بالليل القاتل بيختار ضحية ومكان يزوّر فيه، والباقي بيفتشوا. بالنهار تناقشوا وصوّتوا.</li><li>اللي بيطلع أو بيموت بيصير شبح، وبيقدر يبعت همسة.</li></ul>`]];
+NIGHT.push(["أول مرة وأنا تايه",`<ul><li>أول مرة بتلعب قضية تدريبية قصيرة، وبعدها بتنفتح اللعبة. وبتقدر تتخطّاها.</li><li>فوق كل قضية شريط بيقلك بأي خطوة إنت من 6.</li><li>زر <b>«أنا تايه»</b> بيدلّك على خطوتك الجاية بدون ما يحرق الحل.</li></ul>`]);
+const CAT=[["🎯 البداية والأساسيات",/أول مرة|الهدف|خطوات|المحامي|بيساعدك|الإجراءات|الهويات|صفحة القضايا|بروفايل|الشاشة الرئيسية/],["🌙 ليلة بلا خروج",/ليلة بلا/],["👥 اللعب الجماعي",/الروم|أوضاع|فريق|متهم|قواعد|الجماعي/],["📁 القضايا والملفات",/أنواع|المختوم|رايدر|قصص|الممنوعات|التاجر|تفاعلية|أجواء الواقع/],["🏆 تقدّمك",/تحديات|الرتب|الأوسمة|المتجر/],["📱 الصوت والتنزيل",/./]];
+function organise(m){if(m.querySelector(".hg"))return;const S=[],seen=new Set();let cur=null;
+const head=t=>{cur={t:t.trim(),n:[]};S.push(cur)};
+const walk=(el,top)=>{if(el.matches("h2,h3")){if(el.textContent.trim()==="تعليمات اللعبة")return;head(el.textContent);return}if(el.matches("button"))return;
+if(el.querySelector(":scope>h2,:scope>h3")){if(!el.querySelector(":scope>h2:first-child,:scope>h3:first-child"))head("قواعد الروم");[...el.children].forEach(c=>walk(c,false))}else{if(!cur)head("مقدمة");cur.n.push(el)}};
+const kids=[...m.children],keep=kids.filter(e=>e.matches("button")||(e.matches("h2")&&e.textContent.trim()==="تعليمات اللعبة"));
+kids.forEach(e=>{if(!keep.includes(e))walk(e,true)});
+NIGHT.forEach(([t,h])=>{const d=document.createElement("div");d.innerHTML=(window.NX&&NX.soon&&t.includes("ليلة")?"<p><b>قريباً في رمضان.</b></p>":"")+h;S.push({t,n:[d]})});
+const box=document.createElement("div");box.className="hg";box.innerHTML='<p class="meta">اضغط على أي عنوان ليفتح.</p>';
+const G=CAT.map(()=>[]);S.forEach(s=>{if(!s.n.length||seen.has(s.t))return;seen.add(s.t);G[CAT.findIndex(c=>c[1].test(s.t))].push(s)});
+CAT.forEach(([name],i)=>{if(!G[i].length)return;box.insertAdjacentHTML("beforeend",`<h3>${name}</h3>`);G[i].forEach(s=>{const d=document.createElement("details"),y=document.createElement("summary");y.textContent=s.t;d.append(y,...s.n);box.appendChild(d)})});
+kids.forEach(e=>{if(!keep.includes(e)&&e.parentNode===m)e.remove()});const t=keep.find(e=>e.matches("h2"));t?t.after(box):m.prepend(box)}
+let key="",busy=0;
+function run(){busy=0;const m=document.getElementById("main");if(!m||typeof st==="undefined")return;
+const k=st.tab+"|"+(st.cs?st.cs.id:"");if(k!==key){key=k;[0,80,350].forEach(t=>setTimeout(()=>scrollTo(0,0),t))}
+if(st.tab==="help"){setTimeout(()=>{if(st.tab==="help")organise(m)},60);return}
+const tabs=[...document.querySelectorAll("[data-t]")].filter(b=>b.dataset.t!=="menu"&&!b.hidden&&!b.disabled),i=tabs.findIndex(b=>b.dataset.t===st.tab),next=i>=0?tabs[i+1]:null;
+let n=document.getElementById("nxt");if(!st.cs||!next){n?.remove();return}
+const label=`تابع: ${next.textContent.trim()} ←`;if(n&&n.parentElement===m&&n===m.lastElementChild&&n.textContent===label)return;n?.remove();
+n=document.createElement("button");n.id="nxt";n.textContent=label;n.onclick=()=>{[...document.querySelectorAll("[data-t]")].find(b=>b.dataset.t===next.dataset.t)?.click();scrollTo(0,0)};m.appendChild(n)}
+new MutationObserver(()=>{if(!busy){busy=1;setTimeout(run,30)}}).observe(document.body,{childList:true,subtree:true});run()})();
+</script>
+<style>#srn{position:fixed;left:62px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:10002;width:44px;height:44px;border-radius:50%;border:1px solid #d9b45f;background:#171c30;color:#f4ead2;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}</style>
+<script>
+(()=>{const b=document.createElement("button");b.id="srn";document.body.appendChild(b);let last;
+const paint=()=>{const off=!!LS.get("dg_siren").off;if(off===last)return;last=off;b.setAttribute("aria-label",off?"صوت الصفارة مطفي":"صوت الصفارة شغّال");b.setAttribute("aria-pressed",!off);
+b.innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17v-5a5 5 0 0 1 10 0v5M5 20h14M5 17h14M12 3v1.500M4.500 6l1.200 1M19.500 6l-1.200 1"/>${off?'<path d="M3 3l18 18" stroke="#ff5a4e" stroke-width="2.600"/>':""}</svg>`};
+b.onclick=()=>{LS.set("dg_siren",{off:!LS.get("dg_siren").off});paint();if(st.tab==="profile")draw()};paint();setInterval(paint,300)})();
+</script>
+<style>
+.obx{position:fixed;inset:0;z-index:99980;background:radial-gradient(circle at 50% 0,#252b45,#06070d 70%);color:#f4ead2;overflow:auto;direction:rtl;text-align:center;padding:calc(28px + env(safe-area-inset-top,0px)) 18px 90px;line-height:1.9;font-family:Tajawal,sans-serif}
+.obx>div{max-width:440px;margin:auto}.obx button{display:block;width:100%;margin:10px 0;padding:15px;border-radius:40px;border:1px solid #d9ab45;background:#1b2036;color:#f6e7bd;font:800 18px Tajawal,sans-serif;cursor:pointer}
+.obx button.go1{background:linear-gradient(135deg,#fbeab0,#d4a94f 50%,#a57a2e);color:#15100a;border:0}.obx button.lnk{background:none;border:0;text-decoration:underline;font-size:15px;color:#cdbd92}
+.obx .pt1{animation:ob1 1.2s infinite}@keyframes ob1{50%{box-shadow:0 0 0 10px #ffd56a55}}.obx .cd{background:#141829;border:1px solid #d9ab4566;border-radius:16px;padding:14px;margin:12px 0}
+#stp{border:1px solid #d9ab4566;border-radius:14px;padding:10px 12px;margin:0 0 12px;background:#0004;line-height:1.7}#stp progress{width:100%;height:8px}#stp button{margin-top:6px;padding:7px 16px;border-radius:30px;border:1px solid #d9ab45;background:#222845;color:#f6e7bd;font:700 14px Tajawal,sans-serif;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.obx .pt1{animation:none;outline:3px solid #ffd56a}}
+</style>
+<script>
+(()=>{
+const get=()=>{try{return localStorage.getItem("dg_ob")==="1"}catch(e){return true}},set=()=>{try{localStorage.setItem("dg_ob","1")}catch(e){}};
+if(Object.keys(LS.get("dg_done_v2")).length||/[?&](room|c)=/.test(location.search))set();
+let box=null,tut=false;
+const show=h=>{if(!box){box=document.createElement("div");box.className="obx";document.body.appendChild(box)}box.innerHTML=`<div>${h}</div>`;box.scrollTop=0};
+const close=()=>{box?.remove();box=null;tut=false};
+const welcome=()=>{show(`<div style="font-size:54px">🕵️</div><h2>أهلاً يا محقق</h2><p>أول قضية بتعلّمك كل إشي بـ3 دقايق.</p><button class="go1 pt1" id="ob1">ابدأ أول قضية</button><button class="lnk" id="ob0">أنا بعرف اللعبة، افتح كل إشي</button>`);box.querySelector("#ob1").onclick=()=>step(0);box.querySelector("#ob0").onclick=()=>{set();close()}};
+// القضية التدريبية: كل شاشة فيها خطوة وحدة واضحة
+let found=0;
+const S=[
+()=>[1,"اقرأ الملف",`<div class="cd">من صندوق المقهى اختفى <b>200 دينار</b> حوالي <b>الساعة 9:00</b> بالليل.<br>مشتبهين اتنين: <b>سامي</b> (النادل) و<b>رنا</b> (المحاسبة).</div>`,[["فهمت، افحص المكان",1,1]]],
+()=>[2,"افحص المكان واجمع الدليلين",(found&1?'<div class="cd">🗄️ <b>الدرج:</b> انفتح ببطاقة موظف، بدون كسر.</div>':"")+(found&2?'<div class="cd">📋 <b>سجل الباب:</b> بطاقة سامي فتحت الدرج الساعة <b>9:02</b>.</div>':""),found===3?[["ممتاز، استجوب المشتبه",2,1]]:[["🗄️ افحص الدرج","a",!(found&1)],["📋 افحص سجل الباب","b",found===1]]],
+()=>[3,"اسأل سامي",`<div class="cd">اسأله وين كان وقت السرقة.</div>`,[["وين كنت الساعة 9:00؟",3,1]]],
+()=>[4,"واجهه بالدليل",`<div class="cd"><b>سامي:</b> «طلعت على البيت الساعة 8:00 وما رجعت».</div><p>كلامه بيعارض دليل معك. واجهه فيه.</p>`,[["واجهه بسجل الباب",4,1]]],
+()=>[5,"اتهم الفاعل",`<div class="cd"><b>سامي:</b> «أنا.. يمكن رجعت دقيقة».</div><p>مين أخد المصاري؟</p>`,[["سامي","win",0],["رنا","no",0]]]];
+function step(i,note){tut=true;if(i===0)found=0;const [n,title,body,btns]=S[i]();show(`<p>الخطوة ${n} من 5</p><progress max="5" value="${n}" style="width:100%"></progress><h2>${title}</h2>${body}${note?`<div class="cd">${note}</div>`:""}`+btns.map(([t,v,p])=>`<button data-v="${v}" class="${p?"go1 pt1":""}">${t}</button>`).join("")+`<button class="lnk" data-v="skip">تخطّى التدريب</button>`);
+box.querySelectorAll("button").forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(v==="skip"){set();close()}else if(v==="a"){found|=1;step(1)}else if(v==="b"){found|=2;step(1)}else if(v==="no")step(4,"مش هي. ما في أي دليل عليها. مين بطاقته فتحت الدرج؟");else if(v==="win"){set();show(`<div style="font-size:60px">🏆</div><h2>حليت أول قضية!</h2><div class="cd">هيك كل قضية: <b>اقرأ، افحص، استجوب، واجه، اتهم.</b><br>وإذا علقت، اكبس «أنا تايه».</div><button class="go1 pt1" id="obg">يلا على القضايا</button>`);box.querySelector("#obg").onclick=()=>{close();st=fresh("menu");draw()}}else step(+v)})}
+// شريط الخطوات وزر أنا تايه
+const ORDER={case:["اقرأ ملف القضية",1],scene:["افحص مسرح الجريمة",2],forensic:["شوف الطب الشرعي",3],talk:["استجوب المشتبهين وواجههم",4],book:["راجع الدفتر",5],accuse:["اتهم الفاعل",6]};
+const go=t=>{[...document.querySelectorAll("[data-t]")].find(b=>b.dataset.t===t)?.click();scrollTo(0,0)};
+function lost(){const c=st.cs,has=t=>document.querySelector(`[data-t="${t}"]`),all=(c.SC||[]).length,got=st.found?.size||0,asked=Object.values(st.asked||{}).flat().length,conf=Object.values(st.conf||{}).flat().length;
+if(got<all)return["scene",`لسا في أماكن ما فحصتها (معك ${got} من ${all}). ارجع على المسرح.`];
+if(!asked&&has("talk"))return["talk","اسأل كل مشتبه وين كان وشو شاف."];
+if(!conf&&has("talk"))return["talk","اختار مشتبه وواجهه بدليل بيعارض كلامه."];
+return["accuse","قارن أقوالهم بالأدلة بالدفتر. لما تقتنع، اتهم."]}
+function tick(){const home=st.tab==="home",free=!document.getElementById("dos")&&!document.getElementById("namebox")&&!window.inRoom?.();
+if(!get()&&home&&free&&!box)welcome();else if(box&&!tut&&(get()||!home))close();
+const m=document.getElementById("main"),o=ORDER[st.tab];let e=document.getElementById("stp");
+if(!m||!st.cs||!o){e?.remove();return}
+const key=st.cs.id+st.tab;if(e&&e.dataset.k===key&&e===m.firstElementChild)return;e?.remove();e=document.createElement("div");e.id="stp";e.dataset.k=key;
+e.innerHTML=`<b>الخطوة ${o[1]} من 6:</b> ${o[0]}<br><progress max="6" value="${o[1]}"></progress><br><button>🧭 أنا تايه</button><div></div>`;
+e.querySelector("button").onclick=()=>{const[t,txt]=lost(),d=e.querySelector("div");d.innerHTML=`<p>${txt}</p>`;if(t!==st.tab){const b=document.createElement("button");b.textContent="ودّيني ←";b.onclick=()=>go(t);d.appendChild(b)}};m.prepend(e)}
+setInterval(tick,300)})();
+</script>
+<script id="novels">
+(()=>{const LOCK=true,R=[];
+if(!LOCK)R.forEach(c=>{const A=getAll();if(!CASES.some(x=>x.id===c.id))CASES.push(c);if(!A.some(x=>x.id===c.id))A.push(c)});
+const el=()=>document.getElementById("main"),CSS="display:block;width:100%;margin:8px 0;padding:14px;border-radius:14px;border:1px solid #d9b45f;background:#1d2440;color:#f3d58a;font:inherit;font-weight:800;text-align:start";
+function view(){const m=el();document.getElementById("nav").innerHTML="";const h=document.getElementById("homeb");if(h)h.style.visibility="visible";
+m.innerHTML='<button class="chip" id="nvb">→ رجوع</button><h2>من الروايات</h2><p class="meta">«وادي الرعب» مبنية على رواية كونان دويل وفيها حرق لنهايتها. الباقي قضايا أصلية مستوحاة من أجواء روايات الجريمة.</p>'+R.map((c,i)=>`<button class="item" data-n="${i}"><b>${c.t}<span class="lv">${c.lv}</span></b><span class="meta">${c.sum}</span></button>`).join("");
+m.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>openCase(R[b.dataset.n]));m.querySelector("#nvb").onclick=()=>{st.tab="home";draw()}}
+function tile(){const m=el();if(st.tab!=="home"||m.querySelector("#nvbtn"))return;const b=document.createElement("button");b.id="nvbtn";b.type="button";b.style.cssText=CSS+(LOCK?";opacity:.6":"");b.disabled=LOCK;b.textContent=LOCK?"🔒 📚 من الروايات — قريباً في رمضان":"📚 من الروايات — 3 قضايا";b.onclick=()=>{st.tab="novels";draw()};const r=m.querySelector("#realbtn");r?r.after(b):m.appendChild(b)}
+const prev=draw;draw=function(){if(st.tab==="novels"){view();return}prev.apply(this,arguments);tile();if(st.tab==="help"&&!el().querySelector("#nvhelp")){const d=document.createElement("div");d.id="nvhelp";d.className="found";d.innerHTML="<b>من الروايات:</b> "+(LOCK?"قريباً في رمضان.":"أيقونة بالرئيسية فيها 3 قضايا: وادي الرعب، جزيرة بلا شهود، والغرفة 8. كل قضية فيها مسرح واستجواب ودفتر واتهام، ومعك 24 إجراء وتلميحات.");el().appendChild(d)}if(st.tab==="help"&&!el().querySelector("#auhelp")){const d=document.createElement("div");d.id="auhelp";d.className="found";d.innerHTML="<b>الطب الشرعي:</b> كل قضية إلها رسمة وأرقام خاصة فيها، وكل ضحية إلها وجه، والمستند بيتكبّر لما تكبس على رقمه. اكبس على الأرقام واربطها بالأدلة، وهي لحالها ما بتحدد الفاعل.";el().appendChild(d)}};
+new MutationObserver(()=>{if(st.tab==="home")tile()}).observe(el(),{childList:true});draw()})();
+</script>
+<script id="auvary">
+(()=>{
+const P=s=>s.split(';').map(x=>{const [a,b,t]=x.split(',');return[+a,+b,t.replace(/\./g,'.')]});
+const W={'طعن':[['طعنة بالصدر',155,112,'مدخل طعنة بالصدر بين ضلعين، حوافه نظيفة.'],['طعنة بالبطن',140,168,'طعنة بالبطن مايلة لفوق، وعمقها كبير.'],['طعنة بالظهر من جهة الكتف',182,98,'طعنة نافذة من ورا، مدخلها تحت الكتف.'],['طعنة بجانب الرقبة',152,76,'جرح طعني بجانب الرقبة، قطع وعاء دموي.']],
+'ضرب':[['ضربة على مؤخرة الراس',158,32,'كسر بمؤخرة الجمجمة من جسم ثقيل.'],['ضربة على جنب الراس',124,44,'كسر بعظم الصدغ، والجرح مستطيل، يعني الأداة إلها حافة.'],['ضربة على الجبين',144,26,'جرح رضّي على الجبين بشكل نص دائرة.']],
+'خنق':[['ضغط باليدين على الرقبة',144,74,'كدمات أصابع على جانبي الرقبة.'],['خنق برباط',144,80,'حز رفيع أفقي حوالين الرقبة، من حبل أو سلك.']],
+'رصاص':[['طلق ناري بالصدر',132,116,'مدخل طلق بالصدر، بدون مخرج.'],['طلق ناري بالراس',128,38,'مدخل طلق فوق الأذن، وحوله أثر بارود.']],
+'غرق':[['غرق',144,122,'الرئتين مليانين ماي، ورغوة بمجرى النفس.']],
+'سم':[['تسمم',144,160,'المعدة متهيجة، وبعتت محتواها لفحص السموم.']],
+'سقوط':[['إصابات سقوط',182,284,'كسر بالكاحل وكدمات واسعة على جهة وحدة.']],
+'':[['سبب لسا تحت الفحص',144,116,'ما في جرح ظاهر قاتل. أخدت عينات دم وأنسجة.']]};
+const B=[P('76,186,جروح دفاعية بكف الإيد: حاول يمسك الأداة.;210,186,ظفر مكسور وتحته جلد، بعتّه للمختبر.;82,160,علامة مسكة قوية على الساعد.;76,188,الإيدين نظيفين: على الأغلب تفاجأ.'),
+P('122,296,طين ناشف على الحذا.;170,258,كدمة على الركبة من وقعة.;168,300,نعل الحذا نظيف رغم الوحل برا.;120,250,خدش قديم على الساق، ما إله علاقة.'),
+P('170,104,كدمة على الكتف عمرها ساعات قليلة.;118,140,كدمة على الخاصرة.;164,128,ليف قماش غامق على القميص.;124,108,بقعة على الصدر مش دم، بدها تحليل.'),
+P('144,56,ريحة مشروب خفيفة بالفم.;156,46,خدش صغير على الخد.;144,18,الشعر مبلول ومش من العرق.'),
+P('144,158,آخر وجبة قبل ساعتين تقريباً.;150,150,المعدة شبه فاضية.;186,120,أثر إبرة على العضد.'),
+P('212,168,علامة ساعة مشلوحة على المعصم.;68,190,حبر على أطراف الأصابع.')];
+const F={safe:['فحص الخزنة',[[150,150,'القرص: في أثر قفاز.'],[207,150,'المقبض: ممسوح بقماشة.'],[72,100,'المفصلات سليمة وما انفكت.'],[150,272,'غبار قدام الخزنة عليه أثر ركبة.'],[228,246,'ليف أسود عالق بالزاوية.'],[150,62,'فوق الخزنة في أثر إيد، كأنه حدا اتّكى.'],[100,200,'الرف الداخلي: الغبار بيحدد مكان غرض انشال.'],[188,96,'شمع نازل على الباب: حدا اشتغل بضو خافت.']]],
+door:['فحص الباب والقفل',[[200,165,'القفل: خدوش حوالين الفتحة، وبدها مقارنة إذا قديمة.'],[190,145,'المسكة: بصمات متداخلة لأكتر من شخص.'],[90,80,'الإطار سليم وما في أثر عتلة.'],[150,288,'تحت الباب: ورقة صغيرة كانت مانعته ينسكر.'],[95,235,'أثر حذا على أسفل الباب.'],[215,60,'حساس الباب عليه لزقة.']]],
+window:['فحص الشباك',[[150,165,'المقبض: انفتح من جوا.'],[75,90,'الزجاج المكسور أغلبه لبرا، وهاد بيستاهل وقفة.'],[225,90,'خيط صوف عالق بالإطار.'],[110,262,'حافة الشباك: غبار ممسوح بعرض إيد.'],[200,262,'أثر نعل صغير على الحافة.'],[150,292,'تحت الشباك التراب ما عليه ولا دعسة.']]],
+glass:['فحص خزانة العرض',[[150,110,'الزجاج: بصمة كف من فوق.'],[150,210,'المخمل: علامة الغرض باينة، وانشال بهدوء.'],[228,150,'قفل الخزانة مفتوح وما انخلع.'],[80,240,'شعرة قصيرة على القاعدة.'],[75,75,'لمبة العرض مفكوكة نص فكة.'],[215,245,'بودرة بيضا من قفازات طبية.']]],
+pc:['فحص المكتب والحاسوب',[[150,110,'الشاشة: آخر دخول كان برا الدوام.'],[120,215,'الكيبورد: أزرار الأرقام ممسوحة لحالها.'],[222,222,'الماوس مضبوط للإيد الشمال، وبدنا نعرف مين بيستعمله.'],[70,240,'دفتر: صفحة منزوعة، وأثر الكتابة على اللي تحتها.'],[245,120,'منفذ USB عليه خدش حديث.'],[60,110,'ورقة لزقة عليها نص كلمة سر.'],[190,145,'سجل التحويلات: مبالغ صغيرة متكررة.']]],
+doc:['فحص المستند',[[130,90,'الترويسة: نسخة مصوّرة مش مطبوعة أصلية.'],[140,115,'سطر مضاف بحبر مختلف.'],[125,248,'التوقيع: خط مرتجف وفيه وقفات، كأنه مشفوف.'],[190,215,'الختم مطبوع فوق التوقيع، والترتيب لافت.'],[180,140,'رقم محكوك ومكتوب فوقه.'],[218,42,'زاوية الورقة فيها ثقب دباسة قديم.'],[75,190,'الهامش: أثر قلم رصاص ممحي.'],[200,290,'نوع الورق أحدث من التاريخ المكتوب، بدها تأكيد.']]]};
+const ART={door:'M70 30H230V300H70ZM95 55H205V140H95ZM95 180H205V275H95M200 165a8 8 0 1 0 .1 0',window:'M50 60H250V262H50ZM150 60V262M50 160H250M35 262H265V280H35Z',glass:'M55 60H245V255H55ZM55 100H245M80 255V300M220 255V300M120 215q30-40 60 0z',pc:'M80 50H220V160H80ZM135 160V185H165V160M75 200H195V235H75ZM215 205h25v35h-25zM40 260H260M40 90H75V130H40z'};
+const H=s=>{let a=7;for(const ch of s)a=(a*31+ch.charCodeAt(0))%2147483646;return a+1};
+window.AUV=(c,base)=>{try{
+let a=H(c.id+c.t);const r=n=>{a=(a*48271)%2147483647;return a%n},pick=x=>x[r(x.length)],mix=x=>x.map(v=>[r(1e4),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]);
+const plain=h=>{const d=document.createElement('div');d.innerHTML=h||'';return d.textContent},all=[c.k,c.t,plain(c.intro),plain(c.sum)].join(' ').split('📁')[0];
+const k=c.k||'',say=base.say.slice();let title,art,pts,flip=0;
+const man=window.AU_MANUAL&&window.AU_MANUAL[c.id];
+if(man||base.kind==='body'||k==='قتل'){
+title='تقرير التشريح';art='M134 66V76L100 86Q88 90 85 108L68 188L81 192L106 126V188L100 310H122L138 206H148L166 310H188L182 188V126L207 192L220 188L203 108Q200 90 188 86L154 76V66M169 42a25 25 0 1 1-50 0a25 25 0 1 1 50 0';
+if(man){say[2]=man.why;pts=man.pts}else{
+const how=/طعن|سكين/.test(all)?'طعن':/رصاص|طلق|مسدس/.test(all)?'رصاص':/خنق|مخنوق/.test(all)?'خنق':/غرق/.test(all)?'غرق':/تسمم|مسموم|(^|\s)(ال)?سم(\s|،|\.)/.test(all)?'سم':/سقط|سقوط|وقع من/.test(all)?'سقوط':/ضرب/.test(all)?'ضرب':'';
+const reg=['ظهر','بطن','صدر','رقبة','جبين','مؤخرة'].find(x=>all.includes(x)),m=(reg&&W[how].find(v=>v[0].includes(reg)))||pick(W[how]);
+say[2]=how?'سبب الوفاة: '+m[0]+'.':'سبب الوفاة لسا ما انحسم، وما بدي أخمّن قبل نتيجة المختبر.';
+pts=[[m[1],m[2],m[3]],...mix(B).slice(0,2+r(4)).map(pick)];flip=r(2)}
+}else{
+const kind=k==='اختلاس'||/اختلاس/.test(all)?'pc':k==='تزوير'||base.kind==='doc'?'doc':base.kind==='safe'?(/خزنة/.test(all)?'safe':/معرض|متحف|مجوهرات|عرض/.test(all)?'glass':pick(['safe','door','window','glass'])):pick(['door','window']);
+title=F[kind][0];
+art=ART[kind]||(kind==='safe'?'M50 50H250V270H50ZM70 70H230V250H70ZM184 150a34 34 0 1 1-68 0a34 34 0 1 1 68 0M198 130H216V174H198Z':'M70 24H200L235 60V300H70ZM200 24V60H235M95 90H210M95 115H210M95 140H180M95 250q12-24 22-2t22-4t30 6M218 215a28 28 0 1 1-56 0a28 28 0 1 1 56 0');
+pts=mix(F[kind][1]).slice(0,3+r(4));
+say.splice(2,say.length-3,pick(['ركزت على الأماكن اللي الإيد بتلمسها بدون ما تنتبه.','بلشت من آخر إشي انلمس ورجعت لورا.','في تفاصيل صغيرة ما بتبين إلا بالضو المائل.','ما بحكم على أثر لحاله، قارنه بأقوال الناس.']))}
+const el=document.createElement('div');el.className='au';
+el.innerHTML=`<h4>${title}: اكبس على كل رقم</h4>${window.AUDRAW(c,title,pts,all)}<p class="why"></p><div class="zm"></div>`;
+if(title==='فحص المستند')el.addEventListener('click',e=>{const g=e.target.closest('.pt');if(!g)return;const [x,y]=pts[g.dataset.i],v=el.querySelector('svg').cloneNode(true);v.querySelectorAll('.pt').forEach(n=>n.remove());v.setAttribute('viewBox',`${x-40} ${y-25} 80 50`);el.querySelector('.zm').replaceChildren(v)});
+el.querySelectorAll('.pt').forEach(g=>g.onclick=g.onkeydown=()=>{el.querySelector('.why').textContent=(+g.dataset.i+1)+'. '+pts[g.dataset.i][2]});
+return{say,el}}catch(e){console.error(e);return base}};
+})();
+</script>
+<script id="auvis">
+window.AUDRAW=(c,title,pts,all)=>{
+let a=11;for(const ch of c.id+c.t)a=(a*37+ch.charCodeAt(0))%2147483646;a++;const r=n=>{a=(a*48271)%2147483647;return a%n},pk=x=>x[r(x.length)];
+const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`,C=(x,y,q,f,o='')=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}" ${o}/>`,P=(d,f,s='none',w=1,o='')=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" ${o}/>`;
+const defs='<defs><linearGradient id="au_m" x1="0" x2="1"><stop offset="0" stop-color="#3b4449"/><stop offset=".5" stop-color="#97a2a7"/><stop offset="1" stop-color="#353d42"/></linearGradient><linearGradient id="au_w" x1="0" x2="1"><stop offset="0" stop-color="#3d2416"/><stop offset=".5" stop-color="#7a4d2e"/><stop offset="1" stop-color="#3a2114"/></linearGradient><radialGradient id="au_b"><stop offset="0" stop-color="#572846" stop-opacity=".8"/><stop offset="1" stop-color="#7a5a50" stop-opacity="0"/></radialGradient></defs>';
+const wrap=(vb,s)=>`<svg viewBox="${vb}" role="img" aria-label="${title}" style="width:100%;max-width:360px;display:block;margin:auto;border-radius:12px">${defs}${s}</svg>`;
+const pin=(i,x,y,lx,ly,q)=>`<g class="pt" data-i="${i}" tabindex="0" role="button" aria-label="نقطة ${i+1}">${P(`M${x} ${y}L${lx} ${ly}`,'none','#f1e3bd',1.5)}${C(x,y,3,'#f1e3bd')}${C(lx,ly,q,'#a3261f','stroke="#f1e3bd" stroke-width="2"')}<text x="${lx}" y="${ly+q*.35}" text-anchor="middle" fill="#fff" font-weight="bold" font-size="${q}">${i+1}</text></g>`;
+if(title==='تقرير التشريح'){
+const vic=(all.match(/الضحية[^.]{0,60}/)||[''])[0],fem=/قتيلة|مقتولة|الضحية[^.]{0,30}(السيدة|الآنسة|زوجت|طبيبة|امرأة)|السيدة[^.]{0,30}(ميتة|مقتولة)/.test(all),man=c.id==='mk_nv_island';
+const age=man?60:+((vic.match(/(\d\d) سنة/)||[])[1]||25+r(35));
+const skin=pk([['#e6c9b0','#c79f88','#94705f'],['#d3a886','#b08567','#7d5a47'],['#b98a69','#976b50','#6b4936'],['#edd3c0','#d0ac98','#9c7a6a']]);
+const hc=age>55?pk(['#9a9a98','#c9c6c0']):pk(['#1c1411','#3a251a','#5a3a22','#101010']);
+const skinG=`<radialGradient id="au_s" cx=".5" cy=".35" r=".65"><stop offset="0" stop-color="${skin[0]}"/><stop offset=".65" stop-color="${skin[1]}"/><stop offset="1" stop-color="${skin[2]}"/></radialGradient>`;
+const half='C222 62 243 82 243 112C243 135 234 148 228 158L228 172C240 182 270 184 286 200C300 214 302 240 305 270C308 300 316 320 319 345C324 385 332 420 336 450C346 462 352 486 346 502C343 508 338 506 336 498L332 508C322 520 318 500 312 448C302 420 292 385 286 352C272 300 268 268 262 250C258 290 248 320 248 345C263 380 270 450 246 560C244 600 260 620 244 690L232 742C250 775 244 786 228 786C208 790 208 772 210 745C196 660 204 590 198 520L200 430';
+const other='C202 520 204 590 190 745C192 772 192 790 172 786C156 786 150 775 168 742L156 690C140 620 156 600 154 560C130 450 137 380 152 345C152 320 142 290 138 250C132 268 128 300 114 352C108 385 98 420 88 448C82 500 78 520 68 508L64 498C62 506 57 508 54 502C48 486 54 462 64 450C68 420 76 385 81 345C84 320 92 300 95 270C98 240 100 214 114 200C130 184 160 182 172 172L172 158C166 148 157 135 157 112C157 82 178 52 200 52Z';
+const body='M200 52'+half+other;
+const ink='#5e3f36',line=d=>P(d,'none',ink,2,'opacity=".4"');
+const bw=1+r(3),ey=104+r(3),nose=6+r(6),mw=10+r(7),st=r(3);
+let face=P(`M174 ${ey-9}q9-${3+r(5)} 19 0M207 ${ey-9}q10-${3+r(5)} 19 0`,'none',hc,bw+1)+P(`M175 ${ey}q9 7 17 0M208 ${ey}q8 7 17 0`,'none','#3b2a24',2)+P(`M177 ${ey+4}l-2 3M190 ${ey+4}l2 3M210 ${ey+4}l-2 3M223 ${ey+4}l2 3`,'none','#3b2a24',1)+P(`M200 ${ey}v20q-${nose} 6 0 8q${nose} -2 0 -8`,'none',ink,1.5,'opacity=".7"')+P(`M${200-mw} 141q${mw} -${3+r(4)} ${mw*2} 0q-${mw} ${5+r(5)} -${mw*2} 0Z`,fem?'#9a5c60':'#8d625a');
+if(age>50)face+=line('M178 84q22-5 44 0M182 92q18-3 36 0M172 122l8 6M228 122l-8 6');
+if(!fem&&r(2))face+=P(`M168 120Q170 164 200 165T232 120Q228 148 214 148Q200 ${134+r(4)} 186 148Q172 148 168 120Z`,hc,'none',1,'opacity=".75"');
+if(!fem&&r(2))face+=P('M185 138q15-9 30 0q-15-4-30 0Z',hc,hc,2);
+const hair=fem?P('M152 150C140 70 165 38 200 38S262 70 250 160L232 175C245 120 232 78 215 70Q190 92 166 88Q158 120 168 176Z',hc):st===0?P('M158 100C150 45 180 34 200 34S250 45 242 100C234 68 220 62 200 64S166 72 158 100Z',hc):st===1?P('M158 95Q150 35 215 38Q252 48 242 98Q232 60 185 70Z',hc):P('M158 118Q154 78 172 62Q160 86 167 108ZM242 118Q246 78 228 62Q240 86 233 108Z',hc);
+const cover=c.id==='mk_nv_valley'?P('M152 60Q200 44 248 62L244 150Q200 166 156 150Z','#c3d5cf','#7f9791',2):'';
+const Y=[[0,10],[42,95],[74,160],[116,235],[188,410],[207,450],[300,750],[330,850]],fy=y=>{for(let i=1;i<Y.length;i++)if(y<=Y[i][0]){const[p,q]=Y[i-1],[s,t]=Y[i];return q+(y-p)*(t-q)/(s-p)}return 850};
+const used={};let marks='',pins='';
+pts.forEach(([ox,oy,t],i)=>{const d=ox-144,arm=Math.abs(d)>50&&oy>100;let x=200+d*(arm?1.65:1.2),y=fy(oy)+(arm?40:0);const hidden=/ظهر|مؤخرة/.test(t);
+marks+=hidden?C(x,y,14,'none','stroke="#7a2b25" stroke-dasharray="3 4"'):`<ellipse cx="${x}" cy="${y}" rx="17" ry="13" fill="url(#au_b)"/>`+(/طعن|جرح|خدش|قطع/.test(t)?P(`M${x-6} ${y-4}q8 1 12 8`,'none','#4d1512',3):'');
+const side=x<200?0:1,lx=side?368:32;let ly=Math.max(30,y-40);(used[side]=used[side]||[]);while(used[side].some(v=>Math.abs(v-ly)<44))ly+=44;used[side].push(ly);pins+=pin(i,x,y,lx,ly,19)});
+const top=fem?262:372;
+return wrap('0 0 400 860',skinG+R(0,0,400,860,'#0d1014')+R(22,14,356,832,'url(#au_m)','rx="30"')+P(body,'#0007','none',1,'transform="translate(9 12)"')+P(body,'url(#au_s)',ink,1.5)+line('M188 176Q165 186 138 192M212 176Q235 186 262 192M198 250Q170 272 143 248M202 250Q230 272 257 248M200 200V330M200 350v6')+hair+face+cover+P(`M134 ${top}Q200 ${top-14} 266 ${top}L274 520Q240 508 226 530Q200 512 174 532Q158 510 126 522Z`,'#a9bfb9')+P(`M160 ${top+10}q10 60-6 ${500-top}M232 ${top+10}q-10 70 8 ${500-top}`,'none','#6d857f',5,'opacity=".5"')+marks+pins)}
+let s=R(0,0,300,330,'#15181d');
+const has=(x,y)=>pts.some(p=>p[0]===x&&p[1]===y),wood='url(#au_w)',metal='url(#au_m)';
+if(title==='فحص الخزنة')s+=R(0,285,300,45,'#4a3a2c')+R(50,50,200,230,metal,'rx="10"')+R(70,70,160,185,'#4b555b','stroke="#1d2226" stroke-width="3"')+C(150,150,34,metal,'stroke="#111" stroke-width="3"')+P('M150 122v10M150 168v10M122 150h10M168 150h10','none','#eee',2)+R(198,130,18,44,'#c9cfd2','rx="6"')+R(70,90,8,30,'#222')+R(70,200,8,30,'#222');
+else if(title==='فحص الباب والقفل')s+=R(0,300,300,30,'#3a3a40')+R(70,30,160,270,wood)+R(95,55,110,85,'none','stroke="#2a170d" stroke-width="5"')+R(95,180,110,95,'none','stroke="#2a170d" stroke-width="5"')+C(200,165,12,'#caa24d')+R(197,182,6,14,'#111')+C(215,60,7,'#ddd');
+else if(title==='فحص الشباك')s+=R(50,60,200,202,'#16294a')+C(195,100,16,'#e8e2c4')+P('M50 60h200v202H50ZM150 60v202M50 160h200','none','#8a6a48',9)+P('M75 90l30 22-8 18 28 10M105 112l22-14','none','#cfe8ff',1.5)+R(35,262,230,18,wood);
+else if(title==='فحص خزانة العرض')s+=R(55,255,190,55,wood)+R(55,60,190,195,'#9fd0e622','stroke="#c9d6dc" stroke-width="4"')+R(70,200,160,45,'#5a1220')+P('M120 215q30-40 60 0z','none','#caa24d',2,'stroke-dasharray="4 4"')+P('M75 75l40 0M68 110l60-40','none','#fff',3,'opacity=".25"')+C(228,150,6,'#caa24d');
+else if(title==='فحص المكتب والحاسوب')s+=R(0,0,300,330,wood)+R(80,50,140,110,'#222831','rx="6"')+R(88,58,124,94,'#123a52')+P('M96 74h70M96 90h96M96 106h60M96 122h90M96 138h50','none','#8fe0b0',4)+R(75,200,120,38,'#2b2f36','rx="4"')+P('M82 210h106M82 219h106M90 229h90','none','#777',5,'stroke-dasharray="7 4"')+R(210,205,24,36,'#30343b','rx="12"')+R(40,215,34,60,'#e9e0c4')+C(58,110,20,'#eee')+C(58,110,13,'#4a2a16')+R(232,112,34,14,'#3d6fb0','rx="3"')+R(100,165,40,28,'#f4d35e');
+else{s+=R(0,0,300,330,wood)+R(70,24,165,276,'#efe6cf')+P('M200 24V60h35','#d8ccae')+P('M95 66h100','none','#333',5)+P('M95 90h115M95 115h115M95 140h85M95 165h115M95 190h70','none','#5a5348',3)+P('M95 250c8-22 16 12 24-6s10-16 18 2 18 4 32-8','none','#1b2a6b',2)+C(190,215,28,'none','stroke="#8d2b2b" stroke-width="3" opacity=".7"');
+if(has(140,115))s+=P('M95 115h90','none','#1b3fb0',4);if(has(180,140))s+=R(165,133,32,14,'#fffaf0')+P('M169 144v-8M177 136h8l-6 8M191 136v8','none','#111',2);if(has(218,42))s+=C(216,44,3,'#444')+C(224,48,3,'#444');if(has(75,190))s+=P('M74 180q8 10 0 24','none','#999',2);if(has(125,248))s+=P('M97 253c8-20 16 10 23-7','none','#1b2a6b',1,'opacity=".5"')}
+pts.forEach(([x,y],i)=>{const lx=Math.min(282,Math.max(18,x+(x<150?-22:22))),ly=Math.max(16,y-22);s+=pin(i,x,y,lx,ly,12)});
+return wrap('0 0 300 330',s)};
+</script>
+<style id="lite">body.hm::after,.go{animation:none!important}</style>
 </body>
 </html>
