@@ -1,4 +1,4 @@
-const CACHE = 'detective-v97xsfghij-r128-146-au2-162';
+const CACHE = 'detective-v97xsfghij-r128-146-au2-167';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -6,7 +6,7 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 // النت أولاً، وإذا ما في نت من الكاش
-self.addEventListener('fetch', e => {
+self.addEventListener('fetch', e => {if(e.request.url.endsWith('.mp4'))return;
   if (e.request.method !== 'GET') return;
   e.respondWith(
     fetch(e.request).then(res => {
