@@ -1,4 +1,4 @@
-const CACHE = 'detective-v97xsfghij-r128-146-au2-167';
+const CACHE = 'detective-v97xsfghij-r128-146-au2-171';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
